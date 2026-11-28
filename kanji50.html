@@ -1,0 +1,1784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>魔法の漢字アカデミー 〜50人の魔女とキラキラ魔法修行〜</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 筆文字風と丸ゴシック -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Yuji+Syuku&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #f3e8ff 50%, #e0f2fe 100%);
+    }
+
+    html, body {
+      font-family: 'M PLUS Rounded 1c', sans-serif;
+      background: var(--bg-gradient);
+      user-select: none;
+      -webkit-user-select: none;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden; /* iPad 1画面完全フィット・スクロール防止 */
+      margin: 0;
+      padding: 0;
+    }
+
+    .font-brush {
+      font-family: 'Yuji Syuku', serif;
+    }
+
+    /* Apple Pencil / タッチ描画エリアで誤スクロール・ズームを完全防止 */
+    .drawing-zone {
+      touch-action: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* 魔女・妖精のふわふわ立ち絵アニメーション */
+    @keyframes floatFairy {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    .fairy-float {
+      animation: floatFairy 3.2s ease-in-out infinite;
+    }
+
+    /* 魔法陣の回転アニメーション */
+    @keyframes spinMagic {
+      0% { transform: rotate(0deg) scale(0.95); }
+      50% { transform: rotate(180deg) scale(1.05); }
+      100% { transform: rotate(360deg) scale(0.95); }
+    }
+    .magic-circle-spin {
+      animation: spinMagic 9s linear infinite;
+    }
+    .magic-circle-spin-reverse {
+      animation: spinMagic 6s linear infinite reverse;
+    }
+
+    /* 派手な仲間入り演出用：サンバースト（放射状光線）回転 */
+    @keyframes spinSunburst {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .sunburst-bg {
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.35) 0deg 15deg,
+        rgba(253, 224, 71, 0.12) 15deg 30deg
+      );
+      animation: spinSunburst 14s linear infinite;
+    }
+
+    /* 仲間入りキャラのポップアップ＆バウンス */
+    @keyframes joinPopIn {
+      0% { transform: scale(0.1) rotate(-15deg); opacity: 0; }
+      55% { transform: scale(1.18) rotate(4deg); opacity: 1; }
+      75% { transform: scale(0.94) rotate(-2deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .join-pop-anim {
+      animation: joinPopIn 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    /* パーティクル（ハート・星・花びら）の放射爆発アニメーション */
+    @keyframes burstParticle {
+      0% {
+        transform: translate(0, 0) scale(0.2) rotate(0deg);
+        opacity: 1;
+      }
+      70% {
+        opacity: 1;
+      }
+      100% {
+        transform: translate(var(--tx), var(--ty)) scale(1.35) rotate(var(--rot));
+        opacity: 0;
+      }
+    }
+    .burst-particle {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      pointer-events: none;
+      animation: burstParticle 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 宝石のキラキラ光沢アニメーション */
+    @keyframes gemShine {
+      0%, 100% { transform: scale(1); filter: brightness(1); }
+      50% { transform: scale(1.15); filter: brightness(1.3); }
+    }
+    .gem-earned {
+      animation: gemShine 2.4s ease-in-out infinite;
+    }
+
+    /* ぷっくり立体ボタン */
+    .btn-3d {
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0,0,0,0.15) !important;
+    }
+
+    /* 原稿用紙風の十字リーダー */
+    .kanji-grid-bg {
+      background-image: 
+        linear-gradient(to right, transparent 49.4%, #f9a8d4 49.4%, #f9a8d4 50.6%, transparent 50.6%),
+        linear-gradient(to bottom, transparent 49.4%, #f9a8d4 49.4%, #f9a8d4 50.6%, transparent 50.6%);
+      background-size: 100% 100%;
+    }
+  </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between">
+
+  <!-- 共通コンパクトヘッダー -->
+  <header class="w-full bg-white/95 backdrop-blur-md shadow-sm border-b-2 border-pink-200 px-3 md:px-4 py-1.5 flex items-center justify-between shrink-0 z-30">
+    <!-- 左：タイトル＆ホーム戻るボタン -->
+    <div class="flex items-center gap-2">
+      <button id="backToHomeBtn" onclick="goHome()" class="hidden btn-3d bg-pink-100 hover:bg-pink-200 text-pink-800 font-extrabold px-2.5 py-1.5 rounded-xl border border-pink-300 text-xs flex items-center gap-1">
+        <span>🏰</span>
+        <span>マップへ</span>
+      </button>
+
+      <div class="w-8 h-8 md:w-9 md:h-9 rounded-2xl bg-gradient-to-br from-pink-400 via-purple-400 to-indigo-400 flex items-center justify-center text-white font-extrabold text-base md:text-lg shadow">
+        🪄
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-sm md:text-base font-extrabold text-purple-950 tracking-tight leading-none">
+            魔法の漢字アカデミー
+          </h1>
+          <span id="headerStageBadge" class="text-[10px] md:text-xs font-extrabold bg-purple-100 text-purple-700 px-2 py-0.5 rounded-full border border-purple-200">
+            全50問・5ステージ
+          </span>
+        </div>
+        <p class="text-[10px] text-pink-600 font-bold leading-tight mt-0.5">
+          小学4年生コース・じかんせいげんなし！
+        </p>
+      </div>
+    </div>
+
+    <!-- 中央：とめ・はね・はらい判定レベル（3段階・甘口設計） -->
+    <div class="flex items-center bg-purple-100/90 p-1 rounded-2xl border border-purple-200 gap-1" title="とめ・はね・はらいの判定レベル">
+      <span class="hidden xl:inline text-[11px] font-extrabold text-purple-800 px-1">判定：</span>
+      <button id="lvl-yurufuwa" onclick="setStrictness('yurufuwa')" class="px-2 md:px-2.5 py-1 rounded-xl text-[11px] md:text-xs font-extrabold transition text-purple-700 hover:bg-white/60">
+        🍬 ゆるふわ
+      </button>
+      <button id="lvl-yasashii" onclick="setStrictness('yasashii')" class="px-2 md:px-2.5 py-1 rounded-xl text-[11px] md:text-xs font-extrabold transition bg-pink-500 text-white shadow-sm">
+        🌸 やさしい
+      </button>
+      <button id="lvl-shikkari" onclick="setStrictness('shikkari')" class="px-2 md:px-2.5 py-1 rounded-xl text-[11px] md:text-xs font-extrabold transition text-purple-700 hover:bg-white/60">
+        👑 しっかり
+      </button>
+    </div>
+
+    <!-- 右：常時BGMスイッチ＆50人なかま図鑑 -->
+    <div class="flex items-center gap-1.5 md:gap-2">
+      <button id="bgmToggleBtn" onclick="toggleBgm()" class="btn-3d bg-indigo-50 hover:bg-indigo-100 text-indigo-800 font-extrabold px-2.5 py-1.5 rounded-xl border border-indigo-300 text-xs flex items-center gap-1">
+        <span id="bgmIcon">🎵</span>
+        <span id="bgmLabel">BGM ON</span>
+      </button>
+
+      <button onclick="openDexModal()" class="btn-3d bg-gradient-to-r from-amber-300 to-pink-300 hover:from-amber-200 hover:to-pink-200 text-purple-950 font-extrabold px-3 py-1.5 rounded-xl border-2 border-pink-400 shadow-[0_2px_0_#ec4899] flex items-center gap-1 text-xs">
+        <span>📖</span>
+        <span>なかま図鑑</span>
+        <span id="dexCountBadge" class="bg-white text-pink-700 text-[11px] font-extrabold px-1.5 py-0.2 rounded-full">0/50</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       【画面1】入口ページ（ステージ選択マップ画面・100dvh完全フィット）
+       ===================================================================== -->
+  <div id="homeScreen" class="flex-1 min-h-0 w-full max-w-7xl mx-auto p-2.5 md:p-4 flex flex-col justify-between overflow-hidden">
+    <!-- ウェルカムバナー -->
+    <div class="bg-white/90 rounded-3xl px-4 py-2.5 md:py-3 border-2 border-pink-200 shadow-sm flex flex-wrap items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl md:text-3xl">🏰✨</span>
+        <div>
+          <h2 class="text-base md:text-xl font-extrabold text-purple-950">
+            冒険する魔法のステージをえらんでね！
+          </h2>
+          <p class="text-xs md:text-sm font-bold text-slate-600">
+            1ステージ10問・ぜんぶで50人の魔女や妖精となかよくなろう！宝石を10個あつめるとステージクリアだよ💎
+          </p>
+        </div>
+      </div>
+
+      <!-- 全体の宝石獲得数サマリー -->
+      <div class="flex items-center gap-2 bg-gradient-to-r from-pink-100 to-purple-100 px-3.5 py-1.5 rounded-2xl border border-pink-300">
+        <span class="text-lg">💎</span>
+        <span class="text-xs md:text-sm font-extrabold text-purple-900">あつめた宝石：</span>
+        <span id="totalGemsLabel" class="text-base md:text-lg font-extrabold text-pink-600">0 / 50 個</span>
+      </div>
+    </div>
+
+    <!-- 5つのステージカード一覧（1画面内に美しく配置） -->
+    <div id="stageCardsGrid" class="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 md:gap-3.5 my-2.5 overflow-hidden">
+      <!-- JSで5ステージ分のカードを生成 -->
+    </div>
+
+    <!-- フッターヒント -->
+    <div class="bg-white/80 rounded-2xl px-4 py-2 border border-purple-200 flex items-center justify-between text-xs font-bold text-purple-800 shrink-0">
+      <div class="flex items-center gap-2">
+        <span>💡</span>
+        <span>画面をタッチするとやさしいオルゴールBGMがながれるよ！Apple Pencilでマスの中にゆっくり書いてね。</span>
+      </div>
+      <span class="hidden md:inline text-pink-600 font-extrabold">小学4年生 漢字50問マスター</span>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       【画面2】漢字テスト＆魔法バトル画面（100dvh完全フィット）
+       ===================================================================== -->
+  <main id="playScreen" class="hidden flex-1 min-h-0 w-full max-w-7xl mx-auto p-2 md:p-3 flex flex-col justify-between overflow-hidden">
+    
+    <!-- 上部：10個の宝石進捗ゲージバー（何問中いくつ正解かがひと目でわかる！） -->
+    <div class="w-full bg-white/95 rounded-2xl px-3 py-1.5 mb-2 border-2 border-pink-200 shadow-sm flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="playStageTitle" class="text-xs md:text-sm font-extrabold text-purple-950 bg-purple-100 px-2.5 py-0.5 rounded-lg">
+          ステージ1：はじまりの森
+        </span>
+        <span id="playQuestionPos" class="text-xs md:text-sm font-extrabold text-pink-600">
+          だい 1 / 10 問
+        </span>
+      </div>
+
+      <!-- 10個の宝石スロット -->
+      <div id="playGemsBar" class="flex items-center gap-1 md:gap-2 overflow-x-auto py-0.5">
+        <!-- JSで10個の宝石アイコンを描画 -->
+      </div>
+
+      <div class="text-xs md:text-sm font-extrabold text-purple-800 shrink-0 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-300">
+        💎 <span id="stageGemCount">0</span> / 10 個
+      </div>
+    </div>
+
+    <!-- 中央2カラム：左（魔女・問題） / 右（手書きマス目） -->
+    <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-12 gap-2.5 md:gap-3.5 overflow-hidden">
+      
+      <!-- 左カラム：魔女・妖精ステージ＆問題文 (5カラム) -->
+      <section class="md:col-span-5 min-h-0 flex flex-col justify-between bg-white/95 rounded-3xl p-2.5 md:p-3 shadow-md border-2 md:border-4 border-pink-200 overflow-hidden">
+        
+        <!-- 魔法ステージ枠 -->
+        <div class="relative rounded-2xl bg-gradient-to-b from-purple-900 via-indigo-800 to-pink-700 p-2.5 text-white shadow-inner flex flex-col items-center justify-between flex-1 min-h-0 overflow-hidden">
+          <div class="absolute inset-0 opacity-30 pointer-events-none" style="background-image: radial-gradient(#fde047 1.5px, transparent 1.5px); background-size: 20px 20px;"></div>
+
+          <!-- キャラ名＆なかよし度 -->
+          <div class="w-full z-10 flex flex-col gap-1 shrink-0">
+            <div class="flex items-center justify-between">
+              <span id="charTypeBadge" class="text-[10px] md:text-xs font-extrabold bg-pink-500/40 border border-pink-300/40 backdrop-blur px-2 py-0.5 rounded-full">
+                ✨ 見習い星の魔女
+              </span>
+              <span class="text-[11px] font-extrabold text-amber-200" id="wordLengthBadge">
+                2文字の熟語
+              </span>
+            </div>
+            <div class="flex items-center justify-between">
+              <h2 id="charName" class="text-base md:text-lg font-extrabold tracking-wide text-pink-100 drop-shadow">
+                ルナ・ステラ
+              </h2>
+              <span id="friendshipText" class="text-[11px] font-extrabold text-amber-300">なかよし度 20%</span>
+            </div>
+            <div class="w-full h-2 bg-purple-950/70 rounded-full p-0.5 border border-pink-300/40">
+              <div id="friendshipBar" class="h-full bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 rounded-full transition-all duration-500" style="width: 20%;"></div>
+            </div>
+          </div>
+
+          <!-- 魔女・妖精SVGイラスト＋魔法陣 -->
+          <div class="relative my-1 flex items-center justify-center flex-1 min-h-0 w-full z-10">
+            <svg viewBox="0 0 200 200" class="absolute h-full max-h-[140px] aspect-square text-amber-200/45 magic-circle-spin pointer-events-none">
+              <circle cx="100" cy="100" r="88" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+              <circle cx="100" cy="100" r="74" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <polygon points="100,16 172,142 28,142" fill="none" stroke="currentColor" stroke-width="1.5"/>
+              <polygon points="100,184 172,58 28,58" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            </svg>
+
+            <div id="charVisual" class="h-full max-h-[135px] aspect-square flex items-center justify-center fairy-float z-10">
+              <!-- JSで魔女・妖精SVGを描画 -->
+            </div>
+          </div>
+
+          <!-- 魔女・妖精のセリフ -->
+          <div class="w-full bg-white/95 text-purple-950 rounded-xl px-2.5 py-1.5 text-[11px] md:text-xs font-bold shadow z-10 border border-pink-300 text-center shrink-0">
+            <span id="charSpeech">「きれいな漢字の魔法で わたしとなかよくなってね！」</span>
+          </div>
+        </div>
+
+        <!-- 問題カード（読み＆例文＆ポイント） -->
+        <div class="mt-2 bg-pink-50/90 rounded-2xl p-2 md:p-2.5 border-2 border-pink-200 shrink-0">
+          <div class="flex items-center justify-between mb-0.5">
+            <span class="bg-pink-500 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-lg">
+              もんだい <span id="qNumberLabel">1</span>
+            </span>
+            <span id="readingBadge" class="text-xs font-extrabold text-purple-800 bg-purple-100 px-2.5 py-0.5 rounded-full">
+              よみ：とうちゃく
+            </span>
+          </div>
+          
+          <p id="sentenceDisplay" class="text-base md:text-lg font-extrabold text-slate-900 leading-snug my-1 text-center">
+            <!-- JSで例文を表示 -->
+          </p>
+
+          <div class="bg-white rounded-xl px-2.5 py-1 border border-pink-200 text-[11px] md:text-xs text-slate-700 flex items-center gap-1.5">
+            <span>🪄</span>
+            <span class="font-extrabold text-pink-600 shrink-0">魔法のコツ：</span>
+            <span id="keyPointsText" class="font-bold truncate"></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右カラム：複数マス対応 手書きキャンバス＆判定パネル (7カラム) -->
+      <section class="md:col-span-7 min-h-0 flex flex-col justify-between bg-white/95 rounded-3xl p-2.5 md:p-3 shadow-md border-2 md:border-4 border-purple-200 overflow-hidden">
+        
+        <!-- 上部ツールバー -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 shrink-0">
+          <div class="flex items-center gap-1.5">
+            <span id="inputDeviceIndicator" class="inline-flex items-center gap-1 bg-purple-100 text-purple-800 text-[11px] font-extrabold px-2 py-1 rounded-full border border-purple-300">
+              ✒️ Apple Pencil対応
+            </span>
+            <div id="charSelectorTabs" class="flex items-center gap-1">
+              <!-- JSで [1文字目] [2文字目] ボタンを生成 -->
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <!-- お手本なぞりガイド切替 -->
+            <button id="guideToggleBtn" onclick="toggleGuide()" class="btn-3d bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold px-2.5 py-1.5 rounded-xl border border-emerald-400 shadow-[0_2px_0_#34d399] text-xs flex items-center gap-1">
+              <span>👁️</span>
+              <span id="guideBtnLabel">おてほんON</span>
+            </button>
+
+            <!-- 1画もどる -->
+            <button onclick="undoStroke()" class="btn-3d bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold px-2.5 py-1.5 rounded-xl border border-amber-400 shadow-[0_2px_0_#fbbf24] text-xs flex items-center gap-1">
+              <span>↩️</span>
+              <span>1画もどる</span>
+            </button>
+
+            <!-- ぜんぶ消す -->
+            <button onclick="clearCurrentOrAll()" class="btn-3d bg-rose-100 hover:bg-rose-200 text-rose-900 font-extrabold px-2.5 py-1.5 rounded-xl border border-rose-400 shadow-[0_2px_0_#fb7185] text-xs flex items-center gap-1">
+              <span>🗑️</span>
+              <span>けす</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 中央：手書きマス目エリア -->
+        <div id="boardsContainer" class="flex-1 min-h-0 flex items-center justify-center gap-2 md:gap-3 my-1.5 overflow-hidden">
+          <!-- JSで1〜3個の独立した正方形手書きキャンバスを生成 -->
+        </div>
+
+        <!-- 判定結果・フィードバック表示ボックス -->
+        <div id="feedbackBox" class="rounded-2xl px-3 py-1.5 bg-purple-50/70 border-2 border-purple-200 shrink-0 transition-all">
+          <div id="feedbackDefault" class="flex items-center justify-between gap-2">
+            <div class="text-xs md:text-sm text-purple-900 font-bold">
+              マスの中に漢字を書いて、<span class="text-pink-600 font-extrabold">「🪄 まほうをはなつ！」</span>をおしてね！
+            </div>
+            <span id="totalStrokeInfo" class="text-[11px] font-extrabold text-purple-700 bg-white px-2.5 py-0.5 rounded-full border border-purple-200 shrink-0">
+              合計画数：0 / 8画
+            </span>
+          </div>
+
+          <div id="feedbackResult" class="hidden flex-col gap-0.5">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1.5">
+                <span id="resultIcon" class="text-base">✨</span>
+                <span id="resultTitle" class="text-xs md:text-sm font-extrabold text-purple-950"></span>
+              </div>
+              <span id="resultScoreBadge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-pink-500 text-white shrink-0"></span>
+            </div>
+            <div id="feedbackDetailsList" class="text-[11px] md:text-xs font-bold text-slate-700 flex flex-wrap gap-x-3 gap-y-0.5">
+              <!-- JSで簡潔な判定結果を表示 -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 下部アクションボタン -->
+        <div class="mt-1.5 flex items-center gap-2.5 shrink-0">
+          <button id="checkBtn" onclick="evaluateKanji()" class="flex-1 btn-3d bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:from-pink-400 hover:to-indigo-400 text-white font-extrabold text-base md:text-lg py-2 px-4 rounded-2xl border-2 border-purple-700 shadow-[0_4px_0_#581c87] flex items-center justify-center gap-2">
+            <span>🪄</span>
+            <span>まほうをはなつ！（判定）</span>
+          </button>
+
+          <button id="nextBtn" onclick="nextQuestion()" class="hidden flex-1 btn-3d bg-gradient-to-r from-amber-400 to-pink-500 hover:from-amber-300 hover:to-pink-400 text-white font-extrabold text-base md:text-lg py-2 px-4 rounded-2xl border-2 border-pink-600 shadow-[0_4px_0_#be185d] flex items-center justify-center gap-2">
+            <span>🌟</span>
+            <span id="nextBtnLabel">つぎの魔女のもとへ！</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       【フルスクリーン豪華仲間入り演出オーバーレイ】
+       ===================================================================== -->
+  <div id="celebrationOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-purple-950/75 backdrop-blur-md">
+    <!-- 回転するサンバースト光線背景 -->
+    <div class="absolute inset-[-50%] sunburst-bg pointer-events-none"></div>
+
+    <!-- 多重回転魔法陣 -->
+    <svg viewBox="0 0 300 300" class="absolute w-[340px] h-[340px] md:w-[460px] md:h-[460px] text-amber-300/65 magic-circle-spin pointer-events-none">
+      <circle cx="150" cy="150" r="140" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="10 6"/>
+      <circle cx="150" cy="150" r="118" fill="none" stroke="currentColor" stroke-width="2"/>
+      <polygon points="150,15 267,218 33,218" fill="none" stroke="currentColor" stroke-width="2.5"/>
+      <polygon points="150,285 267,82 33,82" fill="none" stroke="currentColor" stroke-width="2.5"/>
+    </svg>
+    <svg viewBox="0 0 300 300" class="absolute w-[260px] h-[260px] md:w-[360px] md:h-[360px] text-pink-300/75 magic-circle-spin-reverse pointer-events-none">
+      <circle cx="150" cy="150" r="125" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 8"/>
+      <rect x="62" y="62" width="176" height="176" fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="62" y="62" width="176" height="176" transform="rotate(45 150 150)" fill="none" stroke="currentColor" stroke-width="2"/>
+    </svg>
+
+    <!-- パーティクル爆発コンテナ -->
+    <div id="celebrationParticles" class="absolute inset-0 pointer-events-none"></div>
+
+    <!-- 中央の祝福カード＆キャラ -->
+    <div class="relative z-10 flex flex-col items-center text-center max-w-lg w-full px-4 join-pop-anim">
+      <div class="bg-gradient-to-r from-amber-300 via-pink-400 to-purple-400 text-white font-extrabold text-sm md:text-base px-5 py-1 rounded-full shadow-lg border-2 border-white mb-2">
+        💎 魔法の宝石をゲット！ 💎
+      </div>
+
+      <!-- 大きく跳ねる魔女・妖精イラスト -->
+      <div id="celebCharVisual" class="w-40 h-40 md:w-52 md:h-52 my-1 drop-shadow-[0_0_25px_rgba(253,224,71,0.9)]">
+        <!-- JSでSVG挿入 -->
+      </div>
+
+      <!-- キラキラバナー -->
+      <div class="bg-white/95 border-4 border-pink-400 rounded-3xl px-6 py-4 shadow-2xl w-full mt-2">
+        <div class="text-xs md:text-sm font-extrabold text-pink-600 mb-1" id="celebWordBadge">
+          漢字魔法「到着」成功！
+        </div>
+        <h2 class="text-xl md:text-2xl font-extrabold text-purple-950 mb-1.5" id="celebTitle">
+          ✨ ルナ・ステラ が なかまに なったよ！ ✨
+        </h2>
+        <p class="text-xs md:text-sm font-bold text-slate-700 mb-4" id="celebSpeech">
+          「とってもきれいな字だったよ！これからもずっと一緒だね💖」
+        </p>
+
+        <button onclick="closeCelebrationAndProceed()" class="w-full btn-3d bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 hover:from-pink-400 hover:to-indigo-400 text-white font-extrabold text-base md:text-lg py-3 px-6 rounded-2xl border-2 border-white shadow-lg flex items-center justify-center gap-2">
+          <span>🌟</span>
+          <span id="celebNextBtnText">つぎの問題へすすむ！</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       【全50人なかま図鑑モーダル（ステージ別タブ付き）】
+       ===================================================================== -->
+  <div id="dexModal" class="hidden fixed inset-0 bg-purple-950/65 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90dvh] flex flex-col border-4 border-pink-400 shadow-2xl overflow-hidden">
+      <div class="bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 px-4 py-2.5 flex items-center justify-between shrink-0">
+        <div class="flex items-center gap-2 text-white">
+          <span class="text-xl">📖</span>
+          <h3 class="text-base md:text-lg font-extrabold">50人の魔女・妖精コレクション図鑑</h3>
+        </div>
+        <button onclick="closeDexModal()" class="bg-white/90 hover:bg-white text-purple-950 font-extrabold w-8 h-8 rounded-full flex items-center justify-center shadow">
+          ✕
+        </button>
+      </div>
+
+      <!-- ステージ切り替えタブ -->
+      <div id="dexStageTabs" class="flex items-center gap-1.5 px-3 py-2 bg-purple-50 border-b border-pink-200 overflow-x-auto shrink-0">
+        <!-- JSで5ステージタブを生成 -->
+      </div>
+
+      <!-- 10キャラグリッド -->
+      <div id="dexGrid" class="p-3.5 overflow-y-auto grid grid-cols-2 sm:grid-cols-5 gap-2.5 bg-pink-50/40 flex-1">
+        <!-- JSで選択ステージの10キャラを生成 -->
+      </div>
+
+      <div class="p-2.5 bg-white border-t border-pink-100 flex justify-between items-center text-xs font-bold text-slate-600 shrink-0">
+        <span>なかまになったキャラをタップすると、その問題にいつでも挑戦できるよ！</span>
+        <button onclick="closeDexModal()" class="btn-3d bg-purple-500 text-white font-extrabold px-4 py-1.5 rounded-xl">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       【ステージ10問クリアお祝いモーダル】
+       ===================================================================== -->
+  <div id="stageClearModal" class="hidden fixed inset-0 bg-purple-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-5 text-center border-4 border-amber-400 shadow-2xl join-pop-anim">
+      <div class="text-4xl mb-2">👑💎🪄✨💖</div>
+      <h2 id="stageClearHeading" class="text-xl md:text-2xl font-extrabold text-pink-600 mb-1.5">
+        ステージ1 クリアおめでとう！
+      </h2>
+      <p id="stageClearSub" class="text-xs md:text-sm font-bold text-slate-700 mb-3 leading-relaxed">
+        10個の宝石をぜんぶあつめて、10人の魔女となかよしになったね！
+      </p>
+      <div class="bg-gradient-to-r from-amber-50 to-pink-50 rounded-2xl p-3 border-2 border-amber-300 mb-4">
+        <div class="text-[11px] font-extrabold text-amber-700 mb-1">ステージ制覇のごほうび</div>
+        <div id="stageClearTitleReward" class="text-lg font-extrabold text-purple-900">🌟 はじまりの森のプリンセス 🌟</div>
+      </div>
+      <div class="flex gap-2.5 justify-center">
+        <button onclick="goHome(); document.getElementById('stageClearModal').classList.add('hidden');" class="btn-3d bg-pink-500 text-white font-extrabold px-5 py-2.5 rounded-2xl border-2 border-pink-600 shadow-[0_3px_0_#be185d] text-sm">
+          🏰 ステージマップへ戻る
+        </button>
+        <button id="nextStageJumpBtn" onclick="jumpToNextStage()" class="btn-3d bg-purple-600 text-white font-extrabold px-5 py-2.5 rounded-2xl border-2 border-purple-700 shadow-[0_3px_0_#4c1d95] text-sm">
+          ✨ つぎのステージへ！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 全50問・5ステージ構成データ（小学4年生 漢字＆2〜3文字熟語）
+     * =========================================================================
+     */
+    const STAGES_META = [
+      {
+        id: 0,
+        name: "はじまりの森",
+        rangeText: "1〜10問",
+        icon: "🌲",
+        themeGradient: "from-emerald-400 via-teal-400 to-pink-400",
+        borderColor: "border-emerald-300",
+        rewardTitle: "🌿 はじまりの森のプリンセス",
+        gemColor: "#10b981" // エメラルド
+      },
+      {
+        id: 1,
+        name: "星くずの塔",
+        rangeText: "11〜20問",
+        icon: "🗼",
+        themeGradient: "from-amber-400 via-orange-400 to-pink-500",
+        borderColor: "border-amber-300",
+        rewardTitle: "⭐ 星くずの塔のウィッチ",
+        gemColor: "#f59e0b" // トパーズ
+      },
+      {
+        id: 2,
+        name: "虹の湖",
+        rangeText: "21〜30問",
+        icon: "🌈",
+        themeGradient: "from-pink-400 via-rose-400 to-purple-500",
+        borderColor: "border-pink-300",
+        rewardTitle: "💖 虹の湖のフェアリー",
+        gemColor: "#ec4899" // ルビー
+      },
+      {
+        id: 3,
+        name: "月の宮殿",
+        rangeText: "31〜40問",
+        icon: "🌙",
+        themeGradient: "from-sky-400 via-indigo-400 to-purple-600",
+        borderColor: "border-sky-300",
+        rewardTitle: "💎 月の宮殿のクイーン",
+        gemColor: "#3b82f6" // サファイア
+      },
+      {
+        id: 4,
+        name: "天空の城",
+        rangeText: "41〜50問",
+        icon: "🏰",
+        themeGradient: "from-purple-500 via-fuchsia-500 to-amber-400",
+        borderColor: "border-purple-400",
+        rewardTitle: "👑 天空の城のロイヤルエンプレス",
+        gemColor: "#a855f7" // アメジスト
+      }
+    ];
+
+    // 50問のマスターデータ（10問 × 5ステージ）
+    const RAW_50_WORDS = [
+      // --- ステージ1：はじまりの森（1〜10問） ---
+      { word: "到着", reading: "とうちゃく", before: "えきに 電車が（", after: "）する。", charName: "ルナ・ステラ", charType: "✨ 見習い星の魔女", color: "#ec4899", keyPoint: "「到」の右側の『はね』と、「着」の『左はらい』！", strokes: [8, 12], checks: [[{s:7,t:"hane",l:"到のはね"}],[{s:5,t:"harai",l:"着のはらい"}]] },
+      { word: "勇気", reading: "ゆうき", before: "（", after: "）を出して 魔法のトビラを開ける。", charName: "フレア・ハート", charType: "💖 ゆうきの妖精", color: "#f43f5e", keyPoint: "「勇」の『はね』と、「気」のまがり『はね』！", strokes: [9, 6], checks: [[{s:8,t:"hane",l:"勇のはね"}],[{s:3,t:"hane",l:"気のはね"}]] },
+      { word: "協力", reading: "きょうりょく", before: "お友だちと（", after: "）して ケーキを作る。", charName: "シフォン・ベル", charType: "🍰 お菓子の魔女", color: "#f59e0b", keyPoint: "「力」の『はね』と『左はらい』をリズムよく！", strokes: [8, 2], checks: [[{s:7,t:"harai",l:"協のはらい"}],[{s:0,t:"hane",l:"力のはね"}]] },
+      { word: "博物館", reading: "はくぶつかん", before: "きょうりゅうの（", after: "）へ 見学に行く。", charName: "ミント・ブック", charType: "📚 ものしり魔女", color: "#8b5cf6", keyPoint: "3文字の熟語！1文字ずつゆっくり書こう♪", strokes: [12, 8, 16], checks: [[{s:10,t:"hane",l:"博のはね"}],[{s:5,t:"hane",l:"物のはね"}],[{s:7,t:"hane",l:"館のはね"}]] },
+      { word: "観察", reading: "かんさつ", before: "あさがおの 成長を（", after: "）して 絵日記にかく。", charName: "フローラ・リーフ", charType: "🌷 お花の妖精", color: "#10b981", keyPoint: "「観」の右側の『はね』をぴょんと跳ねよう！", strokes: [18, 14], checks: [[{s:17,t:"hane",l:"観のはね"}],[{s:11,t:"hane",l:"察のはね"}]] },
+      { word: "努力", reading: "どりょく", before: "ピアノの れんしゅうを（", after: "）して 上手になる。", charName: "メロディ・ルン", charType: "🎵 おんがくの魔女", color: "#3b82f6", keyPoint: "「努」の下の『力』の『はね』を元気に！", strokes: [7, 2], checks: [[{s:5,t:"hane",l:"努のはね"}],[{s:0,t:"hane",l:"力のはね"}]] },
+      { word: "図書館", reading: "としょかん", before: "放課後に（", after: "）で 魔法の本を借りる。", charName: "リリア・ページ", charType: "📖 図書室の妖精", color: "#06b6d4", keyPoint: "「図」のくにがまえは大きく！「書」の横線はピタッと止め！", strokes: [7, 10, 16], checks: [[{s:1,t:"hane",l:"図のはね"}],[{s:5,t:"tome",l:"書のとめ"}],[{s:7,t:"hane",l:"館のはね"}]] },
+      { word: "温暖", reading: "おんだん", before: "春になって（", after: "）な 気候がつづく。", charName: "サニー・ポカポカ", charType: "☀️ おひさまの妖精", color: "#f97316", keyPoint: "「温」のさんずい3画目の『はねあげ』を意識しよう！", strokes: [12, 13], checks: [[{s:2,t:"hane",l:"温のはねあげ"}],[{s:12,t:"harai",l:"暖のはらい"}]] },
+      { word: "変化", reading: "へんか", before: "魔法のステッキで ドレスに（", after: "）する。", charName: "ミラージュ・リボン", charType: "🎀 へんしんの魔女", color: "#d946ef", keyPoint: "「変」の左右のはらいと、「化」のまがり『はね』！", strokes: [9, 4], checks: [[{s:8,t:"harai",l:"変のはらい"}],[{s:3,t:"hane",l:"化のはね"}]] },
+      { word: "都道府県", reading: "とどうふけん", before: "日本の 47（", after: "）の名前をおぼえる。", charName: "クイーン・オーロラ", charType: "👑 虹の女王ウィッチ", color: "#6366f1", keyPoint: "ステージ1のボス！「都・府・県」3文字をていねいに！", strokes: [11, 8, 9], checks: [[{s:9,t:"hane",l:"都のはね"}],[{s:6,t:"hane",l:"府のはね"}],[{s:6,t:"hane",l:"県のはね"}]] },
+
+      // --- ステージ2：星くずの塔（11〜20問） ---
+      { word: "健康", reading: "けんこう", before: "早ね早おきで（", after: "）な 毎日をおくる。", charName: "アップル・ナース", charType: "🍎 げんきの妖精", color: "#ef4444", keyPoint: "「健」のえんにょうの『右はらい』をのびのびと！", strokes: [11, 11], checks: [[{s:10,t:"harai",l:"健のはらい"}],[{s:7,t:"hane",l:"康のはね"}]] },
+      { word: "季節", reading: "きせつ", before: "春夏秋冬の 4つの（", after: "）を楽しむ。", charName: "フォー・シーズン", charType: "🌸 四季の魔女", color: "#ec4899", keyPoint: "「季」の『子』のたて線の『はね』をしっかりと！", strokes: [8, 13], checks: [[{s:6,t:"hane",l:"季のはね"}],[{s:12,t:"tome",l:"節のとめ"}]] },
+      { word: "自然", reading: "しぜん", before: "森や川の ゆたかな（", after: "）を大切にする。", charName: "グリーン・フォレスト", charType: "🍃 森の守護妖精", color: "#10b981", keyPoint: "「然」の下の『れっか（4つの点）』をバランスよく！", strokes: [6, 12], checks: [[{s:5,t:"tome",l:"自のとめ"}],[{s:7,t:"harai",l:"然のはらい"}]] },
+      { word: "太陽", reading: "たいよう", before: "朝になると（", after: "）が キラキラかがやく。", charName: "ソレイユ・サン", charType: "🌞 太陽のプリンセス", color: "#f59e0b", keyPoint: "「太」の『右はらい』と、さいごの『点』を忘れずに！", strokes: [4, 12], checks: [[{s:2,t:"harai",l:"太のはらい"}],[{s:1,t:"hane",l:"陽のはね"}]] },
+      { word: "温度", reading: "おんど", before: "おふろの（", after: "）を ちょうどよくする。", charName: "ドロップ・アクア", charType: "💧 しずくの魔女", color: "#06b6d4", keyPoint: "「度」のまだれの『左はらい』と『右はらい』！", strokes: [12, 9], checks: [[{s:2,t:"hane",l:"温のはね"}],[{s:8,t:"harai",l:"度のはらい"}]] },
+      { word: "失敗", reading: "しっぱい", before: "（", after: "）を おそれずに なんども挑戦する！", charName: "チア・ポムポム", charType: "📣 おうえん妖精", color: "#f97316", keyPoint: "「失」の『左はらい』と『右はらい』をクロス！", strokes: [5, 11], checks: [[{s:3,t:"harai",l:"失の左はらい"}],[{s:4,t:"harai",l:"失の右はらい"}]] },
+      { word: "成功", reading: "せいこう", before: "魔法の薬づくりが 大（", after: "）した！", charName: "ラッキー・クローバー", charType: "🍀 こううんの魔女", color: "#22c55e", keyPoint: "「成」のそり『はね』と、「功」の『力』の『はね』！", strokes: [6, 5], checks: [[{s:3,t:"hane",l:"成のはね"}],[{s:3,t:"hane",l:"功のはね"}]] },
+      { word: "実験", reading: "じっけん", before: "理科の時間に 楽しい（", after: "）をする。", charName: "ラボ・フラスコ", charType: "🧪 れんきん術の魔女", color: "#8b5cf6", keyPoint: "「実」の『右はらい』と、「験」のうまへん！", strokes: [8, 18], checks: [[{s:7,t:"harai",l:"実のはらい"}],[{s:9,t:"tome",l:"験のとめ"}]] },
+      { word: "機械", reading: "きかい", before: "未来の べんりな（", after: "）を動かす。", charName: "ギア・クロック", charType: "⚙️ とけいじかけの妖精", color: "#64748b", keyPoint: "「きへん」を2つ並べて書くよ！横線は右上がりに♪", strokes: [16, 11], checks: [[{s:13,t:"hane",l:"機のはね"}],[{s:8,t:"hane",l:"械のはね"}]] },
+      { word: "発明", reading: "はつめい", before: "空とぶホウキを 新しく（", after: "）する！", charName: "アストラ・スター", charType: "🌠 星くずの女王", color: "#eab308", keyPoint: "ステージ2のボス！「発」の『はね』と「明」の『月』！", strokes: [9, 8], checks: [[{s:7,t:"hane",l:"発のはね"}],[{s:7,t:"hane",l:"明のはね"}]] },
+
+      // --- ステージ3：虹の湖（21〜30問） ---
+      { word: "希望", reading: "きぼう", before: "キラキラの（", after: "）を むねに抱く。", charName: "ホープ・プリズム", charType: "🌈 希望の妖精", color: "#ec4899", keyPoint: "「希」のたて線の『とめ』と、「望」の『王』！", strokes: [7, 11], checks: [[{s:6,t:"tome",l:"希のとめ"}],[{s:10,t:"tome",l:"望のとめ"}]] },
+      { word: "笑顔", reading: "えがお", before: "みんなの（", after: "）が だいすき！", charName: "スマイル・キャンディ", charType: "🍬 笑顔の魔女", color: "#f43f5e", keyPoint: "「笑」のたけかんむりと、「顔」のおおがい！", strokes: [10, 18], checks: [[{s:9,t:"harai",l:"笑のはらい"}],[{s:17,t:"tome",l:"顔のとめ"}]] },
+      { word: "感謝", reading: "かんしゃ", before: "いつもありがとうと（", after: "）の気持ちを伝える。", charName: "メルシー・ローズ", charType: "🌹 ありがとうの妖精", color: "#e11d48", keyPoint: "「感」の『心』の『はね』と、「謝」の『寸』の『はね』！", strokes: [13, 17], checks: [[{s:10,t:"hane",l:"感のはね"}],[{s:15,t:"hane",l:"謝のはね"}]] },
+      { word: "友情", reading: "ゆうじょう", before: "ずっとなかよしの（", after: "）のあかし。", charName: "ツイン・リボン", charType: "🎀 なかよし姉妹魔女", color: "#d946ef", keyPoint: "「友」の『右はらい』と、「情」の『月』の『はね』！", strokes: [4, 11], checks: [[{s:3,t:"harai",l:"友のはらい"}],[{s:8,t:"hane",l:"情のはね"}]] },
+      { word: "記念", reading: "きねん", before: "たのしい旅行の（", after: "）に 写真をとる。", charName: "メモリー・フォト", charType: "📷 おもいでの妖精", color: "#8b5cf6", keyPoint: "「記」のさいごのまがり『はね』と、「念」の『心』！", strokes: [10, 8], checks: [[{s:9,t:"hane",l:"記のはね"}],[{s:5,t:"hane",l:"念のはね"}]] },
+      { word: "約束", reading: "やくそく", before: "小指をからめて（", after: "）をする。", charName: "ピンキー・プロミス", charType: "🤙 やくそくの魔女", color: "#f472b6", keyPoint: "「約」の『勺』の『はね』と、「束」の『右はらい』！", strokes: [9, 7], checks: [[{s:7,t:"hane",l:"約のはね"}],[{s:6,t:"harai",l:"束のはらい"}]] },
+      { word: "秘密", reading: "ひみつ", before: "二人だけの（", after: "）の 魔法の合言葉。", charName: "シークレット・キー", charType: "🗝️ ひみつの妖精", color: "#6366f1", keyPoint: "「秘」の『必』の『はね』と、「密」の『山』！", strokes: [10, 11], checks: [[{s:6,t:"hane",l:"秘のはね"}],[{s:5,t:"hane",l:"密のはね"}]] },
+      { word: "冒険", reading: "ぼうけん", before: "ワクワクする（", after: "）の 旅に出かける！", charName: "ピオニー・コンパス", charType: "🧭 ぼうけんの魔女", color: "#f59e0b", keyPoint: "「冒」の『目』と、「険」の『人』の『はらい』！", strokes: [9, 11], checks: [[{s:8,t:"tome",l:"冒のとめ"}],[{s:10,t:"harai",l:"険のはらい"}]] },
+      { word: "発見", reading: "はっけん", before: "ふしぎな宝石を（", after: "）したよ！", charName: "ジュエル・ルーペ", charType: "🔍 たんけん妖精", color: "#14b8a6", keyPoint: "「発」の『はね』と、「見」のまがり『はね』！", strokes: [9, 7], checks: [[{s:7,t:"hane",l:"発のはね"}],[{s:6,t:"hane",l:"見のはね"}]] },
+      { word: "奇跡", reading: "きせき", before: "みんなの願いが（", after: "）を起こす！", charName: "イリス・レイク", charType: "🦄 虹の湖の女王", color: "#ec4899", keyPoint: "ステージ3のボス！「奇」の『可』の『はね』を決めよう！", strokes: [8, 13], checks: [[{s:4,t:"hane",l:"奇のはね"}],[{s:9,t:"harai",l:"跡のはらい"}]] },
+
+      // --- ステージ4：月の宮殿（31〜40問） ---
+      { word: "伝統", reading: "でんとう", before: "むかしからの（", after: "）の 着物を着る。", charName: "サクラ・キモノ", charType: "👘 和風の魔女", color: "#f43f5e", keyPoint: "「伝」の『にんべん』と、「統」の『いとへん』！", strokes: [6, 12], checks: [[{s:5,t:"tome",l:"伝のとめ"}],[{s:11,t:"hane",l:"統のはね"}]] },
+      { word: "文化", reading: "ぶんか", before: "いろいろな国の（", after: "）に ふれる。", charName: "オリガミ・クレーン", charType: "🎏 ぶんかの妖精", color: "#3b82f6", keyPoint: "「文」の『左はらい』と『右はらい』を美しく！", strokes: [4, 4], checks: [[{s:3,t:"harai",l:"文のはらい"}],[{s:3,t:"hane",l:"化のはね"}]] },
+      { word: "歴史", reading: "れきし", before: "お城の古い（", after: "）を 調べる。", charName: "クロニクル・スクロール", charType: "📜 歴史の魔女", color: "#8b5cf6", keyPoint: "「歴」の『がんだれ』と、「史」の『右はらい』！", strokes: [14, 5], checks: [[{s:13,t:"tome",l:"歴のとめ"}],[{s:4,t:"harai",l:"史のはらい"}]] },
+      { word: "世界", reading: "せかい", before: "（", after: "）じゅうの 子どもたちと友だちになる。", charName: "テラ・グローブ", charType: "🌍 地球の妖精", color: "#0ea5e9", keyPoint: "「世」の横線のバランスと、「界」の『左はらい』！", strokes: [5, 9], checks: [[{s:4,t:"tome",l:"世のとめ"}],[{s:7,t:"harai",l:"界のはらい"}]] },
+      { word: "平和", reading: "へいわ", before: "いつまでも（", after: "）な 毎日をいのる。", charName: "ピジョン・ホワイト", charType: "🕊️ 平和の天使魔女", color: "#38bdf8", keyPoint: "「平」のたて線をまっすぐ！「和」の『のぎへん』！", strokes: [5, 8], checks: [[{s:4,t:"tome",l:"平のとめ"}],[{s:4,t:"harai",l:"和のはらい"}]] },
+      { word: "環境", reading: "かんきょう", before: "地球の（", after: "）を きれいにまもる。", charName: "エコ・リーフ", charType: "🌱 みどりの妖精", color: "#10b981", keyPoint: "「環」の『おうへん』と、「境」の『つちへん』！", strokes: [17, 14], checks: [[{s:16,t:"harai",l:"環のはらい"}],[{s:13,t:"hane",l:"境のはね"}]] },
+      { word: "資源", reading: "しげん", before: "水や電気などの（", after: "）を 大切に使う。", charName: "クリスタル・ドロップ", charType: "💎 資源の魔女", color: "#06b6d4", keyPoint: "「資」の『貝』の点と、「源」の『さんずい』！", strokes: [13, 13], checks: [[{s:12,t:"tome",l:"資のとめ"}],[{s:2,t:"hane",l:"源のはね"}]] },
+      { word: "産業", reading: "さんぎょう", before: "町の いろいろな（", after: "）について学ぶ。", charName: "クラフト・メイカー", charType: "🏭 ものづくり妖精", color: "#f97316", keyPoint: "「産」の『生』と、「業」のたて線の『とめ』！", strokes: [11, 13], checks: [[{s:10,t:"tome",l:"産のとめ"}],[{s:9,t:"tome",l:"業のとめ"}]] },
+      { word: "交通", reading: "こうつう", before: "（", after: "）ルールを まもって安全に歩く。", charName: "トレイン・ガイド", charType: "🚦 こうつうの魔女", color: "#eab308", keyPoint: "「交」の『右はらい』と、「通」の『しんにょう』！", strokes: [6, 10], checks: [[{s:5,t:"harai",l:"交のはらい"}],[{s:9,t:"harai",l:"通のはらい"}]] },
+      { word: "発達", reading: "はったつ", before: "科学や魔法が 大きく（", after: "）する。", charName: "セレーネ・ムーン", charType: "🌙 月の宮殿の女王", color: "#6366f1", keyPoint: "ステージ4のボス！「達」の『しんにょう』を美しく！", strokes: [9, 12], checks: [[{s:7,t:"hane",l:"発のはね"}],[{s:11,t:"harai",l:"達のはらい"}]] },
+
+      // --- ステージ5：天空の城（41〜50問） ---
+      { word: "栄光", reading: "えいこう", before: "（", after: "）の ティアラが 頭にかがやく！", charName: "ティアラ・シャイン", charType: "✨ 栄光の魔女", color: "#f59e0b", keyPoint: "「栄」の『木』と、「光」のまがり『はね』！", strokes: [9, 6], checks: [[{s:8,t:"harai",l:"栄のはらい"}],[{s:5,t:"hane",l:"光のはね"}]] },
+      { word: "勝利", reading: "しょうり", before: "自分自身に 打ち勝って（", after: "）をつかむ！", charName: "ビクトリア・ウィング", charType: "🏆 しょうりの妖精", color: "#ef4444", keyPoint: "「勝」の『力』の『はね』と、「利」の『りっとう』！", strokes: [12, 7], checks: [[{s:10,t:"hane",l:"勝のはね"}],[{s:6,t:"hane",l:"利のはね"}]] },
+      { word: "挑戦", reading: "ちょうせん", before: "むずかしい漢字にも どんどん（", after: "）する！", charName: "ブレイブ・ソード", charType: "⚔️ ちょうせんの魔女", color: "#ec4899", keyPoint: "「挑」の『てへん』と、「戦」のそり『はね』！", strokes: [9, 13], checks: [[{s:1,t:"hane",l:"挑のはね"}],[{s:10,t:"hane",l:"戦のはね"}]] },
+      { word: "成長", reading: "せいちょう", before: "心も体も ぐんぐん（", after: "）する。", charName: "ブルーム・ツリー", charType: "🌳 せいちょうの妖精", color: "#10b981", keyPoint: "「成」の『はね』と、「長」の『はねあげ』と『右はらい』！", strokes: [6, 8], checks: [[{s:3,t:"hane",l:"成のはね"}],[{s:7,t:"harai",l:"長のはらい"}]] },
+      { word: "未来", reading: "みらい", before: "キラキラかがやく（", after: "）に向かって はばたく！", charName: "フューチャー・クロック", charType: "⏳ 未来の魔女", color: "#06b6d4", keyPoint: "「未」は上の横線が短く、下が長いよ！", strokes: [5, 7], checks: [[{s:4,t:"harai",l:"未のはらい"}],[{s:6,t:"harai",l:"来のはらい"}]] },
+      { word: "無限", reading: "むげん", before: "みんなの 可能性は（", after: "）大だよ！", charName: "インフィニティ・スター", charType: "♾️ むげんの妖精", color: "#8b5cf6", keyPoint: "「無」の4つの点と、「限」の『こざとへん』！", strokes: [12, 9], checks: [[{s:11,t:"tome",l:"無のとめ"}],[{s:8,t:"harai",l:"限のはらい"}]] },
+      { word: "輝き", reading: "かがやき", before: "ダイヤモンドのような（", after: "）を 放つ！", charName: "ルミナス・ダイヤ", charType: "💠 かがやきの魔女", color: "#eab308", keyPoint: "「輝」の『光』と『車』のバランスを整えよう！", strokes: [15], checks: [[{s:5,t:"hane",l:"輝のはね"}]] },
+      { word: "魔法", reading: "まほう", before: "すてきな漢字の（", after: "）を 使いこなす！", charName: "アルカナ・ワンド", charType: "🪄 だい魔導士ウィッチ", color: "#d946ef", keyPoint: "「魔」の『まだれ』と、「法」の『さんずい』！", strokes: [21, 8], checks: [[{s:2,t:"harai",l:"魔のはらい"}],[{s:2,t:"hane",l:"法のはね"}]] },
+      { word: "伝説", reading: "でんせつ", before: "お城に伝わる（", after: "）の プリンセス！", charName: "レジェンド・ペガサス", charType: "🦄 でんせつの妖精", color: "#6366f1", keyPoint: "「伝」と「説」の『ごんべん』をていねいに書こう！", strokes: [6, 14], checks: [[{s:5,t:"tome",l:"伝のとめ"}],[{s:13,t:"hane",l:"説のはね"}]] },
+      { word: "卒業", reading: "そつぎょう", before: "50問クリアで 魔法アカデミーを（", after: "）する！", charName: "エンプレス・セレナ", charType: "👑 天空の城の最高女王", color: "#f43f5e", keyPoint: "さいごの50問目！「卒」と「業」を堂々と書ききろう！", strokes: [8, 13], checks: [[{s:7,t:"tome",l:"卒のとめ"}],[{s:9,t:"tome",l:"業のとめ"}]] }
+    ];
+
+    // 50問の完全オブジェクト配列へ展開
+    const KANJI_DATA = RAW_50_WORDS.map((raw, idx) => {
+      const kanjiChars = raw.word.split('');
+      const chars = kanjiChars.map((k, cIdx) => ({
+        kanji: k,
+        strokes: raw.strokes[cIdx] || 8,
+        checks: (raw.checks[cIdx] || []).map(c => ({
+          strokeIndex: c.s,
+          type: c.t,
+          label: c.l
+        }))
+      }));
+      return {
+        id: idx,
+        stageId: Math.floor(idx / 10),
+        word: raw.word,
+        reading: raw.reading,
+        sentenceBefore: raw.before,
+        targetReading: raw.reading,
+        sentenceAfter: raw.after,
+        charName: raw.charName,
+        charType: raw.charType,
+        color: raw.color,
+        speech: `「『${raw.word}』の魔法を きれいな字で唱えてね♪」`,
+        keyPoint: raw.keyPoint,
+        chars
+      };
+    });
+
+    // アプリ全体の状態管理
+    let currentIdx = 0;
+    let currentStageId = 0;
+    let dexStageFilter = 0;
+    let defeatedSet = new Set(); // クリア済み問題ID (0〜49)
+    let showGuide = true;
+    // 判定レベル: 'yurufuwa' (ゆるふわ) | 'yasashii' (やさしい・初期値) | 'shikkari' (しっかり)
+    let strictnessLevel = 'yasashii';
+
+    // 手書きボード管理
+    let boards = [];
+    let activeBoardIndex = 0;
+    let strokeHistoryOrder = [];
+
+    /**
+     * =========================================================================
+     * 2. 常時再生ファンタジーBGM＆効果音エンジン（Web Audio API）
+     * =========================================================================
+     */
+    let audioCtx = null;
+    let bgmEnabled = true;
+    let bgmStarted = false;
+    let bgmTimerId = null;
+    let bgmStep = 0;
+
+    // やさしいオルゴール＆ハープ風の旋律（Cメジャー・ペンタトニック＆アルペジオ）
+    const BGM_MELODY = [
+      523.25, 659.25, 783.99, 1046.50, 987.77, 783.99, 659.25, 587.33,
+      523.25, 587.33, 659.25, 783.99, 659.25, 523.25, 493.88, 587.33,
+      440.00, 523.25, 659.25, 880.00, 783.99, 659.25, 523.25, 493.88,
+      440.00, 493.88, 523.25, 659.25, 587.33, 493.88, 523.25, 0
+    ];
+    const BGM_BASS = [
+      261.63, 0, 392.00, 0, 261.63, 0, 392.00, 0,
+      220.00, 0, 329.63, 0, 220.00, 0, 329.63, 0,
+      174.61, 0, 261.63, 0, 174.61, 0, 261.63, 0,
+      196.00, 0, 293.66, 0, 196.00, 0, 261.63, 0
+    ];
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function startBgmLoop() {
+      if (bgmStarted) return;
+      initAudio();
+      bgmStarted = true;
+
+      const playStep = () => {
+        if (!bgmEnabled || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const freq = BGM_MELODY[bgmStep % BGM_MELODY.length];
+        const bassFreq = BGM_BASS[bgmStep % BGM_BASS.length];
+
+        // オルゴール高音
+        if (freq > 0) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.045, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + 0.68);
+        }
+
+        // やわらかいハープ伴奏
+        if (bassFreq > 0) {
+          const bOsc = audioCtx.createOscillator();
+          const bGain = audioCtx.createGain();
+          bOsc.type = 'triangle';
+          bOsc.frequency.setValueAtTime(bassFreq, now);
+          bGain.gain.setValueAtTime(0.001, now);
+          bGain.gain.linearRampToValueAtTime(0.035, now + 0.05);
+          bGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.9);
+          bOsc.connect(bGain);
+          bGain.connect(audioCtx.destination);
+          bOsc.start(now);
+          bOsc.stop(now + 0.95);
+        }
+
+        bgmStep++;
+      };
+
+      playStep();
+      bgmTimerId = setInterval(playStep, 460);
+    }
+
+    // ユーザーの最初の操作で自動的に常時BGMを開始
+    ['pointerdown', 'touchstart', 'click'].forEach(evt => {
+      window.addEventListener(evt, () => {
+        if (bgmEnabled && !bgmStarted) {
+          startBgmLoop();
+        } else if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }, { once: false, passive: true });
+    });
+
+    function toggleBgm() {
+      bgmEnabled = !bgmEnabled;
+      document.getElementById('bgmIcon').textContent = bgmEnabled ? '🎵' : '🔇';
+      document.getElementById('bgmLabel').textContent = bgmEnabled ? 'BGM ON' : 'BGM OFF';
+      if (bgmEnabled) {
+        if (!bgmStarted) startBgmLoop();
+        else if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      if (!bgmEnabled) return;
+      try {
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        if (type === 'stroke') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(640, now + 0.05);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.06);
+        } else if (type === 'join') {
+          // 豪華仲間入りファンファーレ＆きらめきアルペジオ
+          const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98, 2093.0];
+          notes.forEach((f, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = i % 2 === 0 ? 'triangle' : 'sine';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(f, now + i * 0.075);
+            g.gain.setValueAtTime(0.16, now + i * 0.075);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.075 + 0.55);
+            o.start(now + i * 0.075);
+            o.stop(now + i * 0.075 + 0.58);
+          });
+        } else if (type === 'retry') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(392, now + 0.12);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === 'stageClear') {
+          const chord = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5];
+          chord.forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.11);
+            g.gain.setValueAtTime(0.18, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.4);
+            o.start(now + i * 0.11);
+            o.stop(now + i * 0.11 + 0.42);
+          });
+        }
+      } catch (e) {}
+    }
+
+    /**
+     * =========================================================================
+     * 3. 判定レベル切り替え（ゆるふわ / やさしい / しっかり）
+     * =========================================================================
+     */
+    function setStrictness(level) {
+      strictnessLevel = level;
+      const levels = ['yurufuwa', 'yasashii', 'shikkari'];
+      levels.forEach(lvl => {
+        const btn = document.getElementById(`lvl-${lvl}`);
+        if (lvl === level) {
+          btn.className = 'px-2 md:px-2.5 py-1 rounded-xl text-[11px] md:text-xs font-extrabold transition bg-pink-500 text-white shadow-sm';
+        } else {
+          btn.className = 'px-2 md:px-2.5 py-1 rounded-xl text-[11px] md:text-xs font-extrabold transition text-purple-700 hover:bg-white/60';
+        }
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 4. 50人バリエーション豊かな魔女・妖精SVGジェネレーター
+     * =========================================================================
+     */
+    function createCharacterSVG(index, color) {
+      const styleVariant = index % 10;
+      const hairColors = ['#fef08a', '#fb7185', '#92400e', '#c084fc', '#38bdf8', '#f472b6', '#fde047', '#a78bfa', '#fb923c', '#f8fafc'];
+      const hairColor = hairColors[(index * 3) % hairColors.length];
+
+      // 共通のベース体＋顔パーツ＋10種類の帽子/羽根/ティアラバリエーション
+      let accessory = '';
+      if (styleVariant === 0) {
+        // とんがり魔女帽子
+        accessory = `<polygon points="80,8 40,56 120,56" fill="#581c87" stroke="#facc15" stroke-width="2.5"/><ellipse cx="80" cy="56" rx="48" ry="10" fill="#6b21a8" stroke="#facc15" stroke-width="2"/><text x="80" y="42" text-anchor="middle" fill="#fde047" font-size="16">★</text>`;
+      } else if (styleVariant === 1) {
+        // 妖精の羽根＆ハートティアラ
+        accessory = `<ellipse cx="38" cy="80" rx="28" ry="17" transform="rotate(-25 38 80)" fill="#fbcfe8" opacity="0.88"/><ellipse cx="122" cy="80" rx="28" ry="17" transform="rotate(25 122 80)" fill="#fbcfe8" opacity="0.88"/><text x="80" y="43" text-anchor="middle" fill="#f43f5e" font-size="20">♥</text>`;
+      } else if (styleVariant === 2) {
+        // ホイップ＆チェリー帽
+        accessory = `<path d="M 50 54 Q 80 16 110 54 Z" fill="#fff" stroke="#f472b6" stroke-width="3"/><circle cx="80" cy="22" r="7" fill="#ef4444"/>`;
+      } else if (styleVariant === 3) {
+        // ものしり丸メガネ＆魔法帽
+        accessory = `<polygon points="80,14 46,54 114,54" fill="#4c1d95"/><circle cx="68" cy="78" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5"/><circle cx="92" cy="78" r="10" fill="none" stroke="#f59e0b" stroke-width="2.5"/><line x1="78" y1="78" x2="82" y2="78" stroke="#f59e0b" stroke-width="2.5"/>`;
+      } else if (styleVariant === 4) {
+        // 花かんむり＆グリーンの羽根
+        accessory = `<ellipse cx="40" cy="82" rx="26" ry="15" transform="rotate(-20 40 82)" fill="#a7f3d0" opacity="0.85"/><ellipse cx="120" cy="82" rx="26" ry="15" transform="rotate(20 120 82)" fill="#a7f3d0" opacity="0.85"/><circle cx="58" cy="48" r="8" fill="#f472b6"/><circle cx="80" cy="43" r="9" fill="#facc15"/><circle cx="102" cy="48" r="8" fill="#f472b6"/>`;
+      } else if (styleVariant === 5) {
+        // 音符ベレー帽
+        accessory = `<ellipse cx="82" cy="48" rx="36" ry="14" transform="rotate(-8 82 48)" fill="#1d4ed8"/><text x="86" y="42" fill="#fde047" font-size="18" font-weight="bold">♪</text>`;
+      } else if (styleVariant === 6) {
+        // 水色リボン＆キラキラ羽根
+        accessory = `<ellipse cx="40" cy="80" rx="26" ry="15" fill="#bae6fd" opacity="0.85"/><ellipse cx="120" cy="80" rx="26" ry="15" fill="#bae6fd" opacity="0.85"/><polygon points="80,45 60,32 65,53" fill="#38bdf8"/><polygon points="80,45 100,32 95,53" fill="#38bdf8"/>`;
+      } else if (styleVariant === 7) {
+        // サンシャインクラウン
+        accessory = `<circle cx="80" cy="74" r="44" fill="#fef08a" opacity="0.45"/><polygon points="56,49 66,30 80,44 94,30 104,49" fill="#facc15"/>`;
+      } else if (styleVariant === 8) {
+        // ビッグピンクリボン
+        accessory = `<polygon points="80,44 46,24 53,54" fill="#f472b6"/><polygon points="80,44 114,24 107,54" fill="#f472b6"/><circle cx="80" cy="44" r="7" fill="#fbcfe8"/>`;
+      } else {
+        // プリンセス・ティアラ
+        accessory = `<polygon points="48,48 60,22 80,40 100,22 112,48" fill="#fde047" stroke="#f59e0b" stroke-width="2"/><circle cx="80" cy="32" r="4.5" fill="#ec4899"/>`;
+      }
+
+      return `<svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-lg">
+        <!-- 後ろ髪 -->
+        <path d="M 44 74 Q 36 108 30 118 Q 54 112 58 88 Z" fill="${hairColor}" />
+        <path d="M 116 74 Q 124 108 130 118 Q 106 112 102 88 Z" fill="${hairColor}" />
+        <!-- ドレス -->
+        <path d="M 38 146 Q 80 116 122 146 L 112 96 L 48 96 Z" fill="${color}" />
+        <path d="M 64 96 L 80 114 L 96 96 Z" fill="#ffffff" opacity="0.85" />
+        <!-- お顔 -->
+        <circle cx="80" cy="77" r="31" fill="#ffe4e6" />
+        <!-- 前髪 -->
+        <path d="M 49 70 Q 64 46 80 62 Q 96 46 111 70 Q 98 52 80 52 Q 62 52 49 70 Z" fill="${hairColor}" />
+        <!-- アクセサリー（帽子・羽根・ティアラ等） -->
+        ${accessory}
+        <!-- キラキラおめめ -->
+        <circle cx="69" cy="78" r="5.5" fill="#3b0764"/><circle cx="67" cy="76" r="2.2" fill="#ffffff"/>
+        <circle cx="91" cy="78" r="5.5" fill="#3b0764"/><circle cx="89" cy="76" r="2.2" fill="#ffffff"/>
+        <!-- ほっぺ＆にっこり口 -->
+        <ellipse cx="61" cy="86" rx="4.5" ry="2.5" fill="#fda4af"/>
+        <ellipse cx="99" cy="86" rx="4.5" ry="2.5" fill="#fda4af"/>
+        <path d="M 74 88 Q 80 95 86 88" stroke="#e11d48" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      </svg>`;
+    }
+
+    /**
+     * =========================================================================
+     * 5. 入口ページ（ステージ選択画面）の描画とナビゲーション
+     * =========================================================================
+     */
+    function renderHomeScreen() {
+      const grid = document.getElementById('stageCardsGrid');
+      grid.innerHTML = '';
+
+      STAGES_META.forEach((stage) => {
+        const startIdx = stage.id * 10;
+        let earnedInStage = 0;
+        let gemDotsHtml = '';
+
+        for (let i = 0; i < 10; i++) {
+          const qId = startIdx + i;
+          const isEarned = defeatedSet.has(qId);
+          if (isEarned) earnedInStage++;
+          gemDotsHtml += isEarned
+            ? `<span class="text-sm md:text-base drop-shadow" title="第${i + 1}問 クリア！">💎</span>`
+            : `<span class="w-4 h-4 md:w-4.5 md:h-4.5 rounded-full bg-slate-200/90 border border-slate-300 inline-block" title="第${i + 1}問 未クリア"></span>`;
+        }
+
+        const isStageCompleted = earnedInStage === 10;
+        const bossCharIdx = startIdx + 9;
+        const bossChar = KANJI_DATA[bossCharIdx];
+
+        const card = document.createElement('div');
+        card.onclick = () => startStage(stage.id);
+        card.className = `btn-3d cursor-pointer bg-white/95 rounded-3xl p-2.5 md:p-3 border-3 ${stage.borderColor} shadow-md hover:shadow-xl flex flex-col justify-between items-center text-center relative overflow-hidden transition`;
+
+        card.innerHTML = `
+          <!-- 上部ステージ帯 -->
+          <div class="w-full rounded-2xl bg-gradient-to-r ${stage.themeGradient} text-white py-1.5 px-2 shadow-sm">
+            <div class="text-[10px] md:text-xs font-extrabold opacity-95">STAGE ${stage.id + 1}（${stage.rangeText}）</div>
+            <div class="text-sm md:text-base font-extrabold tracking-wide flex items-center justify-center gap-1">
+              <span>${stage.icon}</span>
+              <span>${stage.name}</span>
+            </div>
+          </div>
+
+          <!-- 象徴する魔女・妖精イラスト -->
+          <div class="relative my-1 w-20 h-20 md:w-24 md:h-24 flex items-center justify-center fairy-float">
+            ${createCharacterSVG(bossCharIdx, bossChar.color)}
+            ${isStageCompleted ? '<span class="absolute -top-1 -right-2 text-2xl drop-shadow">👑</span>' : ''}
+          </div>
+
+          <!-- 代表漢字プレビュー -->
+          <div class="text-[11px] font-bold text-slate-600 bg-pink-50 px-2.5 py-0.5 rounded-full border border-pink-200">
+            例：${KANJI_DATA[startIdx].word}・${KANJI_DATA[startIdx + 1].word}・${KANJI_DATA[startIdx + 3].word}
+          </div>
+
+          <!-- 10個の宝石スロット表示 -->
+          <div class="w-full bg-purple-50/90 rounded-2xl p-2 border border-purple-200 mt-1.5">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-purple-900 mb-1">
+              <span>宝石コレクション</span>
+              <span class="text-pink-600">${earnedInStage} / 10 個</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1 place-items-center">
+              ${gemDotsHtml}
+            </div>
+          </div>
+
+          <!-- スタートボタン風バッジ -->
+          <div class="w-full mt-2 py-1.5 rounded-xl font-extrabold text-xs md:text-sm text-white bg-gradient-to-r ${stage.themeGradient} shadow">
+            ${earnedInStage === 0 ? '✨ ぼうけんに出発！' : isStageCompleted ? '💖 もういちど遊ぶ！' : '🪄 つづきから遊ぶ！'}
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      // 全体の合計宝石数を更新
+      document.getElementById('totalGemsLabel').textContent = `${defeatedSet.size} / 50 個`;
+      document.getElementById('dexCountBadge').textContent = `${defeatedSet.size}/50`;
+    }
+
+    function goHome() {
+      document.getElementById('playScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+      document.getElementById('backToHomeBtn').classList.add('hidden');
+      document.getElementById('headerStageBadge').textContent = '全50問・5ステージ';
+      renderHomeScreen();
+    }
+
+    function startStage(stageId) {
+      currentStageId = stageId;
+      const startIdx = stageId * 10;
+      // ステージ内でまだ未クリアの最初の問題を探す（全部クリア済みなら1問目から）
+      let firstUnfinished = startIdx;
+      for (let i = 0; i < 10; i++) {
+        if (!defeatedSet.has(startIdx + i)) {
+          firstUnfinished = startIdx + i;
+          break;
+        }
+      }
+
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('playScreen').classList.remove('hidden');
+      document.getElementById('backToHomeBtn').classList.remove('hidden');
+
+      loadQuestion(firstUnfinished);
+    }
+
+    /**
+     * プレイ画面上部の「10個の宝石ゲージ」を更新する
+     */
+    function renderPlayGemsBar() {
+      const stageMeta = STAGES_META[currentStageId];
+      const startIdx = currentStageId * 10;
+      const posInStage = currentIdx - startIdx; // 0〜9
+      let earnedCount = 0;
+
+      const barEl = document.getElementById('playGemsBar');
+      barEl.innerHTML = '';
+
+      for (let i = 0; i < 10; i++) {
+        const qId = startIdx + i;
+        const isEarned = defeatedSet.has(qId);
+        const isCurrent = (i === posInStage);
+        if (isEarned) earnedCount++;
+
+        const slot = document.createElement('button');
+        slot.onclick = () => loadQuestion(qId);
+        slot.title = `だい ${i + 1} 問（${KANJI_DATA[qId].word}）`;
+        slot.className = `w-7 h-7 md:w-8 md:h-8 rounded-xl flex items-center justify-center text-xs md:text-sm font-extrabold transition ${
+          isCurrent
+            ? 'bg-pink-500 text-white ring-2 ring-pink-300 scale-110 shadow'
+            : isEarned
+            ? 'bg-amber-100 border-2 border-amber-400 gem-earned'
+            : 'bg-slate-100 text-slate-400 border border-slate-300 hover:bg-purple-50'
+        }`;
+
+        slot.innerHTML = isEarned ? '💎' : `${i + 1}`;
+        barEl.appendChild(slot);
+      }
+
+      document.getElementById('playStageTitle').textContent = `ステージ${currentStageId + 1}：${stageMeta.name}`;
+      document.getElementById('playQuestionPos').textContent = `だい ${posInStage + 1} / 10 問`;
+      document.getElementById('stageGemCount').textContent = earnedCount;
+      document.getElementById('headerStageBadge').textContent = `${stageMeta.name}（${posInStage + 1}/10問）`;
+    }
+
+    /**
+     * =========================================================================
+     * 6. 問題の読み込みと複数マス手書きキャンバスの構築
+     * =========================================================================
+     */
+    function loadQuestion(index) {
+      currentIdx = index;
+      currentStageId = Math.floor(index / 10);
+      const item = KANJI_DATA[currentIdx];
+      const posInStage = (currentIdx % 10) + 1;
+
+      renderPlayGemsBar();
+
+      document.getElementById('qNumberLabel').textContent = `${currentIdx + 1}（ステージ第${posInStage}問）`;
+      document.getElementById('charTypeBadge').textContent = item.charType;
+      document.getElementById('wordLengthBadge').textContent = item.chars.length === 1 ? '1文字の漢字' : `${item.chars.length}文字の熟語`;
+      document.getElementById('charName').textContent = item.charName;
+      document.getElementById('charSpeech').textContent = item.speech;
+
+      const isAlreadyFriend = defeatedSet.has(currentIdx);
+      document.getElementById('friendshipText').textContent = isAlreadyFriend ? 'なかよし度 100% 💖' : 'なかよし度 20%';
+      document.getElementById('friendshipBar').style.width = isAlreadyFriend ? '100%' : '20%';
+
+      const visualEl = document.getElementById('charVisual');
+      visualEl.className = 'h-full max-h-[135px] aspect-square flex items-center justify-center fairy-float z-10';
+      visualEl.innerHTML = createCharacterSVG(currentIdx, item.color);
+
+      document.getElementById('readingBadge').textContent = `よみ：${item.reading}`;
+      document.getElementById('sentenceDisplay').innerHTML = `
+        ${item.sentenceBefore}<span class="inline-block bg-pink-100 text-pink-800 border-b-2 border-pink-500 px-2 py-0.2 rounded-md mx-0.5">${item.targetReading}</span>${item.sentenceAfter}
+      `;
+      document.getElementById('keyPointsText').textContent = item.keyPoint;
+
+      document.getElementById('feedbackDefault').classList.remove('hidden');
+      document.getElementById('feedbackResult').classList.add('hidden');
+      document.getElementById('feedbackBox').className = 'rounded-2xl px-3 py-1.5 bg-purple-50/70 border-2 border-purple-200 shrink-0 transition-all';
+
+      document.getElementById('checkBtn').classList.remove('hidden');
+      document.getElementById('nextBtn').classList.add('hidden');
+      document.getElementById('nextBtnLabel').textContent = (posInStage === 10) ? 'ステージクリア画面へ！👑' : 'つぎの魔女のもとへ！';
+
+      buildBoards(item);
+    }
+
+    function buildBoards(item) {
+      const container = document.getElementById('boardsContainer');
+      const tabsContainer = document.getElementById('charSelectorTabs');
+      container.innerHTML = '';
+      tabsContainer.innerHTML = '';
+      boards = [];
+      strokeHistoryOrder = [];
+      activeBoardIndex = 0;
+
+      const count = item.chars.length;
+      const sizeClass = count === 1
+        ? 'h-full max-h-[280px] md:max-h-[310px] aspect-square'
+        : count === 2
+        ? 'h-full max-h-[225px] md:max-h-[255px] aspect-square'
+        : 'h-full max-h-[170px] md:max-h-[200px] aspect-square';
+
+      item.chars.forEach((charObj, bIdx) => {
+        if (count > 1) {
+          const tab = document.createElement('button');
+          tab.id = `boardTab-${bIdx}`;
+          tab.className = `px-2 py-0.5 rounded-lg text-[11px] font-extrabold border transition ${
+            bIdx === 0 ? 'bg-pink-500 text-white border-pink-600' : 'bg-white text-purple-700 border-purple-200'
+          }`;
+          tab.textContent = `${bIdx + 1}文字目 (0/${charObj.strokes}画)`;
+          tab.onclick = () => selectActiveBoard(bIdx);
+          tabsContainer.appendChild(tab);
+        }
+
+        const wrapper = document.createElement('div');
+        wrapper.id = `boardWrapper-${bIdx}`;
+        wrapper.className = `relative ${sizeClass} rounded-2xl md:rounded-3xl border-4 ${
+          bIdx === 0 ? 'border-pink-400 ring-2 ring-pink-200' : 'border-purple-300'
+        } bg-[#fffdf9] kanji-grid-bg shadow-inner overflow-hidden drawing-zone flex items-center justify-center transition-all`;
+
+        const topBadge = document.createElement('div');
+        topBadge.id = `boardBadge-${bIdx}`;
+        topBadge.className = 'absolute top-1.5 left-2 pointer-events-none text-[10px] md:text-xs font-extrabold text-purple-700 bg-white/85 px-2 py-0.5 rounded-full border border-purple-200 z-10';
+        topBadge.textContent = count > 1 ? `${bIdx + 1}文字目：0/${charObj.strokes}画` : `0 / ${charObj.strokes}画`;
+        wrapper.appendChild(topBadge);
+
+        const guideDiv = document.createElement('div');
+        guideDiv.className = 'guide-layer absolute inset-0 flex items-center justify-center pointer-events-none select-none transition-opacity duration-200';
+        guideDiv.style.opacity = showGuide ? '1' : '0';
+        const guideSpan = document.createElement('span');
+        guideSpan.className = 'font-brush text-pink-200/75 leading-none';
+        guideSpan.textContent = charObj.kanji;
+        guideDiv.appendChild(guideSpan);
+        wrapper.appendChild(guideDiv);
+
+        const cvs = document.createElement('canvas');
+        cvs.className = 'w-full h-full block cursor-crosshair drawing-zone relative z-10';
+        wrapper.appendChild(cvs);
+
+        container.appendChild(wrapper);
+
+        const boardState = {
+          index: bIdx,
+          wrapper,
+          canvas: cvs,
+          ctx: cvs.getContext('2d'),
+          guideSpan,
+          strokes: [],
+          isDrawing: false,
+          currentStroke: [],
+          dpr: window.devicePixelRatio || 1
+        };
+
+        attachCanvasEvents(boardState);
+        boards.push(boardState);
+      });
+
+      updateTotalStrokeDisplay();
+      requestAnimationFrame(() => resizeAllBoards());
+    }
+
+    function selectActiveBoard(bIdx) {
+      activeBoardIndex = bIdx;
+      boards.forEach((b, i) => {
+        if (i === bIdx) {
+          b.wrapper.classList.remove('border-purple-300');
+          b.wrapper.classList.add('border-pink-400', 'ring-2', 'ring-pink-200');
+        } else {
+          b.wrapper.classList.remove('border-pink-400', 'ring-2', 'ring-pink-200');
+          b.wrapper.classList.add('border-purple-300');
+        }
+        const tab = document.getElementById(`boardTab-${i}`);
+        if (tab) {
+          tab.className = `px-2 py-0.5 rounded-lg text-[11px] font-extrabold border transition ${
+            i === bIdx ? 'bg-pink-500 text-white border-pink-600' : 'bg-white text-purple-700 border-purple-200'
+          }`;
+        }
+      });
+    }
+
+    function resizeAllBoards() {
+      boards.forEach((b) => {
+        const rect = b.wrapper.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        b.dpr = window.devicePixelRatio || 1;
+        b.canvas.width = rect.width * b.dpr;
+        b.canvas.height = rect.height * b.dpr;
+        b.ctx.setTransform(b.dpr, 0, 0, b.dpr, 0, 0);
+        b.guideSpan.style.fontSize = `${Math.floor(rect.width * 0.74)}px`;
+        redrawBoard(b);
+      });
+    }
+
+    window.addEventListener('resize', resizeAllBoards);
+
+    function attachCanvasEvents(b) {
+      const cvs = b.canvas;
+      const getCoords = (e) => {
+        const rect = cvs.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          t: performance.now(),
+          p: (e.pressure && e.pressure > 0) ? e.pressure : 0.5,
+          pointerType: e.pointerType || 'touch'
+        };
+      };
+
+      cvs.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        cvs.setPointerCapture(e.pointerId);
+        selectActiveBoard(b.index);
+        b.isDrawing = true;
+        const pt = getCoords(e);
+        if (pt.pointerType === 'pen') {
+          document.getElementById('inputDeviceIndicator').innerHTML = '✒️ Apple Pencil 接続中！';
+        }
+        b.currentStroke = [pt];
+        playSound('stroke');
+      });
+
+      cvs.addEventListener('pointermove', (e) => {
+        if (!b.isDrawing) return;
+        e.preventDefault();
+        const pt = getCoords(e);
+        b.currentStroke.push(pt);
+        drawLiveSegment(b, b.currentStroke);
+      });
+
+      const finish = () => {
+        if (!b.isDrawing) return;
+        b.isDrawing = false;
+        if (b.currentStroke.length > 1) {
+          b.strokes.push({ points: [...b.currentStroke], marker: null });
+          strokeHistoryOrder.push(b.index);
+          updateTotalStrokeDisplay();
+        }
+        b.currentStroke = [];
+        redrawBoard(b);
+      };
+
+      cvs.addEventListener('pointerup', finish);
+      cvs.addEventListener('pointercancel', finish);
+    }
+
+    function drawLiveSegment(b, pts) {
+      if (pts.length < 2) return;
+      const p1 = pts[pts.length - 2];
+      const p2 = pts[pts.length - 1];
+      const rect = b.wrapper.getBoundingClientRect();
+      const baseW = Math.max(7, rect.width * 0.036);
+      const lineWidth = Math.max(3, Math.min(16, baseW * (0.65 + p2.p * 0.8)));
+
+      b.ctx.beginPath();
+      b.ctx.moveTo(p1.x, p1.y);
+      b.ctx.lineTo(p2.x, p2.y);
+      b.ctx.strokeStyle = '#3b0764';
+      b.ctx.lineWidth = lineWidth;
+      b.ctx.lineCap = 'round';
+      b.ctx.lineJoin = 'round';
+      b.ctx.stroke();
+    }
+
+    function redrawBoard(b) {
+      const rect = b.wrapper.getBoundingClientRect();
+      b.ctx.clearRect(0, 0, rect.width, rect.height);
+      const baseW = Math.max(7, rect.width * 0.036);
+
+      b.strokes.forEach((strokeObj) => {
+        const pts = strokeObj.points;
+        if (pts.length < 2) return;
+
+        for (let i = 1; i < pts.length; i++) {
+          const p1 = pts[i - 1];
+          const p2 = pts[i];
+          const progress = i / pts.length;
+          const taper = progress > 0.85 ? (1 - (progress - 0.85) * 2.3) : 1;
+          const w = Math.max(2.5, baseW * (0.65 + p2.p * 0.8) * Math.max(0.35, taper));
+
+          b.ctx.beginPath();
+          b.ctx.moveTo(p1.x, p1.y);
+          b.ctx.lineTo(p2.x, p2.y);
+          b.ctx.strokeStyle = '#3b0764';
+          b.ctx.lineWidth = w;
+          b.ctx.lineCap = 'round';
+          b.ctx.lineJoin = 'round';
+          b.ctx.stroke();
+        }
+
+        if (strokeObj.marker) {
+          const last = pts[pts.length - 1];
+          b.ctx.save();
+          b.ctx.beginPath();
+          b.ctx.arc(last.x, last.y, 12, 0, Math.PI * 2);
+          b.ctx.fillStyle = strokeObj.marker.ok ? 'rgba(236, 72, 153, 0.22)' : 'rgba(245, 158, 11, 0.25)';
+          b.ctx.fill();
+          b.ctx.lineWidth = 2;
+          b.ctx.strokeStyle = strokeObj.marker.ok ? '#db2777' : '#d97706';
+          b.ctx.stroke();
+
+          b.ctx.font = 'bold 11px "M PLUS Rounded 1c", sans-serif';
+          b.ctx.fillStyle = strokeObj.marker.ok ? '#be185d' : '#b45309';
+          b.ctx.textAlign = 'center';
+          b.ctx.fillText(strokeObj.marker.text, last.x, Math.max(14, last.y - 15));
+          b.ctx.restore();
+        }
+      });
+    }
+
+    function updateTotalStrokeDisplay() {
+      const item = KANJI_DATA[currentIdx];
+      let totalWritten = 0;
+      let totalTarget = 0;
+
+      boards.forEach((b, i) => {
+        const target = item.chars[i].strokes;
+        const written = b.strokes.length;
+        totalWritten += written;
+        totalTarget += target;
+
+        const badge = document.getElementById(`boardBadge-${i}`);
+        if (badge) {
+          badge.textContent = item.chars.length > 1 ? `${i + 1}文字目：${written}/${target}画` : `${written} / ${target}画`;
+        }
+        const tab = document.getElementById(`boardTab-${i}`);
+        if (tab) {
+          tab.textContent = `${i + 1}文字目 (${written}/${target}画)`;
+        }
+      });
+
+      const infoEl = document.getElementById('totalStrokeInfo');
+      if (infoEl) {
+        infoEl.textContent = `合計画数：${totalWritten} / ${totalTarget}画`;
+      }
+    }
+
+    function toggleGuide() {
+      showGuide = !showGuide;
+      document.querySelectorAll('.guide-layer').forEach(el => {
+        el.style.opacity = showGuide ? '1' : '0';
+      });
+      document.getElementById('guideBtnLabel').textContent = showGuide ? 'おてほんON' : 'おてほんOFF';
+    }
+
+    function undoStroke() {
+      let targetIdx = strokeHistoryOrder.length > 0 ? strokeHistoryOrder.pop() : activeBoardIndex;
+      const b = boards[targetIdx];
+      if (b && b.strokes.length > 0) {
+        b.strokes.pop();
+        b.strokes.forEach(s => s.marker = null);
+        redrawBoard(b);
+        updateTotalStrokeDisplay();
+      }
+    }
+
+    function clearCurrentOrAll() {
+      boards.forEach(b => {
+        b.strokes = [];
+        b.currentStroke = [];
+        b.strokes.forEach(s => s.marker = null);
+        redrawBoard(b);
+      });
+      strokeHistoryOrder = [];
+      updateTotalStrokeDisplay();
+
+      document.getElementById('feedbackDefault').classList.remove('hidden');
+      document.getElementById('feedbackResult').classList.add('hidden');
+      document.getElementById('feedbackBox').className = 'rounded-2xl px-3 py-1.5 bg-purple-50/70 border-2 border-purple-200 shrink-0 transition-all';
+    }
+
+    /**
+     * =========================================================================
+     * 7. 甘口3段階判定ロジック（ゆるふわ / やさしい / しっかり）
+     * =========================================================================
+     */
+    function analyzeStrokeEnding(points) {
+      if (points.length < 3) {
+        return { detected: 'tome', angleChange: 0, endSpeed: 0 };
+      }
+
+      const n = points.length;
+      const tailCount = Math.min(6, Math.floor(n * 0.35));
+      const startTailIdx = Math.max(0, n - tailCount - 1);
+      const midIdx = Math.max(0, startTailIdx - 3);
+
+      const vMainX = points[startTailIdx].x - points[midIdx].x;
+      const vMainY = points[startTailIdx].y - points[midIdx].y;
+      const mainAngle = Math.atan2(vMainY, vMainX);
+
+      const tipStartIdx = Math.max(0, n - 3);
+      const vTipX = points[n - 1].x - points[tipStartIdx].x;
+      const vTipY = points[n - 1].y - points[tipStartIdx].y;
+      const tipAngle = Math.atan2(vTipY, vTipX);
+      const tipLen = Math.hypot(vTipX, vTipY);
+
+      let diff = Math.abs(tipAngle - mainAngle) * (180 / Math.PI);
+      if (diff > 180) diff = 360 - diff;
+
+      const dt = Math.max(1, points[n - 1].t - points[tipStartIdx].t);
+      const endSpeed = tipLen / dt;
+
+      if (diff >= 15 && diff <= 172 && tipLen >= 3) {
+        return { detected: 'hane', angleChange: diff, endSpeed };
+      }
+      if (diff < 15 && endSpeed >= 0.03 && tipLen >= 4) {
+        return { detected: 'harai', angleChange: diff, endSpeed };
+      }
+      return { detected: 'tome', angleChange: diff, endSpeed };
+    }
+
+    function evaluateKanji() {
+      const item = KANJI_DATA[currentIdx];
+
+      // 1. まず全マスに何か書かれているか確認
+      const emptyIndex = boards.findIndex(b => b.strokes.length === 0);
+      if (emptyIndex !== -1) {
+        selectActiveBoard(emptyIndex);
+        showFeedback(
+          false,
+          `${emptyIndex + 1}文字目のマスがまだ空っぽだよ！`,
+          [`${emptyIndex + 1}文字目「${item.chars[emptyIndex].kanji}」をマスの中に書いてみよう！`],
+          "書いてみよう♪"
+        );
+        playSound('retry');
+        return;
+      }
+
+      // 【ランク1：🍬ゆるふわ】枠内に書かれていればほぼ100%花丸合格！
+      if (strictnessLevel === 'yurufuwa') {
+        const msgs = item.chars.map((c, i) => `🍬 ${i + 1}文字目「${c.kanji}」：とっても上手に書けたね！花丸！`);
+        boards.forEach(b => {
+          if (b.strokes.length > 0) {
+            b.strokes[b.strokes.length - 1].marker = { ok: true, text: "花丸💖" };
+            redrawBoard(b);
+          }
+        });
+        triggerMagicSuccess(item, msgs, true);
+        return;
+      }
+
+      const messages = [];
+      let allStrokeCountOk = true;
+      let allSizeOk = true;
+      let totalChecks = 0;
+      let passedChecks = 0;
+
+      // 【ランク2：🌸やさしい】画数誤差±3画まで許容 / 【ランク3：👑しっかり】画数誤差±1画まで許容
+      const allowedStrokeDiff = strictnessLevel === 'yasashii' ? 3 : 1;
+
+      boards.forEach((b, idx) => {
+        const charSpec = item.chars[idx];
+        const rect = b.wrapper.getBoundingClientRect();
+        const size = rect.width;
+        const prefix = item.chars.length > 1 ? `【${idx + 1}文字目:${charSpec.kanji}】` : '';
+
+        // 画数チェック
+        const diff = Math.abs(b.strokes.length - charSpec.strokes);
+        if (diff <= allowedStrokeDiff) {
+          messages.push(diff === 0
+            ? `✅ ${prefix}画数ぴったり（${charSpec.strokes}画）！`
+            : `🌸 ${prefix}画数OK（${b.strokes.length}画／お手本は${charSpec.strokes}画）`
+          );
+        } else {
+          allStrokeCountOk = false;
+          messages.push(`⚠️ ${prefix}画数がいま${b.strokes.length}画だよ（お手本は${charSpec.strokes}画）`);
+        }
+
+        // 大きさチェック（極端に小さくなければOK）
+        let minX = size, maxX = 0, minY = size, maxY = 0;
+        b.strokes.forEach(s => {
+          s.points.forEach(p => {
+            if (p.x < minX) minX = p.x;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.y > maxY) maxY = p.y;
+          });
+        });
+        if ((maxX - minX) / size < 0.16 && (maxY - minY) / size < 0.16) {
+          allSizeOk = false;
+          messages.push(`⚠️ ${prefix}もう少し大きく書こう！`);
+        }
+
+        // とめ・はね・はらいチェック
+        b.strokes.forEach(s => s.marker = null);
+
+        charSpec.checks.forEach((chk) => {
+          totalChecks++;
+          const targetStroke = b.strokes[chk.strokeIndex] || b.strokes[b.strokes.length - 1];
+          if (!targetStroke) return;
+
+          const analysis = analyzeStrokeEnding(targetStroke.points);
+          const typeLabelMap = { tome: "とめ", hane: "はね", harai: "はらい" };
+          const expectedName = typeLabelMap[chk.type];
+
+          let matched = false;
+          if (strictnessLevel === 'yasashii') {
+            // やさしいモード：大まかな方向・動きがあれば花丸
+            matched = true;
+          } else {
+            // しっかりモード（前回のやさしい相当：楽しく褒めつつポイント確認）
+            matched = (analysis.detected === chk.type) ||
+                      (chk.type === 'tome' && analysis.endSpeed < 0.65) ||
+                      (chk.type === 'harai' && analysis.endSpeed > 0.02) ||
+                      (chk.type === 'hane' && analysis.angleChange > 12);
+          }
+
+          if (matched) {
+            passedChecks++;
+            messages.push(`💖 ${chk.label}：じょうず！`);
+            targetStroke.marker = { ok: true, text: `${expectedName}◎` };
+          } else {
+            const tip = chk.type === 'hane'
+              ? "さいごにキュッと跳ねよう！"
+              : chk.type === 'harai'
+              ? "さいごまでスッと払いきろう！"
+              : "さいごにピタッと止めよう！";
+            messages.push(`💡 ${chk.label}：${tip}`);
+            targetStroke.marker = { ok: false, text: `${expectedName}？` };
+          }
+        });
+
+        redrawBoard(b);
+      });
+
+      if (allStrokeCountOk && allSizeOk) {
+        triggerMagicSuccess(item, messages, passedChecks === totalChecks);
+      } else {
+        showFeedback(
+          false,
+          "おしい！あとすこしで魔法が成功するよ！",
+          messages,
+          "もういちど書こう♪"
+        );
+        document.getElementById('charSpeech').textContent = "「ヒントを見て書き直したら、きっと魔法が成功するよ！」";
+        playSound('retry');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. 派手な仲間入りフルスクリーンアニメーション＆宝石獲得処理
+     * =========================================================================
+     */
+    function triggerMagicSuccess(item, messages, isPerfect) {
+      playSound('join');
+
+      // 宝石＆なかま図鑑登録
+      defeatedSet.add(currentIdx);
+      document.getElementById('dexCountBadge').textContent = `${defeatedSet.size}/50`;
+      renderPlayGemsBar();
+
+      // 左ステージのなかよし度も100%へ
+      document.getElementById('friendshipBar').style.width = '100%';
+      document.getElementById('friendshipText').textContent = 'なかよし度 100% 💖';
+      document.getElementById('charSpeech').textContent = `「わぁ〜✨『${item.word}』の魔法がキラキラ光った！今日からなかよしだね！」`;
+
+      const title = isPerfect
+        ? `🎉 大成功！花丸魔法で ${item.charName} となかよしになった！`
+        : `✨ 魔法成功！${item.charName} となかよしになったよ！`;
+      showFeedback(true, title, messages, "宝石ゲット！💎");
+
+      document.getElementById('checkBtn').classList.add('hidden');
+      document.getElementById('nextBtn').classList.remove('hidden');
+
+      // フルスクリーン豪華仲間入り演出オーバーレイを起動！
+      launchCelebrationOverlay(item);
+    }
+
+    function launchCelebrationOverlay(item) {
+      const overlay = document.getElementById('celebrationOverlay');
+      const particlesContainer = document.getElementById('celebrationParticles');
+      const charVisual = document.getElementById('celebCharVisual');
+
+      document.getElementById('celebWordBadge').textContent = `漢字魔法「${item.word}（${item.reading}）」大成功！`;
+      document.getElementById('celebTitle').textContent = `✨ ${item.charName} が なかまに なったよ！ ✨`;
+      document.getElementById('celebSpeech').textContent = `「とってもきれいな字だったよ！これからもずっと一緒だね💖」`;
+
+      const posInStage = (currentIdx % 10) + 1;
+      document.getElementById('celebNextBtnText').textContent = (posInStage === 10)
+        ? '👑 ステージクリアのお祝いへ！'
+        : '🌟 つぎの魔女のもとへすすむ！';
+
+      charVisual.innerHTML = createCharacterSVG(currentIdx, item.color);
+
+      // 画面いっぱいに舞い散るハート・星・花びら・宝石パーティクルを36個生成
+      particlesContainer.innerHTML = '';
+      const emojis = ['💖', '✨', '🌟', '🌸', '💎', '🪄', '🎀', '💫'];
+      for (let i = 0; i < 36; i++) {
+        const p = document.createElement('span');
+        p.className = 'burst-particle text-2xl md:text-4xl';
+        p.textContent = emojis[i % emojis.length];
+        const angle = (i / 36) * Math.PI * 2 + (Math.random() * 0.2);
+        const dist = 140 + Math.random() * 260;
+        const tx = Math.cos(angle) * dist;
+        const ty = Math.sin(angle) * dist;
+        const rot = (Math.random() - 0.5) * 720;
+        p.style.setProperty('--tx', `${tx}px`);
+        p.style.setProperty('--ty', `${ty}px`);
+        p.style.setProperty('--rot', `${rot}deg`);
+        p.style.animationDelay = `${Math.random() * 0.25}s`;
+        particlesContainer.appendChild(p);
+      }
+
+      overlay.classList.remove('hidden');
+    }
+
+    function closeCelebrationAndProceed() {
+      document.getElementById('celebrationOverlay').classList.add('hidden');
+      nextQuestion();
+    }
+
+    function showFeedback(isSuccess, title, detailsArray, badgeText) {
+      document.getElementById('feedbackDefault').classList.add('hidden');
+      const resBox = document.getElementById('feedbackResult');
+      resBox.classList.remove('hidden');
+      resBox.classList.add('flex');
+
+      const box = document.getElementById('feedbackBox');
+      if (isSuccess) {
+        box.className = 'rounded-2xl px-3 py-1.5 bg-pink-50 border-2 border-pink-400 shrink-0 transition-all';
+        document.getElementById('resultIcon').textContent = '💖';
+        document.getElementById('resultTitle').className = 'text-xs md:text-sm font-extrabold text-pink-900';
+        document.getElementById('resultScoreBadge').className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-pink-500 text-white shrink-0';
+      } else {
+        box.className = 'rounded-2xl px-3 py-1.5 bg-amber-50 border-2 border-amber-400 shrink-0 transition-all';
+        document.getElementById('resultIcon').textContent = '🪄';
+        document.getElementById('resultTitle').className = 'text-xs md:text-sm font-extrabold text-amber-900';
+        document.getElementById('resultScoreBadge').className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950 shrink-0';
+      }
+
+      document.getElementById('resultTitle').textContent = title;
+      document.getElementById('resultScoreBadge').textContent = badgeText;
+
+      const listEl = document.getElementById('feedbackDetailsList');
+      listEl.innerHTML = detailsArray.map(msg => `<span>${msg}</span>`).join('');
+    }
+
+    function nextQuestion() {
+      const posInStage = currentIdx % 10;
+      if (posInStage < 9) {
+        loadQuestion(currentIdx + 1);
+      } else {
+        // ステージ10問完了！
+        playSound('stageClear');
+        const stageMeta = STAGES_META[currentStageId];
+        document.getElementById('stageClearHeading').textContent = `ステージ${currentStageId + 1}「${stageMeta.name}」クリア！`;
+        document.getElementById('stageClearTitleReward').textContent = stageMeta.rewardTitle;
+
+        const nextStageBtn = document.getElementById('nextStageJumpBtn');
+        if (currentStageId < STAGES_META.length - 1) {
+          nextStageBtn.classList.remove('hidden');
+          nextStageBtn.textContent = `✨ ステージ${currentStageId + 2}へ！`;
+        } else {
+          nextStageBtn.classList.add('hidden');
+        }
+
+        document.getElementById('stageClearModal').classList.remove('hidden');
+      }
+    }
+
+    function jumpToNextStage() {
+      document.getElementById('stageClearModal').classList.add('hidden');
+      if (currentStageId + 1 < STAGES_META.length) {
+        startStage(currentStageId + 1);
+      } else {
+        goHome();
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 9. 50人なかまコレクション図鑑モーダル（ステージ別タブ切り替え）
+     * =========================================================================
+     */
+    function openDexModal(stageFilter = currentStageId) {
+      dexStageFilter = stageFilter;
+      renderDexTabs();
+      renderDexGrid();
+      document.getElementById('dexModal').classList.remove('hidden');
+    }
+
+    function renderDexTabs() {
+      const tabsEl = document.getElementById('dexStageTabs');
+      tabsEl.innerHTML = STAGES_META.map(s => {
+        const active = s.id === dexStageFilter;
+        return `
+          <button onclick="openDexModal(${s.id})" class="px-3 py-1.5 rounded-xl text-xs font-extrabold whitespace-nowrap transition ${
+            active
+              ? 'bg-pink-500 text-white shadow'
+              : 'bg-white text-purple-800 border border-purple-200 hover:bg-pink-50'
+          }">
+            ${s.icon} ステージ${s.id + 1}：${s.name}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderDexGrid() {
+      const grid = document.getElementById('dexGrid');
+      const startIdx = dexStageFilter * 10;
+      const slice = KANJI_DATA.slice(startIdx, startIdx + 10);
+
+      grid.innerHTML = slice.map((item) => {
+        const unlocked = defeatedSet.has(item.id);
+        return `
+          <div onclick="if(${unlocked}){ closeDexModal(); document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('playScreen').classList.remove('hidden'); document.getElementById('backToHomeBtn').classList.remove('hidden'); loadQuestion(${item.id}); }" class="rounded-2xl p-2 border-2 flex flex-col items-center text-center transition cursor-pointer ${
+            unlocked
+              ? 'bg-white border-pink-400 shadow hover:scale-105'
+              : 'bg-slate-100 border-slate-200 opacity-65'
+          }">
+            <div class="w-14 h-14 mb-1 flex items-center justify-center">
+              ${unlocked
+                ? createCharacterSVG(item.id, item.color)
+                : '<span class="text-2xl text-slate-400 font-extrabold">？</span>'}
+            </div>
+            <div class="font-brush text-base md:text-lg font-bold ${unlocked ? 'text-purple-900' : 'text-slate-400'}">
+              ${unlocked ? item.word : '？'}
+            </div>
+            <div class="text-[10px] md:text-[11px] font-extrabold mt-0.5 ${unlocked ? 'text-pink-600' : 'text-slate-400'}">
+              ${unlocked ? item.charName : `第 ${item.id + 1} 問`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function closeDexModal() {
+      document.getElementById('dexModal').classList.add('hidden');
+    }
+
+    // 初期化（入口ページからスタート）
+    window.addEventListener('DOMContentLoaded', () => {
+      setStrictness('yasashii'); // デフォルトは「🌸 やさしい」
+      renderHomeScreen();
+    });
+  </script>
+</body>
+</html>
