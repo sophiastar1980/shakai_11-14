@@ -1,0 +1,3817 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>社会マスター！農業・畜産クイズ＆単語帳 Ver 2.0</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: まるみがあって読みやすいフォント -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #fef9c3;
+      background-image:
+        radial-gradient(#fde047 1.8px, transparent 1.8px),
+        radial-gradient(#bef264 1.8px, #fef9c3 1.8px);
+      background-size: 36px 36px;
+      background-position: 0 0, 18px 18px;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ルビ（ふりがな）のスタイル */
+    ruby {
+      ruby-align: center;
+    }
+    rt {
+      font-size: 0.54em;
+      font-weight: 700;
+      color: #475569;
+      line-height: 1;
+    }
+    .text-white rt, .bg-emerald-600 rt, .bg-orange-500 rt, .bg-blue-600 rt, .bg-sky-500 rt, .bg-purple-600 rt, .bg-rose-500 rt {
+      color: #fef08a;
+    }
+
+    /* 3D フリップカード */
+    .perspective-1000 {
+      perspective: 1200px;
+    }
+    .card-inner {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @media (min-width: 768px) {
+      .card-inner {
+        min-height: 410px;
+      }
+    }
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+    .card-face {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+      -webkit-transform: rotateY(180deg);
+    }
+
+    /* 立体ぷにっとボタン */
+    .btn-push {
+      transition: transform 0.1s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.1s ease, filter 0.15s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.2);
+    }
+    .btn-push:hover:not(:disabled) {
+      filter: brightness(1.04);
+    }
+    .btn-push:active:not(:disabled) {
+      transform: translateY(4px) scale(0.98);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+    }
+
+    /* 手書きキャンバス（パームレスト＆Apple Pencil対応） */
+    #handwriting-canvas {
+      touch-action: none;
+      cursor: crosshair;
+      background-color: #ffffff;
+      background-image:
+        linear-gradient(to right, rgba(16, 185, 129, 0.15) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(16, 185, 129, 0.15) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+
+    /* 各種アニメーション */
+    @keyframes popIn {
+      0% { transform: scale(0.88) translateY(8px); opacity: 0; }
+      70% { transform: scale(1.03) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes stampDrop {
+      0% { transform: scale(2.6) rotate(-18deg); opacity: 0; }
+      60% { transform: scale(0.9) rotate(4deg); opacity: 1; }
+      80% { transform: scale(1.08) rotate(-2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animate-stamp {
+      animation: stampDrop 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes floatBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-float {
+      animation: floatBounce 2.2s ease-in-out infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+      50% { box-shadow: 0 0 0 10px rgba(250, 204, 21, 0); }
+    }
+    .animate-glow {
+      animation: pulseGlow 1.8s infinite;
+    }
+
+    /* 紙吹雪・パーティクルオーバーレイ */
+    #fx-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* 中央カットイン演出 */
+    #cutin-banner {
+      position: fixed;
+      top: 38%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 9998;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col text-slate-800">
+
+  <!-- パーティクル演出用キャンバス -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- カットイン演出用コンテナ -->
+  <div id="cutin-banner"></div>
+
+  <!-- ヘッダー（Ver 2.0 表記・BGM & 効果音トグル付き） -->
+  <header class="bg-gradient-to-r from-emerald-600 via-teal-500 to-green-600 text-white shadow-md sticky top-0 z-30 border-b-4 border-emerald-800">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
+      <button type="button" onclick="goHome()" class="flex items-center gap-2.5 text-left hover:opacity-90 transition">
+        <span class="text-2xl sm:text-3xl animate-float">🌾</span>
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="text-[10px] sm:text-xs font-extrabold text-yellow-200 tracking-wider leading-tight">予習シリーズ 4年下 第11〜14回</span>
+            <span class="bg-yellow-300 text-emerald-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">Ver 2.0（自動文字認識・判定対応）</span>
+          </div>
+          <h1 class="text-base sm:text-xl font-black tracking-tight drop-shadow leading-tight">社会マスター！農業・畜産</h1>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap justify-end">
+        <!-- 現在のステージBGM表示＆切替 -->
+        <button type="button" id="bgm-toggle-btn" onclick="toggleBGM()" class="bg-amber-400/95 hover:bg-amber-300 text-amber-950 px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-black transition flex items-center gap-1 shadow border border-amber-600">
+          <span id="bgm-icon">🎵</span>
+          <span id="bgm-label" class="hidden sm:inline">BGM: OFF</span>
+        </button>
+
+        <!-- 効果音切替ボタン -->
+        <button type="button" id="sound-toggle-btn" onclick="toggleSound()" class="bg-white/20 hover:bg-white/30 px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-black transition flex items-center gap-1 border border-white/40">
+          <span id="se-icon">🔊</span>
+          <span class="hidden sm:inline">効果音</span>
+        </button>
+
+        <!-- 覚えた数バッジ -->
+        <div class="bg-emerald-900/70 px-3 py-1.5 rounded-full text-xs sm:text-sm font-black flex items-center gap-1 border border-emerald-300/50">
+          <span>⭕</span>
+          <span id="mastered-count-badge">59 / 72</span>
+        </div>
+
+        <!-- 🔒 親専用モードボタン -->
+        <button type="button" id="parent-mode-btn" onclick="openParentModal()" title="親専用モード（学習履歴・問題編集）" class="bg-emerald-950/75 hover:bg-emerald-900 text-yellow-200 px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-black transition flex items-center gap-1 border border-yellow-300/60">
+          <span>🔒</span>
+          <span class="hidden sm:inline">親モード</span>
+        </button>
+
+        <!-- 初期採点リセットボタン -->
+        <button type="button" onclick="confirmResetModal()" title="プリントの最初の採点状態にもどす" class="bg-rose-500/90 hover:bg-rose-500 text-white px-2.5 py-1.5 rounded-full text-xs font-extrabold transition border border-rose-300/50">
+          🔄 採点リセット
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ領域（iPad Air 4 縦・横両対応） -->
+  <main id="app-container" class="w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 flex-1">
+    <div class="bg-white rounded-2xl p-6 text-center font-bold text-slate-600 shadow">
+      よみこみ中...
+    </div>
+  </main>
+
+  <!-- カスタム確認モーダル -->
+  <div id="reset-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 border-4 border-amber-400 shadow-2xl text-center space-y-4 animate-pop">
+      <div class="text-5xl">🔄</div>
+      <h3 class="text-xl font-black text-slate-800">プリントの<ruby>最初<rt>さいしょ</rt></ruby>の<ruby>採点<rt>さいてん</rt></ruby>にもどしますか？</h3>
+      <p class="text-sm font-bold text-slate-600 leading-relaxed">
+        いままでの<ruby>記録<rt>きろく</rt></ruby>をリセットして、プリントの「❌ 13<ruby>問<rt>もん</rt></ruby>」「⭕ 59<ruby>問<rt>もん</rt></ruby>」の<ruby>状態<rt>じょうたい</rt></ruby>にもどします。
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button type="button" onclick="closeResetModal()" class="btn-push bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-3 rounded-2xl">
+          やめる
+        </button>
+        <button type="button" onclick="executeReset()" class="btn-push bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-3 rounded-2xl">
+          もどす！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 🔒 親専用モード PIN入力モーダル -->
+  <div id="parent-pin-modal" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 border-4 border-emerald-500 shadow-2xl text-center space-y-4 animate-pop">
+      <div class="text-5xl">🔐</div>
+      <h3 class="text-xl font-black text-emerald-950">親専用モード（PIN認証）</h3>
+      <p class="text-xs sm:text-sm font-bold text-slate-600">
+        4桁の暗証番号を入力してください<br>
+        <span class="text-emerald-700 font-extrabold">（初期PIN: 0000）</span>
+      </p>
+      <input
+        type="password"
+        id="parent-pin-input"
+        inputmode="numeric"
+        maxlength="4"
+        placeholder="0000"
+        onkeydown="if(event.key==='Enter') verifyParentPin();"
+        class="w-full text-center text-2xl font-black tracking-[0.5em] py-3 px-4 rounded-2xl border-2 border-emerald-300 focus:border-emerald-500 focus:outline-none bg-emerald-50 text-emerald-950"
+      />
+      <p id="parent-pin-error" class="hidden text-xs font-black text-rose-600">
+        ❌ PINコードが正しくありません（初期値は 0000 です）
+      </p>
+      <div class="grid grid-cols-2 gap-3 pt-1">
+        <button type="button" onclick="closeParentPinModal()" class="btn-push bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold py-3 rounded-2xl">
+          キャンセル
+        </button>
+        <button type="button" onclick="verifyParentPin()" class="btn-push bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3 rounded-2xl">
+          🔓 入室する
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 非表示ファイル入力（セーブデータJSON読込用） -->
+  <input type="file" id="save-file-input" accept="application/json,.json" class="hidden" onchange="handleSaveFileImport(event)" />
+
+  <script>
+    // =========================================================================
+    // 1. 全72問データ（予習シリーズ4年下 第11回〜第14回 まとめてみよう！＋白地図）
+    //    answerKanji: 二重丸（150点）基準の正式表記
+    //    answerKana : 丸（100点）基準のひらがな読み
+    //    initialWrong: true → ❌ 間違えた問題（13問） / false → ⭕ 覚えている問題（59問）
+    // =========================================================================
+    const UNITS = [
+      { id: 11, title: '第11回 米づくり', shortTitle: '第11回 米づくり', icon: '🍚', desc: '米の産地・品種・稲作の流れ・白地図', bgmName: 'のどかな田園ワルツ' },
+      { id: 12, title: '第12回 畑でつくられるもの', shortTitle: '第12回 畑の作物', icon: '🌾', desc: '小麦・大豆・とうもろこし・いも・工芸作物', bgmName: '軽快カントリースキップ' },
+      { id: 13, title: '第13回 野菜とくだものづくり', shortTitle: '第13回 野菜・果物', icon: '🍎', desc: '近郊・高冷地・促成栽培・野菜と果物日本一', bgmName: 'カラフルポップボサ' },
+      { id: 14, title: '第14回 肉や牛乳をつくる', shortTitle: '第14回 肉や牛乳', icon: '🐄', desc: '家畜の種類・畜産の工夫・白地図ランキング', bgmName: '元気いっぱい牧場ギャロップ' }
+    ];
+
+    const QUESTIONS = [
+      // ===================== 第11回 米づくり（21問：うち❌2問） =====================
+      {
+        id: '11-1', unit: 11, initialWrong: false,
+        q: '<ruby>味<rt>あじ</rt></ruby>がよい、<ruby>寒<rt>さむ</rt></ruby>さに<ruby>強<rt>つよ</rt></ruby>いなどの<ruby>目的<rt>もくてき</rt></ruby>に<ruby>合<rt>あ</rt></ruby>った<ruby>作物<rt>さくもつ</rt></ruby>を<ruby>作<rt>つく</rt></ruby>り<ruby>出<rt>だ</rt></ruby>すことを（　　）という。',
+        a: '<ruby>品種改良<rt>ひんしゅかいりょう</rt></ruby>',
+        answerKanji: '品種改良',
+        answerKana: 'ひんしゅかいりょう',
+        choices: ['<ruby>品種改良<rt>ひんしゅかいりょう</rt></ruby>', '<ruby>促成栽培<rt>そくせいさいばい</rt></ruby>', '<ruby>土地改良<rt>とちかいりょう</rt></ruby>', '<ruby>有機栽培<rt>ゆうきさいばい</rt></ruby>'],
+        tip: '「<ruby>品種改良<rt>ひんしゅかいりょう</rt></ruby>」によって、<ruby>寒<rt>さむ</rt></ruby>い<ruby>北海道<rt>ほっかいどう</rt></ruby>や<ruby>東北地方<rt>とうほくちほう</rt></ruby>でもおいしいお<ruby>米<rt>こめ</rt></ruby>がたくさん作れるようになりました。'
+      },
+      {
+        id: '11-2', unit: 11, initialWrong: true,
+        q: '<ruby>全国<rt>ぜんこく</rt></ruby>の<ruby>米<rt>こめ</rt></ruby>の4<ruby>分<rt>ぶん</rt></ruby>の1<ruby>以上<rt>いじょう</rt></ruby>を<ruby>生産<rt>せいさん</rt></ruby>している<ruby>地方<rt>ちほう</rt></ruby>（<ruby>秋田県<rt>あきたけん</rt></ruby>、<ruby>山形県<rt>やまがたけん</rt></ruby>、<ruby>宮城県<rt>みやぎけん</rt></ruby>などの6<ruby>県<rt>けん</rt></ruby>）は（　　）<ruby>地方<rt>ちほう</rt></ruby>である。',
+        a: '<ruby>東北<rt>とうほく</rt></ruby>',
+        answerKanji: '東北',
+        answerKana: 'とうほく',
+        choices: ['<ruby>東北<rt>とうほく</rt></ruby>', '<ruby>北陸<rt>ほくりく</rt></ruby>', '<ruby>関東<rt>かんとう</rt></ruby>', '<ruby>九州<rt>きゅうしゅう</rt></ruby>'],
+        tip: '「<ruby>地方<rt>ちほう</rt></ruby>」をきかれているので「<ruby>東北<rt>とうほく</rt></ruby>」が正解！日本の米の約28%（4分の1以上）を<ruby>東北地方<rt>とうほくちほう</rt></ruby>が生産しています。'
+      },
+      {
+        id: '11-3', unit: 11, initialWrong: false,
+        q: '<ruby>越後平野<rt>えちごへいや</rt></ruby>などで<ruby>栽培<rt>さいばい</rt></ruby>され、コシヒカリの<ruby>生産<rt>せいさん</rt></ruby>が<ruby>多<rt>おお</rt></ruby>い<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>である。',
+        a: '<ruby>新潟<rt>にいがた</rt></ruby>',
+        answerKanji: '新潟',
+        answerKana: 'にいがた',
+        choices: ['<ruby>新潟<rt>にいがた</rt></ruby>', '<ruby>秋田<rt>あきた</rt></ruby>', '<ruby>山形<rt>やまがた</rt></ruby>', '<ruby>宮城<rt>みやぎ</rt></ruby>'],
+        tip: '<ruby>信濃川<rt>しなのがわ</rt></ruby>の下流の<ruby>越後平野<rt>えちごへいや</rt></ruby>がある「<ruby>新潟<rt>にいがた</rt></ruby>県」は、米の生産量が<ruby>日本一<rt>にほんいち</rt></ruby>です！'
+      },
+      {
+        id: '11-4', unit: 11, initialWrong: false,
+        q: '<ruby>石狩平野<rt>いしかりへいや</rt></ruby>、<ruby>上川盆地<rt>かみかわぼんち</rt></ruby>などで<ruby>米<rt>こめ</rt></ruby>の<ruby>生産<rt>せいさん</rt></ruby>がさかんな<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）である。',
+        a: '<ruby>北海道<rt>ほっかいどう</rt></ruby>',
+        answerKanji: '北海道',
+        answerKana: 'ほっかいどう',
+        choices: ['<ruby>北海道<rt>ほっかいどう</rt></ruby>', '<ruby>青森県<rt>あおもりけん</rt></ruby>', '<ruby>岩手県<rt>いわてけん</rt></ruby>', '<ruby>新潟県<rt>にいがたけん</rt></ruby>'],
+        tip: '<ruby>石狩平野<rt>いしかりへいや</rt></ruby>や<ruby>上川盆地<rt>かみかわぼんち</rt></ruby>がある「<ruby>北海道<rt>ほっかいどう</rt></ruby>」は、<ruby>新潟県<rt>にいがたけん</rt></ruby>につぐ全国第2位の米どころです。'
+      },
+      {
+        id: '11-5', unit: 11, initialWrong: false,
+        q: '<ruby>北陸地方<rt>ほくりくちほう</rt></ruby>、<ruby>東北地方<rt>とうほくちほう</rt></ruby>に<ruby>見<rt>み</rt></ruby>られる、<ruby>一年<rt>いちねん</rt></ruby>に1<ruby>種類<rt>しゅるい</rt></ruby>の<ruby>作物<rt>さくもつ</rt></ruby>をつくる<ruby>地帯<rt>ちたい</rt></ruby>を（　　）<ruby>地帯<rt>ちたい</rt></ruby>という。',
+        a: '<ruby>単作<rt>たんさく</rt></ruby>',
+        answerKanji: '単作',
+        answerKana: 'たんさく',
+        choices: ['<ruby>単作<rt>たんさく</rt></ruby>', '<ruby>二毛作<rt>にもうさく</rt></ruby>', '<ruby>輪作<rt>りんさく</rt></ruby>', '<ruby>転作<rt>てんさく</rt></ruby>'],
+        tip: '冬に雪が多く気温が低いため、年に1回だけ米をつくる地域を「<ruby>単作<rt>たんさく</rt></ruby>地帯」といいます。'
+      },
+      {
+        id: '11-6', unit: 11, initialWrong: false,
+        q: '<ruby>苗<rt>なえ</rt></ruby>を<ruby>育<rt>そだ</rt></ruby>てる「<ruby>育苗<rt>いくびょう</rt></ruby>」は、（　　）の<ruby>中<rt>なか</rt></ruby>で<ruby>行<rt>おこな</rt></ruby>われる。',
+        a: 'ビニルハウス',
+        answerKanji: 'ビニルハウス',
+        answerKana: 'びにるはうす',
+        choices: ['ビニルハウス', 'サイロ', 'カントリーエレベーター', '<ruby>牛舎<rt>ぎゅうしゃ</rt></ruby>'],
+        tip: '春先のまだ寒い時期でもあたたかく保てる「ビニルハウス（ビニールハウス）」の中で苗を育てます。'
+      },
+      {
+        id: '11-7', unit: 11, initialWrong: false,
+        q: '<ruby>昔<rt>むかし</rt></ruby>はくわを<ruby>使<rt>つか</rt></ruby>った、<ruby>機械<rt>きかい</rt></ruby>を<ruby>使<rt>つか</rt></ruby>って<ruby>田<rt>た</rt></ruby>を<ruby>耕<rt>たがや</rt></ruby>す<ruby>作業<rt>さぎょう</rt></ruby>を（　　）という。',
+        a: '<ruby>田起<rt>たお</rt></ruby>こし',
+        answerKanji: '田起こし',
+        answerKana: 'たおこし',
+        choices: ['<ruby>田起<rt>たお</rt></ruby>こし', '<ruby>代<rt>しろ</rt></ruby>かき', '<ruby>中干<rt>なかぼ</rt></ruby>し', '<ruby>脱穀<rt>だっこく</rt></ruby>'],
+        tip: '土に空気を入れてやわらかくする作業が「<ruby>田起<rt>たお</rt></ruby>こし」です。'
+      },
+      {
+        id: '11-8', unit: 11, initialWrong: false,
+        q: '<ruby>肥料<rt>ひりょう</rt></ruby>をまいたあと、<ruby>田<rt>た</rt></ruby>を<ruby>耕<rt>たがや</rt></ruby>すのに<ruby>使<rt>つか</rt></ruby>う<ruby>農業機械<rt>のうぎょうきかい</rt></ruby>は（　　）である。',
+        a: 'トラクター',
+        answerKanji: 'トラクター',
+        answerKana: 'とらくたー',
+        choices: ['トラクター', 'コンバイン', '<ruby>田植機<rt>たうえき</rt></ruby>', 'ブルドーザー'],
+        tip: '畑や田んぼを耕す力持ちの機械が「トラクター」です。'
+      },
+      {
+        id: '11-9', unit: 11, initialWrong: false,
+        q: '<ruby>水<rt>みず</rt></ruby>をはった<ruby>水田<rt>すいでん</rt></ruby>の<ruby>土<rt>つち</rt></ruby>を<ruby>平<rt>たい</rt></ruby>らにする<ruby>作業<rt>さぎょう</rt></ruby>を（　　）という。',
+        a: '<ruby>代<rt>しろ</rt></ruby>かき',
+        answerKanji: '代かき',
+        answerKana: 'しろかき',
+        choices: ['<ruby>代<rt>しろ</rt></ruby>かき', '<ruby>田起<rt>たお</rt></ruby>こし', '<ruby>中干<rt>なかぼ</rt></ruby>し', '<ruby>田植<rt>たう</rt></ruby>え'],
+        tip: '水を入れて泥を平らにし、苗を植えやすくする作業が「<ruby>代<rt>しろ</rt></ruby>かき」です。'
+      },
+      {
+        id: '11-10', unit: 11, initialWrong: false,
+        q: '<ruby>苗<rt>なえ</rt></ruby>を<ruby>田<rt>た</rt></ruby>に<ruby>植<rt>う</rt></ruby>える<ruby>作業<rt>さぎょう</rt></ruby>を（　　）という。',
+        a: '<ruby>田植<rt>たう</rt></ruby>え',
+        answerKanji: '田植え',
+        answerKana: 'たうえ',
+        choices: ['<ruby>田植<rt>たう</rt></ruby>え', '<ruby>代<rt>しろ</rt></ruby>かき', '<ruby>稲刈<rt>いねか</rt></ruby>り', '<ruby>育苗<rt>いくびょう</rt></ruby>'],
+        tip: '5月ごろに「<ruby>田植<rt>たう</rt></ruby>え」を行います。現在は<ruby>田植機<rt>たうえき</rt></ruby>を使うのが一般的です。'
+      },
+      {
+        id: '11-11', unit: 11, initialWrong: true,
+        q: '7<ruby>月<rt>がつ</rt></ruby>ごろ、<ruby>土<rt>つち</rt></ruby>に<ruby>酸素<rt>さんそ</rt></ruby>が<ruby>入<rt>はい</rt></ruby>って<ruby>根<rt>ね</rt></ruby>がよくのびるように<ruby>水田<rt>すいでん</rt></ruby>の<ruby>水<rt>みず</rt></ruby>をぬく<ruby>作業<rt>さぎょう</rt></ruby>を（　　）という。',
+        a: '<ruby>中干<rt>なかぼ</rt></ruby>し',
+        answerKanji: '中干し',
+        answerKana: 'なかぼし',
+        choices: ['<ruby>中干<rt>なかぼ</rt></ruby>し', '<ruby>代<rt>しろ</rt></ruby>かき', '<ruby>田起<rt>たお</rt></ruby>こし', '<ruby>水<rt>みず</rt></ruby>はけ'],
+        tip: '「干す」ではなく「<ruby>中干<rt>なかぼ</rt></ruby>し」！稲作の途中で一度水をぬくので「中干し」といいます。'
+      },
+      {
+        id: '11-12', unit: 11, initialWrong: false,
+        q: '<ruby>稲刈<rt>いねか</rt></ruby>りと<ruby>脱穀<rt>だっこく</rt></ruby>を<ruby>一度<rt>いちど</rt></ruby>に<ruby>行<rt>おこな</rt></ruby>う<ruby>農業機械<rt>のうぎょうきかい</rt></ruby>は（　　）である。',
+        a: 'コンバイン',
+        answerKanji: 'コンバイン',
+        answerKana: 'こんばいん',
+        choices: ['コンバイン', 'トラクター', '<ruby>田植機<rt>たうえき</rt></ruby>', 'カントリーエレベーター'],
+        tip: '稲を刈り取りながら、稲穂から米粒を外す作業まで一気にこなすのが「コンバイン」です！'
+      },
+      {
+        id: '11-13', unit: 11, initialWrong: false,
+        q: '<ruby>稲刈<rt>いねか</rt></ruby>りのあと、<ruby>稲穂<rt>いなほ</rt></ruby>と<ruby>米粒<rt>こめつぶ</rt></ruby>を<ruby>離<rt>はな</rt></ruby>す<ruby>作業<rt>さぎょう</rt></ruby>を（　　）という。',
+        a: '<ruby>脱穀<rt>だっこく</rt></ruby>',
+        answerKanji: '脱穀',
+        answerKana: 'だっこく',
+        choices: ['<ruby>脱穀<rt>だっこく</rt></ruby>', '<ruby>精米<rt>せいまい</rt></ruby>', '<ruby>中干<rt>なかぼ</rt></ruby>し', '<ruby>乾燥<rt>かんそう</rt></ruby>'],
+        tip: '稲穂から粒（もみ）を取り外す作業が「<ruby>脱穀<rt>だっこく</rt></ruby>」です。漢字の「穀」に注意！'
+      },
+      {
+        id: '11-14', unit: 11, initialWrong: false,
+        q: 'もみから、もみ<ruby>殻<rt>がら</rt></ruby>を<ruby>取<rt>と</rt></ruby>ったものを（　　）という。（これを<ruby>精米<rt>せいまい</rt></ruby>すると<ruby>精白米<rt>せいはくまい</rt></ruby>になる）',
+        a: '<ruby>玄米<rt>げんまい</rt></ruby>',
+        answerKanji: '玄米',
+        answerKana: 'げんまい',
+        choices: ['<ruby>玄米<rt>げんまい</rt></ruby>', '<ruby>古米<rt>こまい</rt></ruby>', '<ruby>もち米<rt>もちごめ</rt></ruby>', '<ruby>飼料用米<rt>しりょうようまい</rt></ruby>'],
+        tip: 'もみ殻だけを取った茶色っぽいお米が「<ruby>玄米<rt>げんまい</rt></ruby>」。さらにぬかを取って白くすると「<ruby>精白米<rt>せいはくまい</rt></ruby>」になります。'
+      },
+      {
+        id: '11-15', unit: 11, initialWrong: false,
+        q: '60<ruby>年前<rt>ねんまえ</rt></ruby>とくらべると<ruby>半分以下<rt>はんぶんいか</rt></ruby>になった、<ruby>減<rt>へ</rt></ruby>っている<ruby>米<rt>こめ</rt></ruby>の（　　）<ruby>量<rt>りょう</rt></ruby>。',
+        a: '<ruby>消費<rt>しょうひ</rt></ruby>',
+        answerKanji: '消費',
+        answerKana: 'しょうひ',
+        choices: ['<ruby>消費<rt>しょうひ</rt></ruby>', '<ruby>輸入<rt>ゆにゅう</rt></ruby>', '<ruby>輸出<rt>ゆしゅつ</rt></ruby>', '<ruby>保管<rt>ほかん</rt></ruby>'],
+        tip: 'パンやめん類など食生活が変化したため、1人あたりの米の「<ruby>消費<rt>しょうひ</rt></ruby>」量は60年前の半分以下になりました。'
+      },
+      {
+        id: '11-16', unit: 11, initialWrong: false,
+        q: '<ruby>米<rt>こめ</rt></ruby>の<ruby>生産<rt>せいさん</rt></ruby>をおさえるために、<ruby>水田<rt>すいでん</rt></ruby>でほかの<ruby>作物<rt>さくもつ</rt></ruby>を<ruby>栽培<rt>さいばい</rt></ruby>することを（　　）という。',
+        a: '<ruby>転作<rt>てんさく</rt></ruby>',
+        answerKanji: '転作',
+        answerKana: 'てんさく',
+        choices: ['<ruby>転作<rt>てんさく</rt></ruby>', '<ruby>単作<rt>たんさく</rt></ruby>', '<ruby>輪作<rt>りんさく</rt></ruby>', '<ruby>二毛作<rt>にもうさく</rt></ruby>'],
+        tip: '米が余らないように、水田で麦・大豆・野菜などほかの作物を育てることを「<ruby>転作<rt>てんさく</rt></ruby>」といいます。'
+      },
+      {
+        id: '11-17', unit: 11, initialWrong: false,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：<ruby>北海道<rt>ほっかいどう</rt></ruby>で<ruby>米<rt>こめ</rt></ruby>づくりがさかんな<ruby>平野<rt>へいや</rt></ruby>は（　　）<ruby>平野<rt>へいや</rt></ruby>である。',
+        a: '<ruby>石狩<rt>いしかり</rt></ruby>',
+        answerKanji: '石狩',
+        answerKana: 'いしかり',
+        choices: ['<ruby>石狩<rt>いしかり</rt></ruby>', '<ruby>庄内<rt>しょうない</rt></ruby>', '<ruby>越後<rt>えちご</rt></ruby>', '<ruby>仙台<rt>せんだい</rt></ruby>'],
+        tip: '北海道の<ruby>石狩川<rt>いしかりがわ</rt></ruby>の流域に広がる「<ruby>石狩<rt>いしかり</rt></ruby>平野」は、北海道最大の米どころです。'
+      },
+      {
+        id: '11-18', unit: 11, initialWrong: false,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：<ruby>山形県<rt>やまがたけん</rt></ruby>で<ruby>米<rt>こめ</rt></ruby>づくりがさかんな<ruby>平野<rt>へいや</rt></ruby>は（　　）<ruby>平野<rt>へいや</rt></ruby>である。',
+        a: '<ruby>庄内<rt>しょうない</rt></ruby>',
+        answerKanji: '庄内',
+        answerKana: 'しょうない',
+        choices: ['<ruby>庄内<rt>しょうない</rt></ruby>', '<ruby>仙台<rt>せんだい</rt></ruby>', '<ruby>秋田<rt>あきた</rt></ruby>', '<ruby>越後<rt>えちご</rt></ruby>'],
+        tip: '山形県の<ruby>最上川<rt>もがみがわ</rt></ruby>下流に広がる平野が「<ruby>庄内<rt>しょうない</rt></ruby>平野」です。'
+      },
+      {
+        id: '11-19', unit: 11, initialWrong: false,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：<ruby>秋田平野<rt>あきたへいや</rt></ruby>で<ruby>栽培<rt>さいばい</rt></ruby>がさかんな<ruby>稲<rt>いね</rt></ruby>の<ruby>品種<rt>ひんしゅ</rt></ruby>は（　　）である。',
+        a: 'あきたこまち',
+        answerKanji: 'あきたこまち',
+        answerKana: 'あきたこまち',
+        choices: ['あきたこまち', 'ひとめぼれ', 'コシヒカリ', 'ゆめぴりか'],
+        tip: '秋田県（<ruby>秋田平野<rt>あきたへいや</rt></ruby>）の代表的なブランド米は「あきたこまち」です！'
+      },
+      {
+        id: '11-20', unit: 11, initialWrong: false,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：<ruby>仙台平野<rt>せんだいへいや</rt></ruby>で<ruby>栽培<rt>さいばい</rt></ruby>がさかんな<ruby>稲<rt>いね</rt></ruby>の<ruby>品種<rt>ひんしゅ</rt></ruby>は（　　）である。',
+        a: 'ひとめぼれ',
+        answerKanji: 'ひとめぼれ',
+        answerKana: 'ひとめぼれ',
+        choices: ['ひとめぼれ', 'あきたこまち', 'コシヒカリ', 'ななつぼし'],
+        tip: '宮城県（<ruby>仙台平野<rt>せんだいへいや</rt></ruby>）で誕生し、たくさん栽培されている品種が「ひとめぼれ」です！'
+      },
+      {
+        id: '11-21', unit: 11, initialWrong: false,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：<ruby>越後平野<rt>えちごへいや</rt></ruby>で<ruby>栽培<rt>さいばい</rt></ruby>がさかんな<ruby>稲<rt>いね</rt></ruby>の<ruby>品種<rt>ひんしゅ</rt></ruby>は（　　）である。',
+        a: 'コシヒカリ',
+        answerKanji: 'コシヒカリ',
+        answerKana: 'こしひかり',
+        choices: ['コシヒカリ', 'あきたこまち', 'ひとめぼれ', 'ササニシキ'],
+        tip: '新潟県（<ruby>越後平野<rt>えちごへいや</rt></ruby>）といえば「コシヒカリ」！日本全体の3分の1以上の面積で作られています。'
+      },
+
+      // ===================== 第12回 畑でつくられるもの（17問：うち❌5問） =====================
+      {
+        id: '12-22', unit: 12, initialWrong: true,
+        q: '<ruby>日本<rt>にほん</rt></ruby>で<ruby>小麦<rt>こむぎ</rt></ruby>の<ruby>半分以上<rt>はんぶんいじょう</rt></ruby>を<ruby>生産<rt>せいさん</rt></ruby>している<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）である。',
+        a: '<ruby>北海道<rt>ほっかいどう</rt></ruby>',
+        answerKanji: '北海道',
+        answerKana: 'ほっかいどう',
+        choices: ['<ruby>北海道<rt>ほっかいどう</rt></ruby>', '<ruby>福岡県<rt>ふくおかけん</rt></ruby>', '<ruby>佐賀県<rt>さがけん</rt></ruby>', '<ruby>群馬県<rt>ぐんまけん</rt></ruby>'],
+        tip: '国内の小麦の約60%（半分以上）は、広大な畑がある「<ruby>北海道<rt>ほっかいどう</rt></ruby>」で生産されています！'
+      },
+      {
+        id: '12-23', unit: 12, initialWrong: false,
+        q: '<ruby>小麦粉<rt>こむぎこ</rt></ruby>から、うどんや（　　）、パスタ、<ruby>菓子<rt>かし</rt></ruby>などがつくられる。',
+        a: 'パン',
+        answerKanji: 'パン',
+        answerKana: 'ぱん',
+        choices: ['パン', 'とうふ', 'しょうゆ', 'みそ'],
+        tip: 'うどん・パン・パスタ・ラーメンなどはすべて「<ruby>小麦<rt>こむぎ</rt></ruby>」から作られます。'
+      },
+      {
+        id: '12-24', unit: 12, initialWrong: false,
+        q: '<ruby>日本<rt>にほん</rt></ruby>の<ruby>小麦<rt>こむぎ</rt></ruby>は、ほとんどを（　　）などから<ruby>輸入<rt>ゆにゅう</rt></ruby>している。',
+        a: 'アメリカ',
+        answerKanji: 'アメリカ',
+        answerKana: 'あめりか',
+        choices: ['アメリカ', 'ブラジル', '<ruby>中国<rt>ちゅうごく</rt></ruby>', 'インド'],
+        tip: '日本の小麦の自給率は約15%ほどで、ほとんどを「アメリカ」やカナダ、オーストラリアから輸入しています。'
+      },
+      {
+        id: '12-25', unit: 12, initialWrong: false,
+        q: '<ruby>大豆<rt>だいず</rt></ruby>は、みそ、とうふ、（　　）などの<ruby>原料<rt>げんりょう</rt></ruby>になる。',
+        a: 'しょうゆ',
+        answerKanji: 'しょうゆ',
+        answerKana: 'しょうゆ',
+        choices: ['しょうゆ', 'うどん', 'パン', 'バター'],
+        tip: '「畑の肉」とよばれる<ruby>大豆<rt>だいず</rt></ruby>は、みそ・とうふ・しょうゆ・なっとうなど和食に欠かせません。'
+      },
+      {
+        id: '12-26', unit: 12, initialWrong: false,
+        q: '<ruby>大豆<rt>だいず</rt></ruby>の<ruby>多<rt>おお</rt></ruby>くは、<ruby>調理用<rt>ちょうりよう</rt></ruby>やマーガリンなどの（　　）をとるために<ruby>使<rt>つか</rt></ruby>われる。',
+        a: '<ruby>油<rt>あぶら</rt></ruby>',
+        answerKanji: '油',
+        answerKana: 'あぶら',
+        choices: ['<ruby>油<rt>あぶら</rt></ruby>', '<ruby>砂糖<rt>さとう</rt></ruby>', '<ruby>でんぷん<rt>でんぷん</rt></ruby>', '<ruby>塩<rt>しお</rt></ruby>'],
+        tip: '日本が使っている大豆の約7〜8割は、サラダ油やマーガリンなどの「<ruby>油<rt>あぶら</rt></ruby>」をしぼるために使われます。'
+      },
+      {
+        id: '12-27', unit: 12, initialWrong: true,
+        q: '<ruby>日本<rt>にほん</rt></ruby>の<ruby>大豆<rt>だいず</rt></ruby>は、<ruby>多<rt>おお</rt></ruby>くを（　　）などから<ruby>輸入<rt>ゆにゅう</rt></ruby>している。',
+        a: 'アメリカ',
+        answerKanji: 'アメリカ',
+        answerKana: 'あめりか',
+        choices: ['アメリカ', 'インド', 'フランス', 'ニュージーランド'],
+        tip: '小麦・大豆・とうもろこしの3つの穀物は、いずれも「アメリカ」からの輸入が最も多いです！'
+      },
+      {
+        id: '12-28', unit: 12, initialWrong: false,
+        q: 'とうもろこしは、<ruby>家畜<rt>かちく</rt></ruby>にあたえる（　　）となる<ruby>穀物<rt>こくもつ</rt></ruby>で、ほとんどをアメリカなどから<ruby>輸入<rt>ゆにゅう</rt></ruby>している。',
+        a: 'えさ',
+        answerKanji: 'えさ',
+        answerKana: 'えさ',
+        choices: ['えさ', '<ruby>肥料<rt>ひりょう</rt></ruby>', '<ruby>燃料<rt>ねんりょう</rt></ruby>', '<ruby>和紙<rt>わし</rt></ruby>'],
+        tip: '毎年1500万トン以上輸入されているとうもろこしのおもな使い道は、家畜の「えさ（飼料）」です。'
+      },
+      {
+        id: '12-29', unit: 12, initialWrong: true,
+        q: 'じゃがいもの<ruby>生産量<rt>せいさんりょう</rt></ruby>が<ruby>日本一<rt>にほんいち</rt></ruby>の<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）である。',
+        a: '<ruby>北海道<rt>ほっかいどう</rt></ruby>',
+        answerKanji: '北海道',
+        answerKana: 'ほっかいどう',
+        choices: ['<ruby>北海道<rt>ほっかいどう</rt></ruby>', '<ruby>鹿児島県<rt>かごしまけん</rt></ruby>', '<ruby>長崎県<rt>ながさきけん</rt></ruby>', '<ruby>茨城県<rt>いばらきけん</rt></ruby>'],
+        tip: 'じゃがいも（<ruby>馬鈴薯<rt>ばれいしょ</rt></ruby>）は「<ruby>北海道<rt>ほっかいどう</rt></ruby>」が全国の約8割を生産して<ruby>日本一<rt>にほんいち</rt></ruby>！'
+      },
+      {
+        id: '12-30', unit: 12, initialWrong: false,
+        q: 'さつまいもの<ruby>生産量<rt>せいさんりょう</rt></ruby>が<ruby>日本一<rt>にほんいち</rt></ruby>で、<ruby>県西部<rt>けんせいぶ</rt></ruby>の<ruby>昔<rt>むかし</rt></ruby>の<ruby>国名<rt>くにめい</rt></ruby>「<ruby>薩摩<rt>さつま</rt></ruby>」から「<ruby>甘藷<rt>かんしょ</rt></ruby>」ともよばれる<ruby>県<rt>けん</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>である。',
+        a: '<ruby>鹿児島<rt>かごしま</rt></ruby>',
+        answerKanji: '鹿児島',
+        answerKana: 'かごしま',
+        choices: ['<ruby>鹿児島<rt>かごしま</rt></ruby>', '<ruby>茨城<rt>いばらき</rt></ruby>', '<ruby>千葉<rt>ちば</rt></ruby>', '<ruby>宮崎<rt>みやざき</rt></ruby>'],
+        tip: '火山灰の土地（シラス台地）でもよく育つさつまいもは、「<ruby>鹿児島<rt>かごしま</rt></ruby>県」が<ruby>日本一<rt>にほんいち</rt></ruby>（2位は<ruby>茨城県<rt>いばらきけん</rt></ruby>）です。'
+      },
+      {
+        id: '12-31', unit: 12, initialWrong: true,
+        q: 'さとうきびやてんさいは、ともに（　　）の<ruby>原料<rt>げんりょう</rt></ruby>となる<ruby>工芸作物<rt>こうげいさくもつ</rt></ruby>である。',
+        a: '<ruby>砂糖<rt>さとう</rt></ruby>',
+        answerKanji: '砂糖',
+        answerKana: 'さとう',
+        choices: ['<ruby>砂糖<rt>さとう</rt></ruby>', '<ruby>食用油<rt>しょくようあぶら</rt></ruby>', '<ruby>和紙<rt>わし</rt></ruby>', '<ruby>こんにゃく<rt>こんにゃく</rt></ruby>'],
+        tip: '漢字の「<ruby>砂糖<rt>さとう</rt></ruby>」で書けるように練習しよう！あたたかい沖縄・鹿児島のさとうきびと、寒い北海道のてんさいから作られます。'
+      },
+      {
+        id: '12-32', unit: 12, initialWrong: false,
+        q: '<ruby>沖縄県<rt>おきなわけん</rt></ruby>や<ruby>鹿児島県<rt>かごしまけん</rt></ruby>で<ruby>生産<rt>せいさん</rt></ruby>され、<ruby>砂糖<rt>さとう</rt></ruby>の<ruby>原料<rt>げんりょう</rt></ruby>となるイネ<ruby>科<rt>か</rt></ruby>の<ruby>作物<rt>さくもつ</rt></ruby>は（　　）である。',
+        a: 'サトウキビ',
+        answerKanji: 'サトウキビ',
+        answerKana: 'さとうきび',
+        choices: ['サトウキビ', 'てんさい', 'いぐさ', 'こうぞ'],
+        tip: '南西諸島（<ruby>沖縄県<rt>おきなわけん</rt></ruby>・<ruby>鹿児島県<rt>かごしまけん</rt></ruby>）で栽培される背の高い作物が「サトウキビ」です。'
+      },
+      {
+        id: '12-33', unit: 12, initialWrong: false,
+        q: 'あたたかくて<ruby>水<rt>みず</rt></ruby>はけのよい<ruby>地域<rt>ちいき</rt></ruby>で<ruby>栽培<rt>さいばい</rt></ruby>され、<ruby>静岡県<rt>しずおかけん</rt></ruby>と<ruby>鹿児島県<rt>かごしまけん</rt></ruby>で<ruby>全国<rt>ぜんこく</rt></ruby>の3<ruby>分<rt>ぶん</rt></ruby>の2<ruby>以上<rt>いじょう</rt></ruby>を<ruby>生産<rt>せいさん</rt></ruby>している<ruby>作物<rt>さくもつ</rt></ruby>は（　　）である。',
+        a: '<ruby>茶<rt>ちゃ</rt></ruby>',
+        answerKanji: '茶',
+        answerKana: 'ちゃ',
+        choices: ['<ruby>茶<rt>ちゃ</rt></ruby>', '<ruby>紅花<rt>べにばな</rt></ruby>', 'いぐさ', 'うるし'],
+        tip: '1位の<ruby>静岡県<rt>しずおかけん</rt></ruby>と2位の<ruby>鹿児島県<rt>かごしまけん</rt></ruby>だけで全国の約7割の「<ruby>茶<rt>ちゃ</rt></ruby>」を生産しています。'
+      },
+      {
+        id: '12-34', unit: 12, initialWrong: false,
+        q: 'こんにゃくの<ruby>原料<rt>げんりょう</rt></ruby>である「こんにゃくいも」が<ruby>特産物<rt>とくさんぶつ</rt></ruby>の<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>である。',
+        a: '<ruby>群馬<rt>ぐんま</rt></ruby>',
+        answerKanji: '群馬',
+        answerKana: 'ぐんま',
+        choices: ['<ruby>群馬<rt>ぐんま</rt></ruby>', '<ruby>栃木<rt>とちぎ</rt></ruby>', '<ruby>長野<rt>ながの</rt></ruby>', '<ruby>熊本<rt>くまもと</rt></ruby>'],
+        tip: '全国のこんにゃくいもの約9割以上を「<ruby>群馬<rt>ぐんま</rt></ruby>県」が生産しています！'
+      },
+      {
+        id: '12-35', unit: 12, initialWrong: false,
+        q: '<ruby>熊本県<rt>くまもとけん</rt></ruby>がおもな<ruby>産地<rt>さんち</rt></ruby>で、たたみ<ruby>表<rt>おもて</rt></ruby>やござに<ruby>加工<rt>かこう</rt></ruby>される<ruby>工芸作物<rt>こうげいさくもつ</rt></ruby>は（　　）である。',
+        a: 'いぐさ',
+        answerKanji: 'いぐさ',
+        answerKana: 'いぐさ',
+        choices: ['いぐさ', 'こうぞ', 'みつまた', '<ruby>紅花<rt>べにばな</rt></ruby>'],
+        tip: 'たたみのいい香りのもとになる「いぐさ」は、<ruby>熊本県<rt>くまもとけん</rt></ruby>（<ruby>八代平野<rt>やつしろへいや</rt></ruby>）が全国の9割以上を生産しています。'
+      },
+      {
+        id: '12-36', unit: 12, initialWrong: false,
+        q: 'こうぞ、みつまたは、<ruby>半紙<rt>はんし</rt></ruby>などの（　　）の<ruby>原料<rt>げんりょう</rt></ruby>になる。',
+        a: '<ruby>和紙<rt>わし</rt></ruby>',
+        answerKanji: '和紙',
+        answerKana: 'わし',
+        choices: ['<ruby>和紙<rt>わし</rt></ruby>', '<ruby>漆器<rt>しっき</rt></ruby>', 'たたみ<ruby>表<rt>おもて</rt></ruby>', '<ruby>砂糖<rt>さとう</rt></ruby>'],
+        tip: '木の皮のせんいが丈夫な「こうぞ」や「みつまた」は、習字の半紙や障子紙などの「<ruby>和紙<rt>わし</rt></ruby>」の原料になります。'
+      },
+      {
+        id: '12-37', unit: 12, initialWrong: false,
+        q: '<ruby>赤色<rt>あかいろ</rt></ruby>に<ruby>染<rt>そ</rt></ruby>めたり、<ruby>食用油<rt>しょくようあぶら</rt></ruby>にしたりする<ruby>工芸作物<rt>こうげいさくもつ</rt></ruby>は（　　）である。',
+        a: '<ruby>紅花<rt>べにばな</rt></ruby>',
+        answerKanji: '紅花',
+        answerKana: 'べにばな',
+        choices: ['<ruby>紅花<rt>べにばな</rt></ruby>', '<ruby>菜種<rt>なたね</rt></ruby>', 'うるし', 'いぐさ'],
+        tip: '山形県などで栽培される「<ruby>紅花<rt>べにばな</rt></ruby>」は、着物や口紅を赤く染める染料や、サラダ油の原料になります。'
+      },
+      {
+        id: '12-38', unit: 12, initialWrong: true,
+        q: 'お<ruby>盆<rt>ぼん</rt></ruby>などに<ruby>塗<rt>ぬ</rt></ruby>って<ruby>漆器<rt>しっき</rt></ruby>をつくる<ruby>樹液<rt>じゅえき</rt></ruby>がとれる<ruby>工芸作物<rt>こうげいさくもつ</rt></ruby>は（　　）である。',
+        a: 'うるし',
+        answerKanji: 'うるし',
+        answerKana: 'うるし',
+        choices: ['うるし', 'こうぞ', '<ruby>紅花<rt>べにばな</rt></ruby>', 'みつまた'],
+        tip: 'おわんやお盆にぬるとツヤが出て丈夫になる樹液が「うるし」です。岩手県などが主な産地です。'
+      },
+
+      // ===================== 第13回 野菜とくだものづくり（17問：うち❌2問） =====================
+      {
+        id: '13-39', unit: 13, initialWrong: true,
+        q: '<ruby>大都市<rt>だいとし</rt></ruby>の<ruby>近<rt>ちか</rt></ruby>くで<ruby>作物<rt>さくもつ</rt></ruby>をつくる<ruby>農業<rt>のうぎょう</rt></ruby>を（　　）<ruby>農業<rt>のうぎょう</rt></ruby>という。',
+        a: '<ruby>近郊<rt>きんこう</rt></ruby>',
+        answerKanji: '近郊',
+        answerKana: 'きんこう',
+        choices: ['<ruby>近郊<rt>きんこう</rt></ruby>', '<ruby>高冷地<rt>こうれいち</rt></ruby>', '<ruby>促成<rt>そくせい</rt></ruby>', '<ruby>抑制<rt>よくせい</rt></ruby>'],
+        tip: '「近きょり」ではなく「<ruby>近郊<rt>きんこう</rt></ruby>」！都市のすぐ近くの地域を「近郊」といい、新鮮な野菜をすぐ届けられます。'
+      },
+      {
+        id: '13-40', unit: 13, initialWrong: false,
+        q: '<ruby>夏<rt>なつ</rt></ruby>でも<ruby>涼<rt>すず</rt></ruby>しい<ruby>気候<rt>きこう</rt></ruby>を<ruby>利用<rt>りよう</rt></ruby>して、<ruby>高原<rt>こうげん</rt></ruby>などで<ruby>作物<rt>さくもつ</rt></ruby>をつくる<ruby>農業<rt>のうぎょう</rt></ruby>を（　　）<ruby>農業<rt>のうぎょう</rt></ruby>という。',
+        a: '<ruby>高冷地<rt>こうれいち</rt></ruby>',
+        answerKanji: '高冷地',
+        answerKana: 'こうれいち',
+        choices: ['<ruby>高冷地<rt>こうれいち</rt></ruby>', '<ruby>近郊<rt>きんこう</rt></ruby>', '<ruby>促成<rt>そくせい</rt></ruby>', '<ruby>酪農<rt>らくのう</rt></ruby>'],
+        tip: '標高が高く夏でも涼しい場所で行うのが「<ruby>高冷地<rt>こうれいち</rt></ruby>農業（抑制栽培）」です。'
+      },
+      {
+        id: '13-41', unit: 13, initialWrong: false,
+        q: '<ruby>高冷地農業<rt>こうれいちのうぎょう</rt></ruby>でつくられる<ruby>代表的<rt>だいひょうてき</rt></ruby>な<ruby>高原野菜<rt>こうげんやさい</rt></ruby>は、レタス、キャベツ、（　　）などである。',
+        a: '<ruby>白菜<rt>はくさい</rt></ruby>',
+        answerKanji: '白菜',
+        answerKana: 'はくさい',
+        choices: ['<ruby>白菜<rt>はくさい</rt></ruby>', 'ピーマン', 'なす', 'さつまいも'],
+        tip: '涼しい気候を好むレタス・キャベツ・<ruby>白菜<rt>はくさい</rt></ruby>（はくさい）が高原野菜の代表トリオです！'
+      },
+      {
+        id: '13-42', unit: 13, initialWrong: false,
+        q: '<ruby>高冷地農業<rt>こうれいちのうぎょう</rt></ruby>は、<ruby>八ヶ岳<rt>やつがたけ</rt></ruby>のふもとの（　　）や、<ruby>浅間山<rt>あさまやま</rt></ruby>のふもとの<ruby>嬬恋村<rt>つまごいむら</rt></ruby>などでさかんである。',
+        a: '<ruby>野辺山原<rt>のべやまはら</rt></ruby>',
+        answerKanji: '野辺山原',
+        answerKana: 'のべやまはら',
+        choices: ['<ruby>野辺山原<rt>のべやまはら</rt></ruby>', '<ruby>牧之原<rt>まきのはら</rt></ruby>', '<ruby>根釧台地<rt>こんせんだいち</rt></ruby>', '<ruby>シラス台地<rt>しらすだいち</rt></ruby>'],
+        tip: '長野県と山梨県の境、<ruby>八ヶ岳<rt>やつがたけ</rt></ruby>のふもとに広がる高原が「<ruby>野辺山原<rt>のべやまはら</rt></ruby>」です！'
+      },
+      {
+        id: '13-43', unit: 13, initialWrong: false,
+        q: '<ruby>浅間山<rt>あさまやま</rt></ruby>のふもとにあり、<ruby>夏<rt>なつ</rt></ruby>に<ruby>出荷<rt>しゅっか</rt></ruby>されるキャベツの<ruby>生産<rt>せいさん</rt></ruby>がさかんな<ruby>群馬県<rt>ぐんまけん</rt></ruby>の<ruby>村<rt>むら</rt></ruby>は（　　）である。',
+        a: '<ruby>嬬恋村<rt>つまごいむら</rt></ruby>',
+        answerKanji: '嬬恋村',
+        answerKana: 'つまごいむら',
+        choices: ['<ruby>嬬恋村<rt>つまごいむら</rt></ruby>', '<ruby>大潟村<rt>おおがたむら</rt></ruby>', '<ruby>白川村<rt>しらかわむら</rt></ruby>', '<ruby>野辺山村<rt>のべやまむら</rt></ruby>'],
+        tip: '夏秋キャベツの出荷量日本一をほこる群馬県の村が「<ruby>嬬恋村<rt>つまごいむら</rt></ruby>」です。'
+      },
+      {
+        id: '13-44', unit: 13, initialWrong: false,
+        q: 'ふつうよりも<ruby>早<rt>はや</rt></ruby>い<ruby>時期<rt>じき</rt></ruby>に<ruby>出荷<rt>しゅっか</rt></ruby>するためにつくる<ruby>栽培方法<rt>さいばいほうほう</rt></ruby>を（　　）<ruby>栽培<rt>さいばい</rt></ruby>という。',
+        a: '<ruby>促成<rt>そくせい</rt></ruby>',
+        answerKanji: '促成',
+        answerKana: 'そくせい',
+        choices: ['<ruby>促成<rt>そくせい</rt></ruby>', '<ruby>抑制<rt>よくせい</rt></ruby>', '<ruby>露地<rt>ろじ</rt></ruby>', '<ruby>転作<rt>てんさく</rt></ruby>'],
+        tip: '成長を早めて（促して）早い時期に出荷するのが「<ruby>促成<rt>そくせい</rt></ruby>栽培」です！'
+      },
+      {
+        id: '13-45', unit: 13, initialWrong: false,
+        q: '<ruby>促成栽培<rt>そくせいさいばい</rt></ruby>は、<ruby>四国地方<rt>しこくちほう</rt></ruby>の（　　）<ruby>平野<rt>へいや</rt></ruby>や、<ruby>九州地方<rt>きゅうしゅうちほう</rt></ruby>の<ruby>宮崎平野<rt>みやざきへいや</rt></ruby>などでさかんである。',
+        a: '<ruby>高知<rt>こうち</rt></ruby>',
+        answerKanji: '高知',
+        answerKana: 'こうち',
+        choices: ['<ruby>高知<rt>こうち</rt></ruby>', '<ruby>讃岐<rt>さぬき</rt></ruby>', '<ruby>徳島<rt>とくしま</rt></ruby>', '<ruby>松山<rt>まつやま</rt></ruby>'],
+        tip: '黒潮の影響で冬でもあたたかい四国地方の「<ruby>高知<rt>こうち</rt></ruby>平野」では、なすやピーマンの促成栽培がさかんです。'
+      },
+      {
+        id: '13-46', unit: 13, initialWrong: false,
+        q: '<ruby>促成栽培<rt>そくせいさいばい</rt></ruby>は、<ruby>九州地方<rt>きゅうしゅうちほう</rt></ruby>の（　　）<ruby>平野<rt>へいや</rt></ruby>や、<ruby>四国地方<rt>しこくちほう</rt></ruby>の<ruby>高知平野<rt>こうちへいや</rt></ruby>などでさかんである。',
+        a: '<ruby>宮崎<rt>みやざき</rt></ruby>',
+        answerKanji: '宮崎',
+        answerKana: 'みやざき',
+        choices: ['<ruby>宮崎<rt>みやざき</rt></ruby>', '<ruby>筑紫<rt>つくし</rt></ruby>', '<ruby>熊本<rt>くまもと</rt></ruby>', '<ruby>鹿児島<rt>かごしま</rt></ruby>'],
+        tip: '日照時間が長く温暖な九州地方の「<ruby>宮崎<rt>みやざき</rt></ruby>平野」も、促成栽培の代表的な産地です！'
+      },
+      {
+        id: '13-47', unit: 13, initialWrong: false,
+        q: 'ビニールハウスなどを使って<ruby>栽培<rt>さいばい</rt></ruby>され、<ruby>茨城県<rt>いばらきけん</rt></ruby>や<ruby>宮崎県<rt>みやざきけん</rt></ruby>で<ruby>生産<rt>せいさん</rt></ruby>がさかんな<ruby>野菜<rt>やさい</rt></ruby>は（　　）である。',
+        a: 'ピーマン',
+        answerKanji: 'ピーマン',
+        answerKana: 'ぴーまん',
+        choices: ['ピーマン', 'レタス', 'たまねぎ', 'りんご'],
+        tip: 'ピーマンの生産量は1位が<ruby>茨城県<rt>いばらきけん</rt></ruby>、2位が<ruby>宮崎県<rt>みやざきけん</rt></ruby>です！'
+      },
+      {
+        id: '13-48', unit: 13, initialWrong: false,
+        q: 'ビニールハウスなどを使わずに<ruby>畑<rt>はたけ</rt></ruby>で<ruby>栽培<rt>さいばい</rt></ruby>する<ruby>方法<rt>ほうほう</rt></ruby>を（　　）<ruby>栽培<rt>さいばい</rt></ruby>という。',
+        a: '<ruby>露地<rt>ろじ</rt></ruby>',
+        answerKanji: '露地',
+        answerKana: 'ろじ',
+        choices: ['<ruby>露地<rt>ろじ</rt></ruby>', '<ruby>促成<rt>そくせい</rt></ruby>', '<ruby>施設<rt>しせつ</rt></ruby>', '<ruby>水耕<rt>すいこう</rt></ruby>'],
+        tip: '屋根やハウスを使わず、外の畑で自然の季節に合わせて育てる方法が「<ruby>露地<rt>ろじ</rt></ruby>栽培」です。'
+      },
+      {
+        id: '13-49', unit: 13, initialWrong: false,
+        q: '<ruby>東京<rt>とうきょう</rt></ruby>に<ruby>出荷<rt>しゅっか</rt></ruby>されるキャベツは、<ruby>冬<rt>ふゆ</rt></ruby>から<ruby>春<rt>はる</rt></ruby>には<ruby>愛知県<rt>あいちけん</rt></ruby>や<ruby>千葉県<rt>ちばけん</rt></ruby>、<ruby>夏<rt>なつ</rt></ruby>には（　　）<ruby>県<rt>けん</rt></ruby>の<ruby>嬬恋村<rt>つまごいむら</rt></ruby>のものが多い。',
+        a: '<ruby>群馬<rt>ぐんま</rt></ruby>',
+        answerKanji: '群馬',
+        answerKana: 'ぐんま',
+        choices: ['<ruby>群馬<rt>ぐんま</rt></ruby>', '<ruby>長野<rt>ながの</rt></ruby>', '<ruby>埼玉<rt>さいたま</rt></ruby>', '<ruby>茨城<rt>いばらき</rt></ruby>'],
+        tip: '季節によって産地をバトンタッチする「産地の<ruby>リレー<rt>りれー</rt></ruby>」により、1年中キャベツが食べられます。'
+      },
+      {
+        id: '13-50', unit: 13, initialWrong: false,
+        q: 'にんじん、たまねぎなどで<ruby>日本一<rt>にほんいち</rt></ruby>の<ruby>生産量<rt>せいさんりょう</rt></ruby>をほこる<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）である。',
+        a: '<ruby>北海道<rt>ほっかいどう</rt></ruby>',
+        answerKanji: '北海道',
+        answerKana: 'ほっかいどう',
+        choices: ['<ruby>北海道<rt>ほっかいどう</rt></ruby>', '<ruby>千葉県<rt>ちばけん</rt></ruby>', '<ruby>兵庫県<rt>ひょうごけん</rt></ruby>', '<ruby>佐賀県<rt>さがけん</rt></ruby>'],
+        tip: 'カレーの材料（たまねぎ・にんじん・じゃがいも）はすべて「<ruby>北海道<rt>ほっかいどう</rt></ruby>」が<ruby>日本一<rt>にほんいち</rt></ruby>！'
+      },
+      {
+        id: '13-51', unit: 13, initialWrong: true,
+        q: 'レタスで<ruby>日本一<rt>にほんいち</rt></ruby>の<ruby>生産量<rt>せいさんりょう</rt></ruby>をほこる<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>である。',
+        a: '<ruby>長野<rt>ながの</rt></ruby>',
+        answerKanji: '長野',
+        answerKana: 'ながの',
+        choices: ['<ruby>長野<rt>ながの</rt></ruby>', '<ruby>群馬<rt>ぐんま</rt></ruby>', '<ruby>茨城<rt>いばらき</rt></ruby>', '<ruby>北海道<rt>ほっかいどう</rt></ruby>'],
+        tip: 'キャベツの嬬恋村は<ruby>群馬県<rt>ぐんまけん</rt></ruby>、レタス日本一は野辺山原がある「<ruby>長野<rt>ながの</rt></ruby>県」と区別して覚えよう！'
+      },
+      {
+        id: '13-52', unit: 13, initialWrong: false,
+        q: '<ruby>輸入<rt>ゆにゅう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えたくだもので、<ruby>最<rt>もっと</rt></ruby>も<ruby>多<rt>おお</rt></ruby>く<ruby>輸入<rt>ゆにゅう</rt></ruby>されているのは（　　）である。',
+        a: 'バナナ',
+        answerKanji: 'バナナ',
+        answerKana: 'ばなな',
+        choices: ['バナナ', 'パイナップル', 'キウイフルーツ', 'オレンジ'],
+        tip: 'フィリピンやエクアドルなどから輸入される「バナナ」は、日本で最も多く輸入されているくだものです。'
+      },
+      {
+        id: '13-53', unit: 13, initialWrong: false,
+        q: 'あたたかい<ruby>気候<rt>きこう</rt></ruby>を<ruby>好<rt>この</rt></ruby>み、<ruby>和歌山県<rt>わかやまけん</rt></ruby>の<ruby>生産量<rt>せいさんりょう</rt></ruby>が<ruby>多<rt>おお</rt></ruby>いくだものは（　　）である。',
+        a: 'みかん',
+        answerKanji: 'みかん',
+        answerKana: 'みかん',
+        choices: ['みかん', 'りんご', 'ぶどう', 'さくらんぼ'],
+        tip: '温暖で日当たりのよい山の斜面が多い「<ruby>和歌山県<rt>わかやまけん</rt></ruby>」がみかんの生産量<ruby>日本一<rt>にほんいち</rt></ruby>（2位は<ruby>愛媛県<rt>えひめけん</rt></ruby>）です。'
+      },
+      {
+        id: '13-54', unit: 13, initialWrong: false,
+        q: '<ruby>涼<rt>すず</rt></ruby>しい<ruby>気候<rt>きこう</rt></ruby>を<ruby>好<rt>この</rt></ruby>み、<ruby>全国<rt>ぜんこく</rt></ruby>のおよそ<ruby>半分<rt>はんぶん</rt></ruby>が<ruby>青森県<rt>あおもりけん</rt></ruby>で<ruby>生産<rt>せいさん</rt></ruby>されているくだものは（　　）である。',
+        a: 'りんご',
+        answerKanji: 'りんご',
+        answerKana: 'りんご',
+        choices: ['りんご', 'みかん', 'もも', 'ぶどう'],
+        tip: '全国のりんごの約6割（およそ半分）は「<ruby>青森県<rt>あおもりけん</rt></ruby>」で生産されています（2位は<ruby>長野県<rt>ながのけん</rt></ruby>）。'
+      },
+      {
+        id: '13-55', unit: 13, initialWrong: false,
+        q: 'ぶどうは、<ruby>昼<rt>ひる</rt></ruby>と<ruby>夜<rt>よる</rt></ruby>の<ruby>気温<rt>きおん</rt></ruby>の<ruby>差<rt>さ</rt></ruby>が<ruby>大<rt>おお</rt></ruby>きい、<ruby>山<rt>やま</rt></ruby>にかこまれた<ruby>平地<rt>へいち</rt></ruby>である（　　）で<ruby>栽培<rt>さいばい</rt></ruby>される。',
+        a: '<ruby>盆地<rt>ぼんち</rt></ruby>',
+        answerKanji: '盆地',
+        answerKana: 'ぼんち',
+        choices: ['<ruby>盆地<rt>ぼんち</rt></ruby>', '<ruby>リアス海岸<rt>りあすかいがん</rt></ruby>', '<ruby>三角州<rt>さんかくす</rt></ruby>', '<ruby>干拓地<rt>かんたくち</rt></ruby>'],
+        tip: '山梨県の<ruby>甲府盆地<rt>こうふぼんち</rt></ruby>や山形県の<ruby>山形盆地<rt>やまがたぼんち</rt></ruby>など、昼夜の気温差が大きい「<ruby>盆地<rt>ぼんち</rt></ruby>」では甘いぶどうが育ちます！'
+      },
+
+      // ===================== 第14回 肉や牛乳をつくる（17問：うち❌4問） =====================
+      {
+        id: '14-56', unit: 14, initialWrong: false,
+        q: '<ruby>家畜<rt>かちく</rt></ruby>を<ruby>飼<rt>か</rt></ruby>って、<ruby>肉<rt>にく</rt></ruby>、<ruby>牛乳<rt>ぎゅうにゅう</rt></ruby>、たまごなどを<ruby>生産<rt>せいさん</rt></ruby>する<ruby>農業<rt>のうぎょう</rt></ruby>のことを（　　）という。',
+        a: '<ruby>畜産<rt>ちくさん</rt></ruby>',
+        answerKanji: '畜産',
+        answerKana: 'ちくさん',
+        choices: ['<ruby>畜産<rt>ちくさん</rt></ruby>', '<ruby>酪農<rt>らくのう</rt></ruby>', '<ruby>養殖<rt>ようしょく</rt></ruby>', '<ruby>園芸<rt>えんげい</rt></ruby>'],
+        tip: '牛・ぶた・にわとりなどの家畜を育てて肉や乳、卵を生産する農業を「<ruby>畜産<rt>ちくさん</rt></ruby>」といいます。'
+      },
+      {
+        id: '14-57', unit: 14, initialWrong: false,
+        q: '<ruby>生乳<rt>せいにゅう</rt></ruby>を<ruby>生産<rt>せいさん</rt></ruby>するための<ruby>牛<rt>うし</rt></ruby>である（　　）は、<ruby>広<rt>ひろ</rt></ruby>い<ruby>土地<rt>とち</rt></ruby>のある<ruby>北海道<rt>ほっかいどう</rt></ruby>や、<ruby>岩手県<rt>いわてけん</rt></ruby>、<ruby>関東地方<rt>かんとうちほう</rt></ruby>で<ruby>多<rt>おお</rt></ruby>く<ruby>飼<rt>か</rt></ruby>われる。',
+        a: '<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>',
+        answerKanji: '乳牛',
+        answerKana: 'にゅうぎゅう',
+        choices: ['<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>', '<ruby>肉牛<rt>にくぎゅう</rt></ruby>', '<ruby>採卵鶏<rt>さいらんけい</rt></ruby>', '<ruby>若鶏<rt>わかどり</rt></ruby>'],
+        tip: '白黒模様のホルスタイン種などの「<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>」は、涼しい気候を好むため北海道で全国の半分以上が飼われています。'
+      },
+      {
+        id: '14-58', unit: 14, initialWrong: false,
+        q: '<ruby>肉<rt>にく</rt></ruby>を<ruby>生産<rt>せいさん</rt></ruby>するための<ruby>牛<rt>うし</rt></ruby>である（　　）は、<ruby>北海道<rt>ほっかいどう</rt></ruby>や<ruby>九州地方<rt>きゅうしゅうちほう</rt></ruby>の<ruby>南部<rt>なんぶ</rt></ruby>（<ruby>鹿児島県<rt>かごしまけん</rt></ruby>、<ruby>宮崎県<rt>みやざきけん</rt></ruby>）で<ruby>多<rt>おお</rt></ruby>く<ruby>飼<rt>か</rt></ruby>われる。',
+        a: '<ruby>肉牛<rt>にくぎゅう</rt></ruby>',
+        answerKanji: '肉牛',
+        answerKana: 'にくぎゅう',
+        choices: ['<ruby>肉牛<rt>にくぎゅう</rt></ruby>', '<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>', 'ぶた', 'ひつじ'],
+        tip: '牛肉をとるための「<ruby>肉牛<rt>にくぎゅう</rt></ruby>」は、鹿児島県・北海道・宮崎県などで多く飼育されています。'
+      },
+      {
+        id: '14-59', unit: 14, initialWrong: false,
+        q: 'ぶたや、<ruby>肉<rt>にく</rt></ruby>をとる<ruby>若鶏<rt>わかどり</rt></ruby>（ブロイラー）は、ともに（　　）<ruby>地方<rt>ちほう</rt></ruby>の<ruby>南部<rt>なんぶ</rt></ruby>で<ruby>多<rt>おお</rt></ruby>く<ruby>飼<rt>か</rt></ruby>われる。',
+        a: '<ruby>九州<rt>きゅうしゅう</rt></ruby>',
+        answerKanji: '九州',
+        answerKana: 'きゅうしゅう',
+        choices: ['<ruby>九州<rt>きゅうしゅう</rt></ruby>', '<ruby>関東<rt>かんとう</rt></ruby>', '<ruby>東北<rt>とうほく</rt></ruby>', '<ruby>北陸<rt>ほくりく</rt></ruby>'],
+        tip: '鹿児島県や宮崎県がある「<ruby>九州<rt>きゅうしゅう</rt></ruby>地方の南部」は、肉牛・ぶた・ブロイラーすべてが日本有数の大産地です！'
+      },
+      {
+        id: '14-60', unit: 14, initialWrong: false,
+        q: '（　　）をとる<ruby>採卵鶏<rt>さいらんけい</rt></ruby>は、<ruby>千葉県<rt>ちばけん</rt></ruby>や<ruby>茨城県<rt>いばらきけん</rt></ruby>などの<ruby>関東地方<rt>かんとうちほう</rt></ruby>で<ruby>多<rt>おお</rt></ruby>く<ruby>飼<rt>か</rt></ruby>われる。',
+        a: '<ruby>卵<rt>たまご</rt></ruby>',
+        answerKanji: '卵',
+        answerKana: 'たまご',
+        choices: ['<ruby>卵<rt>たまご</rt></ruby>', '<ruby>生乳<rt>せいにゅう</rt></ruby>', '<ruby>羊毛<rt>ようもう</rt></ruby>', '<ruby>はちみつ<rt>はちみつ</rt></ruby>'],
+        tip: '新鮮な「<ruby>卵<rt>たまご</rt></ruby>」を大都市（東京など）へすぐ届けられるよう、千葉県や茨城県などの関東地方で多く飼われています。'
+      },
+      {
+        id: '14-61', unit: 14, initialWrong: false,
+        q: '<ruby>家畜<rt>かちく</rt></ruby>を<ruby>伝染病<rt>でんせんびょう</rt></ruby>から<ruby>守<rt>まも</rt></ruby>るため、<ruby>畜産農家<rt>ちくさんのうか</rt></ruby>では<ruby>出入<rt>でい</rt></ruby>りする<ruby>人<rt>ひと</rt></ruby>や<ruby>自動車<rt>じどうしゃ</rt></ruby>などを（　　）する。',
+        a: '<ruby>消毒<rt>しょうどく</rt></ruby>',
+        answerKanji: '消毒',
+        answerKana: 'しょうどく',
+        choices: ['<ruby>消毒<rt>しょうどく</rt></ruby>', '<ruby>冷凍<rt>れいとう</rt></ruby>', '<ruby>乾燥<rt>かんそう</rt></ruby>', '<ruby>精米<rt>せいまい</rt></ruby>'],
+        tip: 'ウイルスや細菌が持ち込まれないよう、農場の入り口で車や長ぐつを徹底的に「<ruby>消毒<rt>しょうどく</rt></ruby>」します。'
+      },
+      {
+        id: '14-62', unit: 14, initialWrong: false,
+        q: '（　　）を<ruby>飼育<rt>しいく</rt></ruby>する<ruby>農家<rt>のうか</rt></ruby>では、<ruby>毎日<rt>まいにち</rt></ruby>2〜3<ruby>回<rt>かい</rt></ruby>の<ruby>乳<rt>ちち</rt></ruby>しぼりを<ruby>行<rt>おこな</rt></ruby>う。',
+        a: '<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>',
+        answerKanji: '乳牛',
+        answerKana: 'にゅうぎゅう',
+        choices: ['<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>', '<ruby>肉牛<rt>にくぎゅう</rt></ruby>', 'ぶた', '<ruby>採卵鶏<rt>さいらんけい</rt></ruby>'],
+        tip: '「<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>」を育てる酪農家では、搾乳機（ミルカー）などを使って毎日朝夕2〜3回の乳しぼりを行います。'
+      },
+      {
+        id: '14-63', unit: 14, initialWrong: true,
+        q: '<ruby>日本<rt>にほん</rt></ruby>の<ruby>畜産<rt>ちくさん</rt></ruby>は、とうもろこしなどの（　　）をアメリカなどからの<ruby>輸入<rt>ゆにゅう</rt></ruby>にたよっている<ruby>問題<rt>もんだい</rt></ruby>がある。',
+        a: 'えさ',
+        answerKanji: 'えさ',
+        answerKana: 'えさ',
+        choices: ['えさ', '<ruby>苗<rt>なえ</rt></ruby>', '<ruby>農薬<rt>のうやく</rt></ruby>', '<ruby>機械<rt>きかい</rt></ruby>'],
+        tip: '「輸入にたよる【 えさ 】……とうもろこしなど」！国名が後ろにあるので、空欄には「えさ（飼料）」が入ります。'
+      },
+      {
+        id: '14-64', unit: 14, initialWrong: false,
+        q: '<ruby>外国<rt>がいこく</rt></ruby>からの<ruby>輸入<rt>ゆにゅう</rt></ruby>を<ruby>減<rt>へ</rt></ruby>らすため、（　　）<ruby>用<rt>よう</rt></ruby>の<ruby>米<rt>こめ</rt></ruby>を<ruby>国内<rt>こくない</rt></ruby>で<ruby>生産<rt>せいさん</rt></ruby>するようにしている。',
+        a: 'えさ',
+        answerKanji: 'えさ',
+        answerKana: 'えさ',
+        choices: ['えさ', '<ruby>輸出<rt>ゆしゅつ</rt></ruby>', '<ruby>酒<rt>さけ</rt></ruby>', '<ruby>せんべい<rt>せんべい</rt></ruby>'],
+        tip: '余っている水田を活用して、家畜の「えさ（飼料）」用の米を国内で作る工夫が進められています。'
+      },
+      {
+        id: '14-65', unit: 14, initialWrong: false,
+        q: '<ruby>肉<rt>にく</rt></ruby>の<ruby>輸入<rt>ゆにゅう</rt></ruby>が<ruby>増<rt>ふ</rt></ruby>えている<ruby>理由<rt>りゆう</rt></ruby>は、<ruby>輸入肉<rt>ゆにゅうにく</rt></ruby>のほうが<ruby>価格<rt>かかく</rt></ruby>がふつう（　　）からである。',
+        a: '<ruby>安<rt>やす</rt></ruby>い',
+        answerKanji: '安い',
+        answerKana: 'やすい',
+        choices: ['<ruby>安<rt>やす</rt></ruby>い', '<ruby>高<rt>たか</rt></ruby>い', '<ruby>重<rt>おも</rt></ruby>い', '<ruby>固<rt>かた</rt></ruby>い'],
+        tip: 'アメリカやオーストラリアなどは広い牧草地で安くエサを手に入れられるため、輸入肉のほうが「<ruby>安<rt>やす</rt></ruby>い」のです。'
+      },
+      {
+        id: '14-66', unit: 14, initialWrong: false,
+        q: '<ruby>畜産農家<rt>ちくさんのうか</rt></ruby>が<ruby>減<rt>へ</rt></ruby>っている<ruby>問題<rt>もんだい</rt></ruby>として、<ruby>働<rt>はたら</rt></ruby>く<ruby>人<rt>ひと</rt></ruby>の<ruby>年齢<rt>ねんれい</rt></ruby>が（　　）なったことがあげられる。',
+        a: '<ruby>高<rt>たか</rt></ruby>く',
+        answerKanji: '高く',
+        answerKana: 'たかく',
+        choices: ['<ruby>高<rt>たか</rt></ruby>く', '<ruby>低<rt>ひく</rt></ruby>く', '<ruby>若<rt>わか</rt></ruby>く', '<ruby>同<rt>おな</rt></ruby>じに'],
+        tip: '後つぎ不足により、働く人の年齢が「<ruby>高<rt>たか</rt></ruby>く」なった（高齢化）ことが大きな課題です。'
+      },
+      {
+        id: '14-67', unit: 14, initialWrong: false,
+        q: '<ruby>肉<rt>にく</rt></ruby>などを<ruby>高<rt>たか</rt></ruby>く<ruby>売<rt>う</rt></ruby>るために、<ruby>生産地<rt>せいさんち</rt></ruby>の<ruby>名<rt>な</rt></ruby>をつけるなどして（　　）<ruby>化<rt>か</rt></ruby>を<ruby>行<rt>おこな</rt></ruby>っている。',
+        a: 'ブランド',
+        answerKanji: 'ブランド',
+        answerKana: 'ぶらんど',
+        choices: ['ブランド', '<ruby>大規模<rt>だいきぼ</rt></ruby>', '<ruby>機械<rt>きかい</rt></ruby>', '<ruby>輸入<rt>ゆにゅう</rt></ruby>'],
+        tip: '安い輸入肉と区別して品質のよさをアピールするため、産地名をつけた「ブランド」化を進めています。'
+      },
+      {
+        id: '14-68', unit: 14, initialWrong: false,
+        q: 'ブランド<ruby>牛<rt>うし</rt></ruby>である<ruby>松阪牛<rt>まつさかうし</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>、<ruby>米沢牛<rt>よねざわぎゅう</rt></ruby>は<ruby>山形県<rt>やまがたけん</rt></ruby>でつくられている。',
+        a: '<ruby>三重<rt>みえ</rt></ruby>',
+        answerKanji: '三重',
+        answerKana: 'みえ',
+        choices: ['<ruby>三重<rt>みえ</rt></ruby>', '<ruby>兵庫<rt>ひょうご</rt></ruby>', '<ruby>岩手<rt>いわて</rt></ruby>', '<ruby>宮崎<rt>みやざき</rt></ruby>'],
+        tip: '日本三大和牛のひとつ「<ruby>松阪牛<rt>まつさかうし</rt></ruby>」は「<ruby>三重<rt>みえ</rt></ruby>県」のブランド牛です！'
+      },
+      {
+        id: '14-69', unit: 14, initialWrong: false,
+        q: 'ブランド<ruby>牛<rt>うし</rt></ruby>である<ruby>米沢牛<rt>よねざわぎゅう</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>、<ruby>松阪牛<rt>まつさかうし</rt></ruby>は<ruby>三重県<rt>みえけん</rt></ruby>でつくられている。',
+        a: '<ruby>山形<rt>やまがた</rt></ruby>',
+        answerKanji: '山形',
+        answerKana: 'やまがた',
+        choices: ['<ruby>山形<rt>やまがた</rt></ruby>', '<ruby>秋田<rt>あきた</rt></ruby>', '<ruby>宮城<rt>みやぎ</rt></ruby>', '<ruby>福島<rt>ふくしま</rt></ruby>'],
+        tip: '「<ruby>米沢牛<rt>よねざわぎゅう</rt></ruby>」は「<ruby>山形<rt>やまがた</rt></ruby>県」の有名なブランド牛です！'
+      },
+      {
+        id: '14-70', unit: 14, initialWrong: true,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：<ruby>乳牛<rt>にゅうぎゅう</rt></ruby>の<ruby>飼育数<rt>しいくすう</rt></ruby>が<ruby>全国<rt>ぜんこく</rt></ruby>で1<ruby>位<rt>い</rt></ruby>の<ruby>都道府県<rt>とどうふけん</rt></ruby>は<ruby>北海道<rt>ほっかいどう</rt></ruby>で、2<ruby>位<rt>い</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>である。',
+        a: '<ruby>栃木<rt>とちぎ</rt></ruby>',
+        answerKanji: '栃木',
+        answerKana: 'とちぎ',
+        choices: ['<ruby>栃木<rt>とちぎ</rt></ruby>', '<ruby>岩手<rt>いわて</rt></ruby>', '<ruby>千葉<rt>ちば</rt></ruby>', '<ruby>熊本<rt>くまもと</rt></ruby>'],
+        tip: '乳牛（生乳生産量）の1位は<ruby>北海道<rt>ほっかいどう</rt></ruby>、2位は関東地方の「<ruby>栃木<rt>とちぎ</rt></ruby>県」です！しっかり覚えよう！'
+      },
+      {
+        id: '14-71', unit: 14, initialWrong: true,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：<ruby>肉牛<rt>にくぎゅう</rt></ruby>の<ruby>飼育数<rt>しいくすう</rt></ruby>が<ruby>全国<rt>ぜんこく</rt></ruby>で1<ruby>位<rt>い</rt></ruby>の<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>で、2<ruby>位<rt>い</rt></ruby>は<ruby>北海道<rt>ほっかいどう</rt></ruby>である。',
+        a: '<ruby>鹿児島<rt>かごしま</rt></ruby>',
+        answerKanji: '鹿児島',
+        answerKana: 'かごしま',
+        choices: ['<ruby>鹿児島<rt>かごしま</rt></ruby>', '<ruby>宮崎<rt>みやざき</rt></ruby>', '<ruby>熊本<rt>くまもと</rt></ruby>', '<ruby>三重<rt>みえ</rt></ruby>'],
+        tip: '肉牛の飼育数1位は「<ruby>鹿児島<rt>かごしま</rt></ruby>県」、2位は<ruby>北海道<rt>ほっかいどう</rt></ruby>、3位は<ruby>宮崎県<rt>みやざきけん</rt></ruby>です！'
+      },
+      {
+        id: '14-72', unit: 14, initialWrong: true,
+        q: '<ruby>白地図<rt>はくちず</rt></ruby>：ぶたの<ruby>飼育数<rt>しいくすう</rt></ruby>が<ruby>全国<rt>ぜんこく</rt></ruby>で1<ruby>位<rt>い</rt></ruby>の<ruby>都道府県<rt>とどうふけん</rt></ruby>は（　　）<ruby>県<rt>けん</rt></ruby>で、2<ruby>位<rt>い</rt></ruby>は<ruby>宮崎県<rt>みやざきけん</rt></ruby>である。',
+        a: '<ruby>鹿児島<rt>かごしま</rt></ruby>',
+        answerKanji: '鹿児島',
+        answerKana: 'かごしま',
+        choices: ['<ruby>鹿児島<rt>かごしま</rt></ruby>', '<ruby>千葉<rt>ちば</rt></ruby>', '<ruby>群馬<rt>ぐんま</rt></ruby>', '<ruby>北海道<rt>ほっかいどう</rt></ruby>'],
+        tip: 'ぶたの飼育数も「<ruby>鹿児島<rt>かごしま</rt></ruby>県」が1位！肉牛もぶたも1位は<ruby>鹿児島県<rt>かごしまけん</rt></ruby>と覚えよう！'
+      }
+    ];
+
+    const DEFAULT_QUESTIONS = QUESTIONS.map(q => ({ ...q, choices: [...q.choices] }));
+
+    function getInitialMasteredIds() {
+      return QUESTIONS.filter(q => !q.initialWrong).map(q => q.id);
+    }
+
+    function stripRuby(htmlStr) {
+      if (!htmlStr) return '';
+      return htmlStr
+        .replace(/<rt>.*?<\/rt>/gi, '')
+        .replace(/<[^>]+>/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    function escapeAttr(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    // =========================================================================
+    // 2. クライアントサイド手書き文字認識＆自動採点エンジン (HandwritingOCR)
+    //    ストローク解析（X座標クラスタリング文字分割・画数・バウンディングボックス）＋
+    //    オフスクリーンフォントテンプレート照合（IoU・ぼかし重なり度・画数類似度）
+    // =========================================================================
+    const HandwritingOCR = {
+      SIZE: 64,
+      templateCache: new Map(),
+
+      distractorWords: [
+        '東北', '新潟', '北海道', '単作', '田起こし', 'トラクター', '代かき', '田植え',
+        '中干し', 'コンバイン', '脱穀', '玄米', '消費', '転作', '石狩', '庄内',
+        'あきたこまち', 'ひとめぼれ', 'コシヒカリ', 'アメリカ', '油', 'えさ', '鹿児島',
+        '砂糖', 'サトウキビ', '茶', '群馬', 'いぐさ', '和紙', '紅花', 'うるし',
+        '近郊', '高冷地', '白菜', '野辺山原', '嬬恋村', '促成', '高知', '宮崎',
+        'ピーマン', '露地', '長野', 'バナナ', 'みかん', 'りんご', '盆地',
+        '畜産', '乳牛', '肉牛', '九州', '卵', '消毒', '安い', '高く', 'ブランド',
+        '三重', '山形', '栃木', 'パン', 'しょうゆ', '品種改良', 'ビニルハウス'
+      ],
+
+      charStrokeCounts: {
+        'ア': 2, 'イ': 2, 'ウ': 3, 'エ': 3, 'オ': 3, 'カ': 2, 'キ': 3, 'ク': 2, 'ケ': 3, 'コ': 2,
+        'サ': 3, 'シ': 3, 'ス': 2, 'セ': 2, 'ソ': 2, 'タ': 3, 'チ': 3, 'ツ': 3, 'テ': 3, 'ト': 2,
+        'ナ': 2, 'ニ': 2, 'ヌ': 2, 'ネ': 4, 'ノ': 1, 'ハ': 2, 'ヒ': 2, 'フ': 1, 'ヘ': 1, 'ホ': 4,
+        'マ': 2, 'ミ': 3, 'ム': 2, 'メ': 2, 'モ': 3, 'ヤ': 2, 'ユ': 2, 'ヨ': 3, 'ラ': 2, 'リ': 2,
+        'ル': 2, 'レ': 1, 'ロ': 3, 'ワ': 2, 'ヲ': 3, 'ン': 2, 'ー': 1, 'バ': 4, 'ビ': 4, 'ブ': 4, 'パ': 3, 'ピ': 3, 'ド': 4, 'ン': 2,
+        'あ': 3, 'い': 2, 'う': 2, 'え': 2, 'お': 3, 'か': 3, 'き': 4, 'く': 1, 'け': 3, 'こ': 2,
+        'さ': 3, 'し': 1, 'す': 2, 'せ': 3, 'そ': 1, 'た': 4, 'ち': 2, 'つ': 1, 'て': 1, 'と': 2,
+        'な': 4, 'に': 2, 'ぬ': 2, 'ね': 2, 'の': 1, 'は': 3, 'ひ': 1, 'ふ': 4, 'ほ': 4,
+        'ま': 3, 'み': 2, 'む': 3, 'め': 2, 'も': 3, 'や': 3, 'ゆ': 2, 'よ': 2, 'ら': 2, 'り': 2,
+        'る': 1, 'れ': 2, 'ろ': 1, 'わ': 2, 'ん': 1, 'が': 5, 'ぎ': 6, 'ぐ': 3, 'げ': 5, 'ご': 4, 'じ': 3, 'ず': 4, 'だ': 6, 'ど': 4, 'ぶ': 6, 'ぼ': 6,
+        '東': 8, '北': 5, '新': 13, '潟': 15, '海': 9, '道': 12, '単': 9, '作': 7,
+        '田': 5, '起': 10, 'こ': 2, 'し': 1, '代': 5, 'か': 3, 'き': 4, '植': 12, 'え': 2,
+        '中': 4, '干': 3, '脱': 11, '穀': 14, '玄': 5, '米': 6, '消': 10, '費': 12,
+        '転': 11, '石': 5, '狩': 9, '庄': 6, '内': 4, '油': 8, '鹿': 11, '児': 7, '島': 10,
+        '砂': 9, '糖': 16, '茶': 9, '群': 13, '馬': 10, '和': 8, '紙': 10, '紅': 9, '花': 7,
+        '近': 7, '郊': 9, '高': 10, '冷': 7, '地': 6, '白': 5, '菜': 11, '野': 11, '辺': 5, '山': 3, '原': 10,
+        '嬬': 17, '恋': 10, '村': 7, '促': 9, '成': 6, '知': 8, '宮': 10, '崎': 11,
+        '露': 21, '長': 8, '盆': 9, '畜': 10, '産': 11, '乳': 8, '牛': 4, '肉': 6,
+        '九': 2, '州': 6, '卵': 7, '毒': 8, '安': 6, 'く': 1, '三': 3, '重': 9, '形': 7, '栃': 9, '木': 4,
+        '品': 9, '種': 14, '改': 7, '良': 7
+      },
+
+      estimateWordStrokes(word) {
+        let sum = 0;
+        for (const ch of word) {
+          sum += this.charStrokeCounts[ch] || 6;
+        }
+        return sum;
+      },
+
+      getWordTemplate(word) {
+        if (this.templateCache.has(word)) return this.templateCache.get(word);
+
+        const chars = Array.from(word);
+        const S = this.SIZE;
+        const W = S * chars.length;
+        const H = S;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#000000';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${Math.floor(S * 0.76)}px "Hiragino Kaku Gothic ProN", "Yu Gothic", "M PLUS Rounded 1c", sans-serif`;
+
+        chars.forEach((ch, idx) => {
+          ctx.fillText(ch, idx * S + S * 0.5, S * 0.52);
+        });
+
+        const imgData = ctx.getImageData(0, 0, W, H).data;
+        const bin = new Uint8Array(W * H);
+        let inkCount = 0;
+        for (let i = 0; i < W * H; i++) {
+          if (imgData[i * 4] < 180) {
+            bin[i] = 1;
+            inkCount++;
+          }
+        }
+
+        const dil = this.dilateBinary(bin, W, H, 3);
+        const tpl = { word, charCount: chars.length, W, H, bin, dil, inkCount, estStrokes: this.estimateWordStrokes(word) };
+        this.templateCache.set(word, tpl);
+        return tpl;
+      },
+
+      dilateBinary(bin, W, H, radius) {
+        const out = new Uint8Array(W * H);
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            if (bin[y * W + x]) {
+              const y0 = Math.max(0, y - radius);
+              const y1 = Math.min(H - 1, y + radius);
+              const x0 = Math.max(0, x - radius);
+              const x1 = Math.min(W - 1, x + radius);
+              for (let ny = y0; ny <= y1; ny++) {
+                for (let nx = x0; nx <= x1; nx++) {
+                  out[ny * W + nx] = 1;
+                }
+              }
+            }
+          }
+        }
+        return out;
+      },
+
+      rasterizeUserStrokes(strokes, targetCharCount) {
+        const S = this.SIZE;
+        const W = S * targetCharCount;
+        const H = S;
+
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const st of strokes) {
+          for (const p of st.points) {
+            if (p.x < minX) minX = p.x;
+            if (p.y < minY) minY = p.y;
+            if (p.x > maxX) maxX = p.x;
+            if (p.y > maxY) maxY = p.y;
+          }
+        }
+
+        const rawW = Math.max(20, maxX - minX);
+        const rawH = Math.max(20, maxY - minY);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = '#000000';
+        ctx.fillStyle = '#000000';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 4.2;
+
+        const pad = 6;
+        const availW = W - pad * 2;
+        const availH = H - pad * 2;
+        const scale = Math.min(availW / rawW, availH / rawH);
+        const offsetX = pad + (availW - rawW * scale) * 0.5;
+        const offsetY = pad + (availH - rawH * scale) * 0.5;
+
+        for (const st of strokes) {
+          if (!st.points || st.points.length === 0) continue;
+          if (st.points.length === 1) {
+            const p = st.points[0];
+            ctx.beginPath();
+            ctx.arc((p.x - minX) * scale + offsetX, (p.y - minY) * scale + offsetY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            st.points.forEach((p, idx) => {
+              const tx = (p.x - minX) * scale + offsetX;
+              const ty = (p.y - minY) * scale + offsetY;
+              if (idx === 0) ctx.moveTo(tx, ty);
+              else ctx.lineTo(tx, ty);
+            });
+            ctx.stroke();
+          }
+        }
+
+        const imgData = ctx.getImageData(0, 0, W, H).data;
+        const bin = new Uint8Array(W * H);
+        let inkCount = 0;
+        for (let i = 0; i < W * H; i++) {
+          if (imgData[i * 4] < 180) {
+            bin[i] = 1;
+            inkCount++;
+          }
+        }
+        const dil = this.dilateBinary(bin, W, H, 3);
+        return { bin, dil, inkCount, aspectRatio: rawW / rawH };
+      },
+
+      computeSimilarity(strokes, word) {
+        const tpl = this.getWordTemplate(word);
+        const usr = this.rasterizeUserStrokes(strokes, tpl.charCount);
+        if (usr.inkCount < 8 || tpl.inkCount < 8) return 0;
+
+        let usrInTplDil = 0;
+        let tplInUsrDil = 0;
+        const len = tpl.bin.length;
+
+        for (let i = 0; i < len; i++) {
+          if (usr.bin[i] && tpl.dil[i]) usrInTplDil++;
+          if (tpl.bin[i] && usr.dil[i]) tplInUsrDil++;
+        }
+
+        const precision = usrInTplDil / usr.inkCount;
+        const recall = tplInUsrDil / tpl.inkCount;
+        const f1Shape = (precision + recall) > 0 ? (2 * precision * recall) / (precision + recall) : 0;
+
+        const userStrokes = strokes.length;
+        const strokeDiff = Math.abs(userStrokes - tpl.estStrokes);
+        const strokeScore = Math.max(0, 1 - strokeDiff / Math.max(5, tpl.estStrokes * 1.1));
+
+        const expectedAspect = Math.max(0.75, tpl.charCount * 0.9);
+        const aspectRatioDiff = Math.abs(Math.log((usr.aspectRatio + 0.1) / expectedAspect));
+        const aspectScore = Math.max(0, 1 - aspectRatioDiff * 0.55);
+
+        return f1Shape * 0.62 + strokeScore * 0.25 + aspectScore * 0.13;
+      },
+
+      toHiragana(str) {
+        return str.replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0x60));
+      },
+
+      recognizeAndGrade(strokes, qObj) {
+        if (!strokes || strokes.length === 0) {
+          return {
+            recognizedText: '（未記入）',
+            grade: 'wrong',
+            reason: 'マス目に文字が書かれていません',
+            confidence: 0
+          };
+        }
+
+        const kanjiTarget = qObj.answerKanji;
+        const kanaTarget = qObj.answerKana;
+        const altList = qObj.altAnswers || [];
+        const isKanaTarget = /^[ぁ-んァ-ンー]+$/.test(kanjiTarget);
+
+        const candidateSet = new Set([kanjiTarget, kanaTarget, ...altList]);
+        const kanjiChars = Array.from(kanjiTarget);
+        if (kanjiChars.length >= 2 && kanjiTarget !== kanaTarget) {
+          candidateSet.add(kanjiChars[0] + kanaTarget.slice(1));
+        }
+
+        QUESTIONS.forEach(item => {
+          if (item.unit === qObj.unit) {
+            candidateSet.add(item.answerKanji);
+            candidateSet.add(item.answerKana);
+          }
+        });
+        this.distractorWords.forEach(w => candidateSet.add(w));
+
+        let bestWord = '';
+        let bestScore = -1;
+        let kanjiScore = 0;
+        let kanaScore = 0;
+
+        candidateSet.forEach(word => {
+          if (!word) return;
+          let sc = this.computeSimilarity(strokes, word);
+          if (word === kanjiTarget || word === kanaTarget || altList.includes(word)) {
+            sc += 0.06;
+          }
+          if (word === kanjiTarget || altList.includes(word)) {
+            kanjiScore = Math.max(kanjiScore, sc);
+          }
+          if (word === kanaTarget) {
+            kanaScore = Math.max(kanaScore, sc);
+          }
+          if (sc > bestScore) {
+            bestScore = sc;
+            bestWord = word;
+          }
+        });
+
+        const normBest = this.toHiragana(bestWord);
+        const normKanji = this.toHiragana(kanjiTarget);
+        const normKana = this.toHiragana(kanaTarget);
+        const isAltMatch = altList.some(alt => alt === bestWord || this.toHiragana(alt) === normBest);
+
+        if (bestScore < 0.33) {
+          return {
+            recognizedText: bestWord || '（読み取り不能）',
+            grade: 'wrong',
+            reason: '字形が正解と一致しませんでした',
+            confidence: Math.round(bestScore * 100)
+          };
+        }
+
+        if ((bestWord === kanjiTarget || isAltMatch) && kanjiScore >= 0.39) {
+          return {
+            recognizedText: bestWord,
+            grade: 'double',
+            reason: isKanaTarget ? '正しい表記でバッチリ書けました！' : '漢字まで完璧に書けました！',
+            confidence: Math.min(99, Math.round(bestScore * 100))
+          };
+        }
+
+        if (bestWord === kanaTarget || normBest === normKana || normBest === normKanji || kanaScore >= 0.41) {
+          if (isKanaTarget && normBest === normKanji) {
+            return {
+              recognizedText: kanjiTarget,
+              grade: 'double',
+              reason: '正しい表記でバッチリ書けました！',
+              confidence: Math.min(99, Math.round(bestScore * 100))
+            };
+          }
+          const dispText = (bestWord === kanjiTarget) ? kanaTarget : bestWord;
+          return {
+            recognizedText: dispText,
+            grade: 'single',
+            reason: `読みは正解！「${kanjiTarget}」でも書けるようにしよう`,
+            confidence: Math.min(99, Math.round(bestScore * 100))
+          };
+        }
+
+        return {
+          recognizedText: bestWord,
+          grade: 'wrong',
+          reason: `「${bestWord}」と読み取りました（正解は「${kanjiTarget}」）`,
+          confidence: Math.min(99, Math.round(bestScore * 100))
+        };
+      }
+    };
+
+    // =========================================================================
+    // 3. 豪華パーティクル＆カットイン演出エンジン (FxEngine)
+    // =========================================================================
+    const FxEngine = {
+      canvas: null,
+      ctx: null,
+      particles: [],
+      animId: null,
+
+      init() {
+        this.canvas = document.getElementById('fx-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+      },
+
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+
+      spawn(type = 'confetti', count = 50) {
+        if (!this.canvas) this.init();
+        const colors = ['#10b981', '#f59e0b', '#3b82f6', '#ec4899', '#8b5cf6', '#eab308'];
+        const cx = window.innerWidth * 0.5;
+        const cy = window.innerHeight * 0.42;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = (type === 'doubleCircle' ? 6 : 4) + Math.random() * 11;
+          this.particles.push({
+            x: cx + (Math.random() - 0.5) * 140,
+            y: cy + (Math.random() - 0.5) * 60,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 4.5,
+            size: (type === 'doubleCircle' ? 8 : 6) + Math.random() * 7,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: type === 'star' ? 'star' : (i % 3 === 0 ? 'star' : (i % 2 === 0 ? 'rect' : 'circle')),
+            rotation: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 14,
+            alpha: 1,
+            decay: 0.011 + Math.random() * 0.008
+          });
+        }
+        if (!this.animId) {
+          this.loop();
+        }
+      },
+
+      drawStar(ctx, r) {
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const a1 = (i * 72 - 90) * Math.PI / 180;
+          const a2 = (i * 72 - 54) * Math.PI / 180;
+          ctx.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+          ctx.lineTo(Math.cos(a2) * (r * 0.45), Math.sin(a2) * (r * 0.45));
+        }
+        ctx.closePath();
+        ctx.fill();
+      },
+
+      loop() {
+        if (!this.ctx || !this.canvas) return;
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+          const p = this.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.985;
+          p.rotation += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            this.particles.splice(i, 1);
+            continue;
+          }
+
+          this.ctx.save();
+          this.ctx.globalAlpha = Math.max(0, p.alpha);
+          this.ctx.translate(p.x, p.y);
+          this.ctx.rotate(p.rotation * Math.PI / 180);
+          this.ctx.fillStyle = p.color;
+
+          if (p.shape === 'star') {
+            this.drawStar(this.ctx, p.size);
+          } else if (p.shape === 'rect') {
+            this.ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else {
+            this.ctx.beginPath();
+            this.ctx.arc(0, 0, p.size * 0.5, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+          this.ctx.restore();
+        }
+
+        if (this.particles.length > 0) {
+          this.animId = requestAnimationFrame(() => this.loop());
+        } else {
+          this.animId = null;
+        }
+      },
+
+      cutin(htmlText, bgGradient = 'from-amber-400 via-orange-500 to-rose-500') {
+        const el = document.getElementById('cutin-banner');
+        if (!el) return;
+        el.innerHTML = `
+          <div class="animate-stamp bg-gradient-to-r ${bgGradient} text-white font-black text-xl sm:text-3xl px-6 py-3 rounded-3xl shadow-2xl border-4 border-white whitespace-nowrap drop-shadow-lg">
+            ${htmlText}
+          </div>
+        `;
+        clearTimeout(this._cutinTimer);
+        this._cutinTimer = setTimeout(() => {
+          el.innerHTML = '';
+        }, 1250);
+      }
+    };
+
+    // =========================================================================
+    // 4. Web Audio API 効果音 ＋ 単元別ループBGMエンジン (AudioEngine)
+    // =========================================================================
+    const AudioEngine = {
+      ctx: null,
+      seEnabled: true,
+      bgmEnabled: false,
+      bgmTimer: null,
+      bgmStep: 0,
+      currentStage: 'all',
+      lastScratchTime: 0,
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      },
+
+      playTone(freq, type, duration, offset = 0, vol = 0.14) {
+        if (!this.seEnabled || !freq) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + offset;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.03);
+        } catch (e) {}
+      },
+
+      click() {
+        this.playTone(660, 'sine', 0.06, 0, 0.12);
+        this.playTone(880, 'triangle', 0.05, 0.03, 0.08);
+      },
+
+      flip() {
+        if (!this.seEnabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(720, now + 0.14);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } catch (e) {}
+      },
+
+      scanSound() {
+        this.playTone(523.25, 'sine', 0.08, 0, 0.12);
+        this.playTone(659.25, 'sine', 0.08, 0.06, 0.12);
+        this.playTone(783.99, 'triangle', 0.12, 0.12, 0.14);
+      },
+
+      penScratch() {
+        if (!this.seEnabled) return;
+        const nowMs = Date.now();
+        if (nowMs - this.lastScratchTime < 75) return;
+        this.lastScratchTime = nowMs;
+        this.playTone(950 + Math.random() * 250, 'triangle', 0.03, 0, 0.035);
+      },
+
+      correct(combo = 1) {
+        const boost = Math.min(combo - 1, 7) * 40;
+        this.playTone(587.33 + boost, 'sine', 0.13, 0, 0.18);
+        this.playTone(880 + boost, 'sine', 0.28, 0.09, 0.2);
+        this.playTone(1174.66 + boost, 'triangle', 0.22, 0.16, 0.12);
+      },
+
+      doubleCircle() {
+        const chord1 = [523.25, 659.25, 783.99];
+        const chord2 = [659.25, 783.99, 1046.50, 1318.51];
+        chord1.forEach(f => this.playTone(f, 'triangle', 0.18, 0, 0.14));
+        chord2.forEach((f, idx) => this.playTone(f, 'sine', 0.42, 0.13 + idx * 0.04, 0.16));
+      },
+
+      wrong() {
+        this.playTone(175, 'sawtooth', 0.16, 0, 0.13);
+        this.playTone(138, 'sawtooth', 0.25, 0.13, 0.13);
+      },
+
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+        const times = [0, 0.11, 0.22, 0.34, 0.50, 0.62];
+        const durs  = [0.12, 0.12, 0.12, 0.16, 0.12, 0.50];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'triangle', durs[i], times[i], 0.18);
+          this.playTone(n * 0.5, 'sine', durs[i], times[i], 0.12);
+        });
+      },
+
+      bgmTracks: {
+        all: {
+          tempoMs: 240,
+          wave: 'triangle',
+          bassWave: 'sine',
+          melody: [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33, 659.25, 783.99, 1046.50, 880.00, 783.99, 659.25, 587.33, 523.25],
+          bass:   [261.63, 196.00, 261.63, 196.00, 220.00, 164.81, 220.00, 196.00, 174.61, 220.00, 261.63, 220.00, 196.00, 246.94, 196.00, 130.81]
+        },
+        11: {
+          tempoMs: 310,
+          wave: 'sine',
+          bassWave: 'triangle',
+          melody: [587.33, 659.25, 880.00, 987.77, 880.00, 659.25, 587.33, 440.00, 587.33, 659.25, 880.00, 1174.66, 987.77, 880.00, 659.25, 587.33],
+          bass:   [293.66, 220.00, 220.00, 293.66, 220.00, 220.00, 196.00, 146.83, 146.83, 220.00, 164.81, 164.81, 293.66, 220.00, 293.66, 146.83]
+        },
+        12: {
+          tempoMs: 225,
+          wave: 'triangle',
+          bassWave: 'triangle',
+          melody: [392.00, 493.88, 587.33, 783.99, 659.25, 587.33, 493.88, 587.33, 523.25, 659.25, 783.99, 659.25, 587.33, 493.88, 440.00, 392.00],
+          bass:   [196.00, 293.66, 196.00, 293.66, 196.00, 293.66, 196.00, 246.94, 261.63, 196.00, 261.63, 196.00, 146.83, 220.00, 146.83, 196.00]
+        },
+        13: {
+          tempoMs: 235,
+          wave: 'sine',
+          bassWave: 'sine',
+          melody: [698.46, 0, 880.00, 1046.50, 880.00, 783.99, 0, 698.46, 659.25, 783.99, 880.00, 0, 783.99, 659.25, 587.33, 698.46],
+          bass:   [174.61, 261.63, 174.61, 261.63, 164.81, 246.94, 164.81, 246.94, 146.83, 220.00, 146.83, 220.00, 130.81, 196.00, 130.81, 174.61]
+        },
+        14: {
+          tempoMs: 205,
+          wave: 'triangle',
+          bassWave: 'sine',
+          melody: [523.25, 523.25, 659.25, 783.99, 1046.50, 783.99, 659.25, 783.99, 880.00, 880.00, 1046.50, 880.00, 783.99, 659.25, 587.33, 523.25],
+          bass:   [130.81, 196.00, 261.63, 196.00, 130.81, 196.00, 261.63, 196.00, 174.61, 220.00, 261.63, 220.00, 196.00, 246.94, 196.00, 130.81]
+        }
+      },
+
+      startBGM(stageId) {
+        this.currentStage = stageId || 'all';
+        if (!this.bgmEnabled) return;
+        this.stopBGM();
+        this.init();
+        const track = this.bgmTracks[String(this.currentStage)] || this.bgmTracks.all;
+        this.bgmStep = 0;
+
+        const playStep = () => {
+          if (!this.bgmEnabled) return;
+          try {
+            if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            if (this.ctx) {
+              const idx = this.bgmStep % track.melody.length;
+              const mFreq = track.melody[idx];
+              const bFreq = track.bass[idx];
+              const now = this.ctx.currentTime;
+              const dur = (track.tempoMs / 1000) * 0.85;
+
+              if (mFreq > 0) {
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = track.wave;
+                osc.frequency.setValueAtTime(mFreq, now);
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + dur + 0.02);
+              }
+
+              if (bFreq > 0) {
+                const oscB = this.ctx.createOscillator();
+                const gainB = this.ctx.createGain();
+                oscB.type = track.bassWave;
+                oscB.frequency.setValueAtTime(bFreq, now);
+                gainB.gain.setValueAtTime(0.001, now);
+                gainB.gain.exponentialRampToValueAtTime(0.045, now + 0.02);
+                gainB.gain.exponentialRampToValueAtTime(0.001, now + dur);
+                oscB.connect(gainB);
+                gainB.connect(this.ctx.destination);
+                oscB.start(now);
+                oscB.stop(now + dur + 0.02);
+              }
+            }
+          } catch (e) {}
+          this.bgmStep++;
+        };
+
+        playStep();
+        this.bgmTimer = setInterval(playStep, track.tempoMs);
+      },
+
+      stopBGM() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      },
+
+      setStage(stageId) {
+        const changed = String(this.currentStage) !== String(stageId);
+        this.currentStage = stageId;
+        if (this.bgmEnabled && changed) {
+          this.startBGM(stageId);
+        }
+      }
+    };
+
+    // =========================================================================
+    // 5. アプリ状態管理 & ローカルストレージ＋IndexedDB併用自動保存
+    // =========================================================================
+    const STORAGE_KEY = 'shakai_master_ipad_ver2_0';
+    const IDB_NAME = 'ShakaiMasterDB_v1';
+    const IDB_STORE = 'learning_logs';
+
+    const LocalLogDB = {
+      db: null,
+
+      open() {
+        return new Promise((resolve) => {
+          if (this.db) return resolve(this.db);
+          if (!('indexedDB' in window)) return resolve(null);
+          try {
+            const req = indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains(IDB_STORE)) {
+                const store = db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+                store.createIndex('timestamp', 'timestamp', { unique: false });
+              }
+            };
+            req.onsuccess = (e) => {
+              this.db = e.target.result;
+              resolve(this.db);
+            };
+            req.onerror = () => resolve(null);
+          } catch (err) {
+            resolve(null);
+          }
+        });
+      },
+
+      async putLog(entry) {
+        try {
+          const db = await this.open();
+          if (!db) return;
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).put(entry);
+        } catch (err) {}
+      },
+
+      async getAllLogs() {
+        try {
+          const db = await this.open();
+          if (!db) return [];
+          return await new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, 'readonly');
+            const req = tx.objectStore(IDB_STORE).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+        } catch (err) {
+          return [];
+        }
+      },
+
+      async bulkPutLogs(entries) {
+        try {
+          const db = await this.open();
+          if (!db || !Array.isArray(entries)) return;
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          const store = tx.objectStore(IDB_STORE);
+          entries.forEach(item => store.put(item));
+        } catch (err) {}
+      },
+
+      async clearAllLogs() {
+        try {
+          const db = await this.open();
+          if (!db) return;
+          const tx = db.transaction(IDB_STORE, 'readwrite');
+          tx.objectStore(IDB_STORE).clear();
+        } catch (err) {}
+      }
+    };
+
+    const state = {
+      screen: 'home', // 'home' | 'flashcard' | 'quiz' | 'writing' | 'result' | 'parent'
+      selectedUnit: 'all', // 'all' | 11 | 12 | 13 | 14
+      statusFilter: 'all', // 'all' | 'wrong' | 'mastered'
+      masteredIds: getInitialMasteredIds(),
+      questionStatusMap: {}, // { [questionId]: 'double' | 'circle' | 'wrong' | 'unanswered' }
+      questionStatsMap: {}, // { [questionId]: { attempts, correct, wrong, lastPlayedAt } }
+      learningLogs: [], // 学習履歴ログ配列（localStorage + IndexedDB 同期）
+      resumeCheckpoint: null, // { mode, unit, statusFilter, index, total, score, combo, correctCount, doubleCircleCount, updatedAt }
+      lastPlayedAt: null,
+      parentPin: '0000',
+      parentTab: 'history', // 'history' | 'editor'
+      parentEditUnit: 'all',
+      parentSearchText: '',
+      editingQuestionId: null,
+      highScores: {},
+
+      // 単語帳用
+      deck: [],
+      cardIndex: 0,
+      isFlipped: false,
+
+      // 4択クイズ用
+      quizQuestions: [],
+      quizIndex: 0,
+      score: 0,
+      combo: 0,
+      maxCombo: 0,
+      correctCount: 0,
+      quizAnswered: false,
+      selectedChoiceIdx: -1,
+      lastEarnedPoints: 0,
+      questionStartTime: Date.now(),
+
+      // 記述式（Apple Pencil手書き＋自動文字認識・判定＋修正確定ON/OFF）用
+      writingQuestions: [],
+      writingIndex: 0,
+      writingStep: 'drawing', // 'drawing' | 'review' | 'finalized'
+      ocrResult: null,        // { recognizedText, grade, reason, confidence }
+      finalGrade: null,       // 'double' | 'single' | 'wrong'
+      lastWritingPoints: 0,
+      doubleCircleCount: 0,
+      palmRestEnabled: true,        // パームレスト ON/OFF（初期値 ON）
+      manualConfirmEnabled: true,   // 修正＆確定ステップ ON/OFF（初期値 ON）
+      penColor: '#1e293b',
+      penWidth: 5,
+      strokes: [],
+      currentStroke: null,
+
+      // リザルト用
+      lastMode: 'quiz',
+      isNewRecord: false
+    };
+
+    function formatTimestamp(ts) {
+      if (!ts) return 'まだ記録なし';
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return String(ts);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function recordAttemptLog({ qObj, mode, outcome, userAnswerText, isCorrect }) {
+      const now = Date.now();
+      const elapsedSec = Math.max(1, Math.round((now - (state.questionStartTime || now)) / 1000));
+      const unitObj = UNITS.find(u => u.id === qObj.unit);
+
+      state.questionStatusMap[qObj.id] = outcome; // 'double' | 'circle' | 'wrong'
+      const prevStat = state.questionStatsMap[qObj.id] || { attempts: 0, correct: 0, wrong: 0, lastPlayedAt: null };
+      prevStat.attempts += 1;
+      if (isCorrect) {
+        prevStat.correct += 1;
+      } else {
+        prevStat.wrong += 1;
+      }
+      prevStat.lastPlayedAt = now;
+      state.questionStatsMap[qObj.id] = prevStat;
+      state.lastPlayedAt = now;
+
+      const entry = {
+        id: `log-${now}-${Math.random().toString(36).slice(2, 7)}`,
+        timestamp: now,
+        formattedTime: formatTimestamp(now),
+        unitId: qObj.unit,
+        unitTitle: unitObj ? unitObj.title : `第${qObj.unit}回`,
+        mode: mode, // 'quiz' | 'writing' | 'flashcard'
+        modeLabel: mode === 'quiz' ? '4択クイズ' : (mode === 'writing' ? '記述式（手書き）' : '単語帳'),
+        questionId: qObj.id,
+        questionPlain: stripRuby(qObj.q),
+        answerPlain: stripRuby(qObj.a),
+        userAnswerPlain: stripRuby(userAnswerText || ''),
+        outcome: outcome, // 'double' | 'circle' | 'wrong'
+        isCorrect: !!isCorrect,
+        elapsedSec: elapsedSec
+      };
+
+      state.learningLogs.unshift(entry);
+      if (state.learningLogs.length > 500) {
+        state.learningLogs = state.learningLogs.slice(0, 500);
+      }
+
+      LocalLogDB.putLog(entry);
+      saveProgress();
+    }
+
+    function updateResumeCheckpoint(mode, index, total) {
+      if (index + 1 >= total) {
+        state.resumeCheckpoint = null;
+      } else {
+        state.resumeCheckpoint = {
+          mode: mode,
+          unit: state.selectedUnit,
+          statusFilter: state.statusFilter,
+          index: index,
+          total: total,
+          score: state.score,
+          combo: state.combo,
+          correctCount: state.correctCount,
+          doubleCircleCount: state.doubleCircleCount,
+          updatedAt: Date.now()
+        };
+      }
+      saveProgress();
+    }
+
+    function loadProgress() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.masteredIds)) {
+            state.masteredIds = parsed.masteredIds;
+          }
+          if (parsed.questionStatusMap && typeof parsed.questionStatusMap === 'object') {
+            state.questionStatusMap = parsed.questionStatusMap;
+          }
+          if (parsed.questionStatsMap && typeof parsed.questionStatsMap === 'object') {
+            state.questionStatsMap = parsed.questionStatsMap;
+          }
+          if (Array.isArray(parsed.learningLogs)) {
+            state.learningLogs = parsed.learningLogs;
+          }
+          if (parsed.resumeCheckpoint && typeof parsed.resumeCheckpoint === 'object') {
+            state.resumeCheckpoint = parsed.resumeCheckpoint;
+          }
+          if (parsed.lastPlayedAt) {
+            state.lastPlayedAt = parsed.lastPlayedAt;
+          }
+          if (typeof parsed.parentPin === 'string' && parsed.parentPin.length >= 4) {
+            state.parentPin = parsed.parentPin;
+          }
+          if (parsed.highScores && typeof parsed.highScores === 'object') {
+            state.highScores = parsed.highScores;
+          }
+          if (typeof parsed.manualConfirmEnabled === 'boolean') {
+            state.manualConfirmEnabled = parsed.manualConfirmEnabled;
+          }
+          if (Array.isArray(parsed.customQuestions) && parsed.customQuestions.length > 0) {
+            QUESTIONS.length = 0;
+            parsed.customQuestions.forEach(q => {
+              QUESTIONS.push({
+                ...q,
+                choices: Array.isArray(q.choices) ? [...q.choices] : []
+              });
+            });
+          }
+        }
+      } catch (e) {}
+
+      // IndexedDB からより新しい履歴があればマージ
+      LocalLogDB.getAllLogs().then((idbLogs) => {
+        if (Array.isArray(idbLogs) && idbLogs.length > 0) {
+          const map = new Map();
+          state.learningLogs.forEach(l => map.set(l.id, l));
+          idbLogs.forEach(l => map.set(l.id, l));
+          state.learningLogs = Array.from(map.values())
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0))
+            .slice(0, 500);
+          if (state.screen === 'parent' && state.parentTab === 'history') {
+            render();
+          }
+        }
+      });
+
+      updateHeaderBadges();
+    }
+
+    function saveProgress() {
+      try {
+        const isCustom = JSON.stringify(QUESTIONS) !== JSON.stringify(DEFAULT_QUESTIONS);
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          masteredIds: state.masteredIds,
+          questionStatusMap: state.questionStatusMap,
+          questionStatsMap: state.questionStatsMap,
+          learningLogs: state.learningLogs.slice(0, 200),
+          resumeCheckpoint: state.resumeCheckpoint,
+          lastPlayedAt: state.lastPlayedAt,
+          parentPin: state.parentPin,
+          highScores: state.highScores,
+          manualConfirmEnabled: state.manualConfirmEnabled,
+          customQuestions: isCustom ? QUESTIONS : null
+        }));
+      } catch (e) {}
+      updateHeaderBadges();
+    }
+
+    function updateHeaderBadges() {
+      const badge = document.getElementById('mastered-count-badge');
+      if (badge) badge.textContent = `${state.masteredIds.length} / ${QUESTIONS.length}`;
+
+      const bgmIcon = document.getElementById('bgm-icon');
+      const bgmLabel = document.getElementById('bgm-label');
+      const bgmBtn = document.getElementById('bgm-toggle-btn');
+      if (bgmIcon && bgmLabel && bgmBtn) {
+        bgmIcon.textContent = AudioEngine.bgmEnabled ? '🎶' : '🎵';
+        bgmLabel.textContent = AudioEngine.bgmEnabled ? 'BGM: ON' : 'BGM: OFF';
+        bgmBtn.className = AudioEngine.bgmEnabled
+          ? 'bg-yellow-300 hover:bg-yellow-200 text-amber-950 px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-black transition flex items-center gap-1 shadow border-2 border-white animate-glow'
+          : 'bg-white/20 hover:bg-white/30 text-white px-2.5 sm:px-3 py-1.5 rounded-full text-xs sm:text-sm font-black transition flex items-center gap-1 border border-white/40';
+      }
+
+      const seIcon = document.getElementById('se-icon');
+      if (seIcon) seIcon.textContent = AudioEngine.seEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleBGM() {
+      AudioEngine.bgmEnabled = !AudioEngine.bgmEnabled;
+      if (AudioEngine.bgmEnabled) {
+        AudioEngine.startBGM(state.selectedUnit);
+      } else {
+        AudioEngine.stopBGM();
+      }
+      updateHeaderBadges();
+    }
+
+    function toggleSound() {
+      AudioEngine.seEnabled = !AudioEngine.seEnabled;
+      updateHeaderBadges();
+      if (AudioEngine.seEnabled) AudioEngine.click();
+    }
+
+    function confirmResetModal() {
+      AudioEngine.click();
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+
+    function closeResetModal() {
+      AudioEngine.click();
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+
+    function executeReset() {
+      state.masteredIds = getInitialMasteredIds();
+      state.questionStatusMap = {};
+      state.questionStatsMap = {};
+      state.learningLogs = [];
+      state.resumeCheckpoint = null;
+      state.lastPlayedAt = null;
+      state.highScores = {};
+      LocalLogDB.clearAllLogs();
+      saveProgress();
+      closeResetModal();
+      AudioEngine.correct(2);
+      FxEngine.spawn('star', 45);
+      FxEngine.cutin('🔄 プリントの採点にもどしたよ！', 'from-sky-400 to-blue-600');
+      render();
+    }
+
+    // =========================================================================
+    // 🔒 親専用モード認証・履歴・問題編集・JSON保存/読込 コントローラー
+    // =========================================================================
+    function openParentModal() {
+      AudioEngine.click();
+      if (state.screen === 'parent') {
+        state.screen = 'home';
+        render();
+        return;
+      }
+      const modal = document.getElementById('parent-pin-modal');
+      const input = document.getElementById('parent-pin-input');
+      const err = document.getElementById('parent-pin-error');
+      if (modal && input && err) {
+        input.value = '';
+        err.classList.add('hidden');
+        modal.classList.remove('hidden');
+        setTimeout(() => input.focus(), 80);
+      }
+    }
+
+    function closeParentPinModal() {
+      AudioEngine.click();
+      const modal = document.getElementById('parent-pin-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function verifyParentPin() {
+      const input = document.getElementById('parent-pin-input');
+      const err = document.getElementById('parent-pin-error');
+      if (!input) return;
+      if (input.value.trim() === state.parentPin) {
+        AudioEngine.correct(2);
+        closeParentPinModal();
+        state.screen = 'parent';
+        state.parentTab = 'history';
+        state.editingQuestionId = null;
+        render();
+      } else {
+        AudioEngine.wrong();
+        if (err) err.classList.remove('hidden');
+        input.select();
+      }
+    }
+
+    function switchParentTab(tabName) {
+      AudioEngine.click();
+      state.parentTab = tabName;
+      state.editingQuestionId = null;
+      render();
+    }
+
+    function updateParentPinValue() {
+      const el = document.getElementById('parent-new-pin-input');
+      if (!el) return;
+      const val = el.value.trim();
+      if (!/^\d{4,8}$/.test(val)) {
+        AudioEngine.wrong();
+        FxEngine.cutin('⚠️ PINは4〜8桁の数字で入力してください', 'from-rose-500 to-red-600');
+        return;
+      }
+      state.parentPin = val;
+      saveProgress();
+      AudioEngine.correct(2);
+      FxEngine.cutin('🔐 親モードPINを変更しました！', 'from-emerald-500 to-teal-600');
+    }
+
+    function clearLearningLogsOnly() {
+      AudioEngine.click();
+      state.learningLogs = [];
+      state.questionStatsMap = {};
+      LocalLogDB.clearAllLogs();
+      saveProgress();
+      FxEngine.cutin('🗑️ 学習履歴ログを消去しました', 'from-slate-600 to-slate-800');
+      render();
+    }
+
+    function exportSaveDataJson() {
+      AudioEngine.click();
+      const payload = {
+        app: 'shakai_master_4ge',
+        exportedAt: new Date().toISOString(),
+        masteredIds: state.masteredIds,
+        questionStatusMap: state.questionStatusMap,
+        questionStatsMap: state.questionStatsMap,
+        learningLogs: state.learningLogs,
+        resumeCheckpoint: state.resumeCheckpoint,
+        lastPlayedAt: state.lastPlayedAt,
+        highScores: state.highScores,
+        customQuestions: QUESTIONS
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `shakai_save_${dateStr}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      FxEngine.cutin('📥 セーブデータ（JSON）を保存しました！', 'from-emerald-500 to-teal-600');
+    }
+
+    function triggerSaveFileImport() {
+      AudioEngine.click();
+      const fileInput = document.getElementById('save-file-input');
+      if (fileInput) {
+        fileInput.value = '';
+        fileInput.click();
+      }
+    }
+
+    function handleSaveFileImport(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.masteredIds)) state.masteredIds = data.masteredIds;
+          if (data.questionStatusMap && typeof data.questionStatusMap === 'object') state.questionStatusMap = data.questionStatusMap;
+          if (data.questionStatsMap && typeof data.questionStatsMap === 'object') state.questionStatsMap = data.questionStatsMap;
+          if (Array.isArray(data.learningLogs)) {
+            state.learningLogs = data.learningLogs;
+            LocalLogDB.bulkPutLogs(data.learningLogs);
+          }
+          if (data.resumeCheckpoint) state.resumeCheckpoint = data.resumeCheckpoint;
+          if (data.lastPlayedAt) state.lastPlayedAt = data.lastPlayedAt;
+          if (data.highScores) state.highScores = data.highScores;
+          if (Array.isArray(data.customQuestions) && data.customQuestions.length > 0) {
+            QUESTIONS.length = 0;
+            data.customQuestions.forEach(q => QUESTIONS.push(q));
+          }
+          saveProgress();
+          AudioEngine.fanfare();
+          FxEngine.spawn('star', 60);
+          FxEngine.cutin('📤 セーブデータを読み込みました！', 'from-emerald-500 to-teal-600');
+          render();
+        } catch (err) {
+          AudioEngine.wrong();
+          FxEngine.cutin('❌ JSONファイルの読み込みに失敗しました', 'from-rose-500 to-red-600');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function openQuestionEditor(qId) {
+      AudioEngine.click();
+      state.editingQuestionId = qId || 'NEW_QUESTION';
+      render();
+    }
+
+    function cancelQuestionEditor() {
+      AudioEngine.click();
+      state.editingQuestionId = null;
+      render();
+    }
+
+    function saveEditedQuestion() {
+      const unitVal = parseInt(document.getElementById('edit-q-unit').value, 10) || 11;
+      const qText = (document.getElementById('edit-q-text').value || '').trim();
+      const ansDisp = (document.getElementById('edit-q-ans-disp').value || '').trim();
+      const ansKanji = (document.getElementById('edit-q-ans-kanji').value || '').trim() || stripRuby(ansDisp);
+      const ansKana = (document.getElementById('edit-q-ans-kana').value || '').trim() || ansKanji;
+      const choicesRaw = (document.getElementById('edit-q-choices').value || '').trim();
+      const tipText = (document.getElementById('edit-q-tip').value || '').trim();
+
+      if (!qText || !ansDisp) {
+        AudioEngine.wrong();
+        FxEngine.cutin('⚠️ 問題文と答えを入力してください', 'from-rose-500 to-red-600');
+        return;
+      }
+
+      const choicesArr = choicesRaw
+        ? choicesRaw.split(/\n|\|/).map(s => s.trim()).filter(Boolean)
+        : [ansDisp];
+      if (!choicesArr.includes(ansDisp)) {
+        choicesArr.unshift(ansDisp);
+      }
+
+      if (state.editingQuestionId === 'NEW_QUESTION') {
+        const newQ = {
+          id: `soc-custom-${Date.now()}`,
+          unit: unitVal,
+          initialWrong: true,
+          q: qText,
+          a: ansDisp,
+          answerKanji: ansKanji,
+          answerKana: ansKana,
+          choices: choicesArr,
+          tip: tipText || 'ポイントを確認して覚えよう！'
+        };
+        QUESTIONS.push(newQ);
+      } else {
+        const idx = QUESTIONS.findIndex(item => item.id === state.editingQuestionId);
+        if (idx >= 0) {
+          QUESTIONS[idx] = {
+            ...QUESTIONS[idx],
+            unit: unitVal,
+            q: qText,
+            a: ansDisp,
+            answerKanji: ansKanji,
+            answerKana: ansKana,
+            choices: choicesArr,
+            tip: tipText
+          };
+        }
+      }
+
+      state.editingQuestionId = null;
+      saveProgress();
+      AudioEngine.correct(2);
+      FxEngine.cutin('💾 問題と答えを保存しました！', 'from-emerald-500 to-green-600');
+      render();
+    }
+
+    function deleteQuestionById(qId) {
+      if (QUESTIONS.length <= 1) return;
+      AudioEngine.click();
+      const filtered = QUESTIONS.filter(item => item.id !== qId);
+      QUESTIONS.length = 0;
+      filtered.forEach(item => QUESTIONS.push(item));
+      state.masteredIds = state.masteredIds.filter(id => id !== qId);
+      delete state.questionStatusMap[qId];
+      if (state.editingQuestionId === qId) state.editingQuestionId = null;
+      saveProgress();
+      FxEngine.cutin('🗑️ 問題を削除しました', 'from-slate-600 to-slate-800');
+      render();
+    }
+
+    function restoreDefaultQuestions() {
+      AudioEngine.click();
+      QUESTIONS.length = 0;
+      DEFAULT_QUESTIONS.forEach(q => QUESTIONS.push({ ...q, choices: [...q.choices] }));
+      state.editingQuestionId = null;
+      saveProgress();
+      AudioEngine.correct(2);
+      FxEngine.cutin('↩️ 初期の72問データに復元しました！', 'from-emerald-500 to-teal-600');
+      render();
+    }
+
+    function resumeSavedSession() {
+      const cp = state.resumeCheckpoint;
+      if (!cp) return;
+      AudioEngine.click();
+      state.selectedUnit = cp.unit;
+      state.statusFilter = cp.statusFilter || 'all';
+      AudioEngine.setStage(state.selectedUnit);
+
+      const list = getFilteredQuestions();
+      if (list.length === 0) {
+        state.resumeCheckpoint = null;
+        saveProgress();
+        render();
+        return;
+      }
+
+      const safeIdx = Math.min(cp.index || 0, list.length - 1);
+      state.score = cp.score || 0;
+      state.combo = cp.combo || 0;
+      state.maxCombo = Math.max(state.maxCombo, state.combo);
+      state.correctCount = cp.correctCount || 0;
+      state.doubleCircleCount = cp.doubleCircleCount || 0;
+      state.questionStartTime = Date.now();
+
+      if (cp.mode === 'writing') {
+        state.writingQuestions = [...list];
+        state.writingIndex = safeIdx;
+        state.writingStep = 'drawing';
+        state.ocrResult = null;
+        state.finalGrade = null;
+        state.lastWritingPoints = 0;
+        state.strokes = [];
+        state.currentStroke = null;
+        state.lastMode = 'writing';
+        state.screen = 'writing';
+      } else if (cp.mode === 'flashcard') {
+        state.deck = [...list];
+        state.cardIndex = safeIdx;
+        state.isFlipped = false;
+        state.lastMode = 'flashcard';
+        state.screen = 'flashcard';
+      } else {
+        state.quizQuestions = list.map(q => ({
+          ...q,
+          shuffledChoices: shuffleArray(q.choices)
+        }));
+        state.quizIndex = safeIdx;
+        state.quizAnswered = false;
+        state.selectedChoiceIdx = -1;
+        state.lastEarnedPoints = 0;
+        state.lastMode = 'quiz';
+        state.screen = 'quiz';
+      }
+      render();
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getFilteredQuestions() {
+      let list = QUESTIONS;
+      if (state.selectedUnit !== 'all') {
+        list = list.filter(q => q.unit === state.selectedUnit);
+      }
+      if (state.statusFilter === 'wrong') {
+        list = list.filter(q => !state.masteredIds.includes(q.id));
+      } else if (state.statusFilter === 'mastered') {
+        list = list.filter(q => state.masteredIds.includes(q.id));
+      }
+      return list;
+    }
+
+    function getUnitCounts(unitId) {
+      const base = unitId === 'all' ? QUESTIONS : QUESTIONS.filter(q => q.unit === unitId);
+      const mastered = base.filter(q => state.masteredIds.includes(q.id)).length;
+      const wrong = base.length - mastered;
+      return { total: base.length, mastered, wrong };
+    }
+
+    // =========================================================================
+    // 6. ナビゲーション＆各モード操作
+    // =========================================================================
+    function goHome() {
+      AudioEngine.click();
+      state.screen = 'home';
+      render();
+    }
+
+    function selectUnit(unitId) {
+      AudioEngine.click();
+      state.selectedUnit = unitId;
+      AudioEngine.setStage(unitId);
+      render();
+    }
+
+    function selectStatusFilter(filterKey) {
+      AudioEngine.click();
+      state.statusFilter = filterKey;
+      render();
+    }
+
+    // --- 1) 単語帳モード ---
+    function startFlashcard(shuffle = false) {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      AudioEngine.click();
+      AudioEngine.setStage(state.selectedUnit);
+      state.deck = shuffle ? shuffleArray(list) : [...list];
+      state.cardIndex = 0;
+      state.isFlipped = false;
+      state.questionStartTime = Date.now();
+      state.lastMode = 'flashcard';
+      state.screen = 'flashcard';
+      updateResumeCheckpoint('flashcard', 0, state.deck.length);
+      render();
+    }
+
+    function flipCard() {
+      AudioEngine.flip();
+      state.isFlipped = !state.isFlipped;
+      render();
+    }
+
+    function prevCard() {
+      if (state.cardIndex > 0) {
+        AudioEngine.click();
+        state.cardIndex--;
+        state.isFlipped = false;
+        state.questionStartTime = Date.now();
+        updateResumeCheckpoint('flashcard', state.cardIndex, state.deck.length);
+        render();
+      }
+    }
+
+    function markCard(mastered) {
+      const current = state.deck[state.cardIndex];
+      if (mastered) {
+        AudioEngine.correct(2);
+        FxEngine.spawn('star', 30);
+        if (!state.masteredIds.includes(current.id)) {
+          state.masteredIds.push(current.id);
+        }
+        recordAttemptLog({
+          qObj: current,
+          mode: 'flashcard',
+          outcome: 'circle',
+          userAnswerText: '覚えた！',
+          isCorrect: true
+        });
+      } else {
+        AudioEngine.wrong();
+        state.masteredIds = state.masteredIds.filter(id => id !== current.id);
+        recordAttemptLog({
+          qObj: current,
+          mode: 'flashcard',
+          outcome: 'wrong',
+          userAnswerText: 'まだ覚えていない',
+          isCorrect: false
+        });
+      }
+
+      if (state.cardIndex + 1 < state.deck.length) {
+        state.cardIndex++;
+        state.isFlipped = false;
+        state.questionStartTime = Date.now();
+        updateResumeCheckpoint('flashcard', state.cardIndex, state.deck.length);
+        render();
+      } else {
+        state.resumeCheckpoint = null;
+        saveProgress();
+        AudioEngine.fanfare();
+        FxEngine.spawn('doubleCircle', 90);
+        state.screen = 'result';
+        render();
+      }
+    }
+
+    // --- 2) 4択クイズモード ---
+    function startQuiz() {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      AudioEngine.click();
+      AudioEngine.setStage(state.selectedUnit);
+      state.quizQuestions = shuffleArray(list).map(q => ({
+        ...q,
+        shuffledChoices: shuffleArray(q.choices)
+      }));
+      state.quizIndex = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.correctCount = 0;
+      state.doubleCircleCount = 0;
+      state.quizAnswered = false;
+      state.selectedChoiceIdx = -1;
+      state.lastEarnedPoints = 0;
+      state.questionStartTime = Date.now();
+      state.lastMode = 'quiz';
+      state.isNewRecord = false;
+      state.screen = 'quiz';
+      updateResumeCheckpoint('quiz', 0, state.quizQuestions.length);
+      render();
+    }
+
+    function handleQuizAnswer(choiceIdx) {
+      if (state.quizAnswered) return;
+      state.quizAnswered = true;
+      state.selectedChoiceIdx = choiceIdx;
+
+      const currentQ = state.quizQuestions[state.quizIndex];
+      const chosenText = currentQ.shuffledChoices[choiceIdx];
+      const isCorrect = chosenText === currentQ.a;
+
+      if (isCorrect) {
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.correctCount++;
+
+        const points = 100 + (state.combo - 1) * 20;
+        state.lastEarnedPoints = points;
+        state.score += points;
+
+        if (!state.masteredIds.includes(currentQ.id)) {
+          state.masteredIds.push(currentQ.id);
+        }
+
+        recordAttemptLog({
+          qObj: currentQ,
+          mode: 'quiz',
+          outcome: 'circle',
+          userAnswerText: chosenText,
+          isCorrect: true
+        });
+
+        AudioEngine.correct(state.combo);
+        FxEngine.spawn(state.combo >= 3 ? 'doubleCircle' : 'confetti', state.combo >= 3 ? 65 : 35);
+        if (state.combo >= 3) {
+          FxEngine.cutin(`🔥 ${state.combo}連続せいかい！`, 'from-amber-400 via-orange-500 to-rose-500');
+        } else {
+          FxEngine.cutin('⭕ せいかい！', 'from-emerald-400 to-green-600');
+        }
+      } else {
+        state.combo = 0;
+        state.lastEarnedPoints = 0;
+        state.masteredIds = state.masteredIds.filter(id => id !== currentQ.id);
+
+        recordAttemptLog({
+          qObj: currentQ,
+          mode: 'quiz',
+          outcome: 'wrong',
+          userAnswerText: chosenText,
+          isCorrect: false
+        });
+
+        AudioEngine.wrong();
+      }
+
+      render();
+    }
+
+    function nextQuizQuestion() {
+      AudioEngine.click();
+      if (state.quizIndex + 1 < state.quizQuestions.length) {
+        state.quizIndex++;
+        state.quizAnswered = false;
+        state.selectedChoiceIdx = -1;
+        state.questionStartTime = Date.now();
+        updateResumeCheckpoint('quiz', state.quizIndex, state.quizQuestions.length);
+        render();
+      } else {
+        state.resumeCheckpoint = null;
+        finishGame('quiz');
+      }
+    }
+
+    // --- 3) 記述式モード（Apple Pencil自動認識＆自動判定＋修正確定ON/OFF） ---
+    function startWriting() {
+      const list = getFilteredQuestions();
+      if (list.length === 0) return;
+      AudioEngine.click();
+      AudioEngine.setStage(state.selectedUnit);
+      state.writingQuestions = shuffleArray(list);
+      state.writingIndex = 0;
+      state.writingStep = 'drawing';
+      state.ocrResult = null;
+      state.finalGrade = null;
+      state.lastWritingPoints = 0;
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.correctCount = 0;
+      state.doubleCircleCount = 0;
+      state.strokes = [];
+      state.currentStroke = null;
+      state.questionStartTime = Date.now();
+      state.lastMode = 'writing';
+      state.isNewRecord = false;
+      state.screen = 'writing';
+      updateResumeCheckpoint('writing', 0, state.writingQuestions.length);
+      render();
+    }
+
+    function togglePalmRest() {
+      AudioEngine.click();
+      state.palmRestEnabled = !state.palmRestEnabled;
+      render();
+    }
+
+    function toggleManualConfirm() {
+      AudioEngine.click();
+      state.manualConfirmEnabled = !state.manualConfirmEnabled;
+      saveProgress();
+      render();
+    }
+
+    function setPenColor(color) {
+      AudioEngine.click();
+      state.penColor = color;
+      render();
+    }
+
+    function undoStroke() {
+      if (state.strokes.length === 0 || state.writingStep !== 'drawing') return;
+      AudioEngine.click();
+      state.strokes.pop();
+      redrawWritingCanvas();
+    }
+
+    function clearWritingCanvas() {
+      if (state.writingStep !== 'drawing') return;
+      AudioEngine.click();
+      state.strokes = [];
+      state.currentStroke = null;
+      redrawWritingCanvas();
+    }
+
+    // ステップ1：アプリ側で手書き文字を認識して自動判定する
+    function evaluateHandwriting() {
+      if (state.writingStep !== 'drawing') return;
+      const currentQ = state.writingQuestions[state.writingIndex];
+      const ocr = HandwritingOCR.recognizeAndGrade(state.strokes, currentQ);
+      state.ocrResult = ocr;
+
+      if (state.manualConfirmEnabled) {
+        // ステップ2（修正＆確定がON）：自動判定結果を表示し、ユーザーの修正・確定を待つ
+        AudioEngine.scanSound();
+        state.writingStep = 'review';
+        render();
+      } else {
+        // ステップ3（修正＆確定がOFF）：確認ステップを省いて自動判定のまま即座に確定！
+        confirmWritingGrade(ocr.grade, false);
+      }
+    }
+
+    // ステップ2＆3：最終判定の確定（スコア加算・効果音・アニメ・記録保存）
+    function confirmWritingGrade(gradeType, isOverride = false) {
+      const currentQ = state.writingQuestions[state.writingIndex];
+
+      // もしすでに確定済みの状態から救済修正で押し直された場合は、前回の加算を巻き戻す
+      if (state.writingStep === 'finalized' && state.finalGrade) {
+        state.score = Math.max(0, state.score - state.lastWritingPoints);
+        if (state.finalGrade === 'double') {
+          state.doubleCircleCount = Math.max(0, state.doubleCircleCount - 1);
+          state.correctCount = Math.max(0, state.correctCount - 1);
+        } else if (state.finalGrade === 'single') {
+          state.correctCount = Math.max(0, state.correctCount - 1);
+        }
+      }
+
+      state.finalGrade = gradeType;
+      state.writingStep = 'finalized';
+
+      if (gradeType === 'double') {
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.correctCount++;
+        state.doubleCircleCount++;
+        const pts = 150 + (state.combo - 1) * 25;
+        state.lastWritingPoints = pts;
+        state.score += pts;
+
+        if (!state.masteredIds.includes(currentQ.id)) {
+          state.masteredIds.push(currentQ.id);
+        }
+
+        recordAttemptLog({
+          qObj: currentQ,
+          mode: 'writing',
+          outcome: 'double',
+          userAnswerText: state.ocrResult ? state.ocrResult.recognizedText : currentQ.answerKanji,
+          isCorrect: true
+        });
+
+        AudioEngine.doubleCircle();
+        FxEngine.spawn('doubleCircle', 95);
+        FxEngine.cutin(`💮 二重丸！漢字までバッチリ！ +${pts}点`, 'from-amber-400 via-orange-500 to-rose-500');
+      } else if (gradeType === 'single') {
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        state.correctCount++;
+        const pts = 100 + (state.combo - 1) * 15;
+        state.lastWritingPoints = pts;
+        state.score += pts;
+
+        if (!state.masteredIds.includes(currentQ.id)) {
+          state.masteredIds.push(currentQ.id);
+        }
+
+        recordAttemptLog({
+          qObj: currentQ,
+          mode: 'writing',
+          outcome: 'circle',
+          userAnswerText: state.ocrResult ? state.ocrResult.recognizedText : currentQ.answerKana,
+          isCorrect: true
+        });
+
+        AudioEngine.correct(state.combo);
+        FxEngine.spawn('star', 45);
+        FxEngine.cutin(`⭕ 丸！つぎは漢字でも書こう！ +${pts}点`, 'from-emerald-400 to-teal-600');
+      } else {
+        state.combo = 0;
+        state.lastWritingPoints = 0;
+        state.masteredIds = state.masteredIds.filter(id => id !== currentQ.id);
+
+        recordAttemptLog({
+          qObj: currentQ,
+          mode: 'writing',
+          outcome: 'wrong',
+          userAnswerText: state.ocrResult ? state.ocrResult.recognizedText : 'もう一回',
+          isCorrect: false
+        });
+
+        AudioEngine.wrong();
+      }
+
+      render();
+    }
+
+    // OFFモード時でも「誤判定だった！」場合に修正パネルを開ける救済機能
+    function reopenReviewPanel() {
+      AudioEngine.click();
+      state.writingStep = 'review';
+      render();
+    }
+
+    function nextWritingQuestion() {
+      AudioEngine.click();
+      if (state.writingIndex + 1 < state.writingQuestions.length) {
+        state.writingIndex++;
+        state.writingStep = 'drawing';
+        state.ocrResult = null;
+        state.finalGrade = null;
+        state.lastWritingPoints = 0;
+        state.strokes = [];
+        state.currentStroke = null;
+        state.questionStartTime = Date.now();
+        updateResumeCheckpoint('writing', state.writingIndex, state.writingQuestions.length);
+        render();
+      } else {
+        state.resumeCheckpoint = null;
+        finishGame('writing');
+      }
+    }
+
+    function finishGame(mode) {
+      const unitKey = `${mode}_${state.selectedUnit}`;
+      const prevHigh = state.highScores[unitKey] || 0;
+      if (state.score > prevHigh) {
+        state.highScores[unitKey] = state.score;
+        state.isNewRecord = true;
+        saveProgress();
+      }
+      AudioEngine.fanfare();
+      FxEngine.spawn('doubleCircle', 110);
+      state.screen = 'result';
+      render();
+    }
+
+    // =========================================================================
+    // 7. Apple Pencil & パームレスト対応キャンバス制御
+    // =========================================================================
+    function setupWritingCanvas() {
+      const canvas = document.getElementById('handwriting-canvas');
+      if (!canvas) return;
+      const parent = canvas.parentElement;
+      const rect = parent.getBoundingClientRect();
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const width = Math.max(280, Math.floor(rect.width));
+      const height = Math.max(220, Math.floor(rect.height));
+
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      redrawWritingCanvas();
+
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - r.left,
+          y: e.clientY - r.top,
+          pressure: e.pressure && e.pressure > 0 ? e.pressure : 0.5
+        };
+      };
+
+      const isAllowedPointer = (e) => {
+        if (state.writingStep !== 'drawing') return false;
+        if (state.palmRestEnabled) {
+          return e.pointerType === 'pen';
+        }
+        return true;
+      };
+
+      canvas.onpointerdown = (e) => {
+        e.preventDefault();
+        if (!isAllowedPointer(e)) return;
+
+        canvas.setPointerCapture(e.pointerId);
+        const pos = getPos(e);
+        state.currentStroke = {
+          color: state.penColor,
+          width: state.penWidth,
+          points: [pos]
+        };
+        state.strokes.push(state.currentStroke);
+        AudioEngine.penScratch();
+        redrawWritingCanvas();
+      };
+
+      canvas.onpointermove = (e) => {
+        e.preventDefault();
+        if (!state.currentStroke || !isAllowedPointer(e)) return;
+        const pos = getPos(e);
+        state.currentStroke.points.push(pos);
+        AudioEngine.penScratch();
+        redrawWritingCanvas();
+      };
+
+      const endStroke = (e) => {
+        if (e) e.preventDefault();
+        state.currentStroke = null;
+      };
+
+      canvas.onpointerup = endStroke;
+      canvas.onpointercancel = endStroke;
+    }
+
+    function redrawWritingCanvas() {
+      const canvas = document.getElementById('handwriting-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.width / dpr;
+      const h = canvas.height / dpr;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // 中央の補助十字線（漢字練習帳風）
+      ctx.save();
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.25)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, 12);
+      ctx.lineTo(w / 2, h - 12);
+      ctx.moveTo(12, h / 2);
+      ctx.lineTo(w - 12, h / 2);
+      ctx.stroke();
+      ctx.restore();
+
+      for (const stroke of state.strokes) {
+        if (!stroke.points || stroke.points.length === 0) continue;
+        ctx.strokeStyle = stroke.color;
+        ctx.fillStyle = stroke.color;
+
+        if (stroke.points.length === 1) {
+          const p = stroke.points[0];
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, stroke.width * 0.5, 0, Math.PI * 2);
+          ctx.fill();
+          continue;
+        }
+
+        for (let i = 1; i < stroke.points.length; i++) {
+          const p0 = stroke.points[i - 1];
+          const p1 = stroke.points[i];
+          const pressureFactor = 0.65 + (p1.pressure || 0.5) * 0.9;
+          ctx.lineWidth = stroke.width * pressureFactor;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.lineTo(p1.x, p1.y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. 画面描画（Views：iPad Air 4 縦・横最適レイアウト）
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('app-container');
+      if (!container) return;
+
+      if (state.screen === 'home') {
+        container.innerHTML = renderHome();
+      } else if (state.screen === 'flashcard') {
+        container.innerHTML = renderFlashcard();
+      } else if (state.screen === 'quiz') {
+        container.innerHTML = renderQuiz();
+      } else if (state.screen === 'writing') {
+        container.innerHTML = renderWriting();
+        requestAnimationFrame(() => setupWritingCanvas());
+      } else if (state.screen === 'result') {
+        container.innerHTML = renderResult();
+      } else if (state.screen === 'parent') {
+        container.innerHTML = renderParentMode();
+      }
+    }
+
+    // --- ホーム画面 ---
+    function renderHome() {
+      const allCounts = getUnitCounts('all');
+      const progressPct = allCounts.total > 0 ? Math.round((allCounts.mastered / allCounts.total) * 100) : 0;
+      const filtered = getFilteredQuestions();
+      const isAllSelected = state.selectedUnit === 'all';
+      const currentUnitObj = UNITS.find(u => u.id === state.selectedUnit);
+      const bgmTitle = currentUnitObj ? currentUnitObj.bgmName : 'ワクワク冒険マーチ';
+
+      const cp = state.resumeCheckpoint;
+      const cpModeName = cp ? (cp.mode === 'writing' ? '記述式' : (cp.mode === 'flashcard' ? '単語帳' : '4択クイズ')) : '';
+      const cpUnitName = cp ? (cp.unit === 'all' ? 'ぜんぶ' : (`第${cp.unit}回`)) : '';
+
+      return `
+        <div class="space-y-3 animate-pop pb-2">
+          <!-- 全体の達成度バー ＋ 続きから再開バナー -->
+          <div class="bg-white rounded-2xl p-3 sm:px-5 sm:py-3 shadow-sm border-2 border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xl sm:text-2xl">🏆</span>
+              <span class="font-black text-sm sm:text-base text-amber-950">全体のマスター度</span>
+              <span class="font-black text-emerald-600 text-base sm:text-xl">${progressPct}%</span>
+              <span class="text-xs font-extrabold text-slate-500">(⭕ ${allCounts.mastered}問 / ❌ ${allCounts.wrong}問)</span>
+              ${state.lastPlayedAt ? `<span class="text-[11px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">最終プレイ: ${formatTimestamp(state.lastPlayedAt)}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              ${cp ? `
+                <button type="button" onclick="resumeSavedSession()" class="btn-push bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0">
+                  <span>▶ つづきから（${cpUnitName}・${cpModeName} ${cp.index + 1}/${cp.total}）</span>
+                </button>
+              ` : `
+                <div class="w-full sm:w-56 h-3.5 bg-amber-100 rounded-full overflow-hidden p-0.5 border border-amber-300">
+                  <div class="h-full bg-gradient-to-r from-emerald-400 via-teal-400 to-green-500 rounded-full transition-all duration-500" style="width: ${progressPct}%"></div>
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- iPad Air 4 向け2カラムレイアウト -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 items-start">
+
+            <!-- 左カラム（7/12）：ステップ1 単元をえらぶ -->
+            <div class="lg:col-span-7 space-y-2">
+              <div class="flex items-center justify-between">
+                <h2 class="text-sm sm:text-base font-black text-amber-950 flex items-center gap-1.5">
+                  <span class="bg-amber-500 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">1</span>
+                  <ruby>学習<rt>がくしゅう</rt></ruby>する<ruby>単元<rt>たんげん</rt></ruby>をえらぼう！
+                </h2>
+                <span class="text-[11px] font-extrabold text-amber-800 bg-amber-200/80 px-2.5 py-0.5 rounded-full">
+                  🎵 ${bgmTitle}
+                </span>
+              </div>
+
+              <button type="button" onclick="selectUnit('all')" class="w-full text-left p-2.5 sm:p-3 rounded-2xl border-2 transition-all shadow-sm flex items-center justify-between ${isAllSelected ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-300' : 'border-amber-200 bg-white hover:border-amber-400'}">
+                <div class="flex items-center gap-3">
+                  <div class="text-2xl sm:text-3xl bg-gradient-to-br from-yellow-200 to-amber-300 w-11 h-11 rounded-xl flex items-center justify-center shrink-0">
+                    🌈
+                  </div>
+                  <div>
+                    <div class="font-black text-sm sm:text-base text-slate-800">ぜんぶ（第11〜14回 ミックス）</div>
+                    <p class="text-[11px] text-slate-500 font-bold">全72問の総まとめチャレンジ！</p>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 ml-2 text-xs font-black">
+                  <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">❌${allCounts.wrong}</span>
+                  <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">⭕${allCounts.mastered}</span>
+                </div>
+              </button>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+                ${UNITS.map(u => {
+                  const c = getUnitCounts(u.id);
+                  const isSelected = state.selectedUnit === u.id;
+                  const isComplete = c.wrong === 0;
+                  return `
+                    <button type="button" onclick="selectUnit(${u.id})" class="w-full text-left p-2.5 sm:p-3 rounded-2xl border-2 transition-all shadow-sm flex items-center justify-between ${isSelected ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-300' : 'border-amber-200 bg-white hover:border-amber-400'}">
+                      <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="text-2xl bg-amber-100 w-10 h-10 rounded-xl flex items-center justify-center shrink-0">
+                          ${u.icon}
+                        </div>
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="font-black text-sm sm:text-base text-slate-800 truncate">${u.title}</span>
+                            ${isComplete ? '<span class="bg-yellow-400 text-amber-950 text-[10px] font-black px-1.5 py-0.5 rounded-full">👑 制覇</span>' : ''}
+                          </div>
+                          <p class="text-[11px] text-slate-500 font-bold truncate">${u.desc}</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0 ml-2 text-xs font-black">
+                        <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">❌${c.wrong}</span>
+                        <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">⭕${c.mastered}</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 右カラム（5/12）：ステップ2 カテゴリー絞り込み ＆ ステップ3 モード選択 -->
+            <div class="lg:col-span-5 space-y-3">
+              <div class="bg-white rounded-2xl p-3 sm:p-4 border-2 border-amber-200 shadow-sm space-y-2">
+                <div class="flex items-center justify-between">
+                  <h2 class="text-sm sm:text-base font-black text-amber-950 flex items-center gap-1.5">
+                    <span class="bg-amber-500 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">2</span>
+                    <ruby>出題<rt>しゅつだい</rt></ruby>カテゴリーをえらぶ
+                  </h2>
+                  <span class="text-xs font-black bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">
+                    対象: ${filtered.length}問
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" onclick="selectStatusFilter('all')" class="py-2 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition ${state.statusFilter === 'all' ? 'bg-slate-800 text-white border-slate-900 shadow' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'}">
+                    📚 すべて
+                  </button>
+                  <button type="button" onclick="selectStatusFilter('wrong')" class="py-2 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition ${state.statusFilter === 'wrong' ? 'bg-rose-500 text-white border-rose-700 shadow' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}">
+                    ❌ 間違えた
+                  </button>
+                  <button type="button" onclick="selectStatusFilter('mastered')" class="py-2 px-1.5 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition ${state.statusFilter === 'mastered' ? 'bg-emerald-500 text-white border-emerald-700 shadow' : 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'}">
+                    ⭕ 覚えている
+                  </button>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <h2 class="text-sm sm:text-base font-black text-amber-950 flex items-center gap-1.5">
+                  <span class="bg-amber-500 text-white w-6 h-6 rounded-full inline-flex items-center justify-center text-xs">3</span>
+                  3つのモードでスタート！
+                </h2>
+
+                ${filtered.length === 0 ? `
+                  <div class="bg-emerald-100 border-2 border-emerald-400 text-emerald-900 p-4 rounded-2xl text-center font-extrabold text-sm">
+                    🎉 このカテゴリーの問題は 0問 です！<br>
+                    <span class="text-xs font-bold">上のカテゴリーボタンを切り替えてね。</span>
+                  </div>
+                ` : `
+                  <div class="space-y-2.5">
+                    <!-- 記述式モード（Apple Pencil自動認識＆自動判定＋修正確定ON/OFF） -->
+                    <button type="button" onclick="startWriting()" class="btn-push w-full bg-gradient-to-r from-purple-600 via-indigo-500 to-blue-600 text-white p-3.5 rounded-2xl text-left flex items-center justify-between border-2 border-indigo-300">
+                      <div class="flex items-center gap-3">
+                        <span class="text-3xl bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">✍️</span>
+                        <div>
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-base sm:text-lg font-black"><ruby>記述式<rt>きじゅつしき</rt></ruby>（手書き自動採点）</span>
+                            <span class="bg-yellow-300 text-indigo-950 text-[10px] font-black px-2 py-0.5 rounded-full">Ver 2.0</span>
+                          </div>
+                          <p class="text-xs text-indigo-100 font-bold mt-0.5">手書き文字を自動認識！💮二重丸・⭕丸判定＆修正確定ON/OFF</p>
+                        </div>
+                      </div>
+                      <span class="text-xl font-black">▶</span>
+                    </button>
+
+                    <!-- 4択クイズモード -->
+                    <button type="button" onclick="startQuiz()" class="btn-push w-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 text-white p-3.5 rounded-2xl text-left flex items-center justify-between border-2 border-amber-200">
+                      <div class="flex items-center gap-3">
+                        <span class="text-3xl bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">⚡</span>
+                        <div>
+                          <div class="text-base sm:text-lg font-black">4<ruby>択<rt>たく</rt></ruby>クイズ</div>
+                          <p class="text-xs text-yellow-100 font-bold mt-0.5">時間制限なし！連続コンボで高得点＆紙吹雪</p>
+                        </div>
+                      </div>
+                      <span class="text-xl font-black">▶</span>
+                    </button>
+
+                    <!-- めくる単語帳モード -->
+                    <button type="button" onclick="startFlashcard(false)" class="btn-push w-full bg-gradient-to-r from-sky-400 to-teal-500 text-white p-3.5 rounded-2xl text-left flex items-center justify-between border-2 border-sky-200">
+                      <div class="flex items-center gap-3">
+                        <span class="text-3xl bg-white/20 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">🃏</span>
+                        <div>
+                          <div class="text-base sm:text-lg font-black">めくる<ruby>単語帳<rt>たんごちょう</rt></ruby></div>
+                          <p class="text-xs text-sky-100 font-bold mt-0.5">タップでクルッと回転！ワンポイント解説つき</p>
+                        </div>
+                      </div>
+                      <span class="text-xl font-black">▶</span>
+                    </button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 🔒 親専用モード画面（学習履歴レポート ＆ 問題/答え編集・追加・削除・JSON保存） ---
+    function renderParentMode() {
+      const totalLogs = state.learningLogs.length;
+      const correctLogs = state.learningLogs.filter(l => l.isCorrect).length;
+      const wrongLogs = totalLogs - correctLogs;
+      const accRate = totalLogs > 0 ? Math.round((correctLogs / totalLogs) * 100) : 0;
+
+      // 間違えた回数が多い問題ランキング
+      const rankedWrong = QUESTIONS
+        .map(q => {
+          const st = state.questionStatsMap[q.id] || { attempts: 0, correct: 0, wrong: 0 };
+          return { q, st };
+        })
+        .filter(item => item.st.wrong > 0)
+        .sort((a, b) => b.st.wrong - a.st.wrong)
+        .slice(0, 6);
+
+      const logsHtml = totalLogs === 0
+        ? `<div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-6 text-center text-sm font-bold text-slate-600">まだ学習履歴ログがありません。クイズ・記述式・単語帳をプレイすると自動で記録されます。</div>`
+        : state.learningLogs.slice(0, 60).map(log => {
+            const badge = log.outcome === 'double'
+              ? '<span class="bg-amber-400 text-amber-950 text-xs font-black px-2.5 py-0.5 rounded-full">💮 二重丸</span>'
+              : (log.outcome === 'circle'
+                ? '<span class="bg-emerald-100 text-emerald-800 text-xs font-black px-2.5 py-0.5 rounded-full">⭕ 正解</span>'
+                : '<span class="bg-rose-100 text-rose-700 text-xs font-black px-2.5 py-0.5 rounded-full">❌ 不正解</span>');
+            return `
+              <div class="bg-white border border-emerald-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap text-xs font-extrabold text-slate-500">
+                    <span>🕒 ${log.formattedTime}</span>
+                    <span class="bg-emerald-100 text-emerald-900 px-2 py-0.2 rounded-full">${log.unitTitle}</span>
+                    <span class="bg-slate-100 text-slate-700 px-2 py-0.2 rounded-full">${log.modeLabel}</span>
+                    <span>(${log.elapsedSec}秒)</span>
+                  </div>
+                  <div class="font-black text-slate-800">${log.questionPlain}</div>
+                  <div class="text-xs font-bold text-slate-600">
+                    解答：<span class="text-emerald-700 font-extrabold">${log.userAnswerPlain || '—'}</span>
+                    ／ 正解：<span class="text-teal-700 font-extrabold">${log.answerPlain}</span>
+                  </div>
+                </div>
+                <div class="shrink-0 self-start sm:self-center">
+                  ${badge}
+                </div>
+              </div>
+            `;
+          }).join('');
+
+      // 問題編集フォーム（選択中の問題または新規追加）
+      let editorFormHtml = '';
+      if (state.editingQuestionId) {
+        const isNew = state.editingQuestionId === 'NEW_QUESTION';
+        const targetQ = isNew
+          ? { unit: state.parentEditUnit === 'all' ? 11 : state.parentEditUnit, q: '', a: '', answerKanji: '', answerKana: '', choices: [], tip: '' }
+          : QUESTIONS.find(item => item.id === state.editingQuestionId);
+
+        if (targetQ) {
+          editorFormHtml = `
+            <div class="bg-amber-50 border-2 border-emerald-400 rounded-2xl p-4 space-y-3 animate-pop">
+              <div class="flex items-center justify-between">
+                <h4 class="font-black text-base text-emerald-950">${isNew ? '➕ 新しい問題を追加' : '✏️ 問題と答えを編集'}</h4>
+                <button type="button" onclick="cancelQuestionEditor()" class="text-xs font-black bg-slate-200 hover:bg-slate-300 text-slate-800 px-3 py-1 rounded-xl">✕ 閉じる</button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-extrabold">
+                <div>
+                  <label class="block text-emerald-950 mb-1">単元グループ</label>
+                  <select id="edit-q-unit" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-white font-bold text-slate-800">
+                    ${UNITS.map(u => `<option value="${u.id}" ${targetQ.unit === u.id ? 'selected' : ''}>${u.title}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-emerald-950 mb-1">答え（表示用・4択正解）</label>
+                  <input type="text" id="edit-q-ans-disp" value="${escapeAttr(targetQ.a)}" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-white font-bold text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-emerald-950 mb-1">記述式 漢字・公式表記（💮二重丸判定）</label>
+                  <input type="text" id="edit-q-ans-kanji" value="${escapeAttr(targetQ.answerKanji || '')}" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-white font-bold text-slate-800" />
+                </div>
+                <div>
+                  <label class="block text-emerald-950 mb-1">記述式 ひらがな読み（⭕丸判定）</label>
+                  <input type="text" id="edit-q-ans-kana" value="${escapeAttr(targetQ.answerKana || '')}" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-white font-bold text-slate-800" />
+                </div>
+              </div>
+              <div class="text-xs font-extrabold">
+                <label class="block text-emerald-950 mb-1">問題文（&lt;ruby&gt;タグ可）</label>
+                <textarea id="edit-q-text" rows="2" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-white font-bold text-slate-800">${escapeAttr(targetQ.q)}</textarea>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs font-extrabold">
+                <div>
+                  <label class="block text-emerald-950 mb-1">4択選択肢（1行に1つ、または | 区切り）</label>
+                  <textarea id="edit-q-choices" rows="3" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-white font-bold text-slate-800">${escapeAttr((targetQ.choices || []).join('\n'))}</textarea>
+                </div>
+                <div>
+                  <label class="block text-emerald-950 mb-1">ワンポイント解説</label>
+                  <textarea id="edit-q-tip" rows="3" class="w-full p-2.5 rounded-xl border-2 border-emerald-200 bg-white font-bold text-slate-800">${escapeAttr(targetQ.tip || '')}</textarea>
+                </div>
+              </div>
+              <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="cancelQuestionEditor()" class="btn-push bg-slate-200 text-slate-800 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl">キャンセル</button>
+                <button type="button" onclick="saveEditedQuestion()" class="btn-push bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm px-5 py-2.5 rounded-xl">💾 保存して反映</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      // 編集用問題リスト
+      const searchLower = (state.parentSearchText || '').toLowerCase();
+      const filteredEditQuestions = QUESTIONS.filter(item => {
+        const unitOk = state.parentEditUnit === 'all' || item.unit === state.parentEditUnit;
+        if (!unitOk) return false;
+        if (!searchLower) return true;
+        const hay = `${stripRuby(item.q)} ${stripRuby(item.a)} ${item.answerKanji || ''} ${item.answerKana || ''}`.toLowerCase();
+        return hay.includes(searchLower);
+      });
+
+      const editListHtml = filteredEditQuestions.map((item, idx) => {
+        const st = state.questionStatusMap[item.id] || (state.masteredIds.includes(item.id) ? 'circle' : 'wrong');
+        const stBadge = st === 'double'
+          ? '<span class="bg-amber-300 text-amber-950 text-[11px] font-black px-2 py-0.5 rounded-full">💮二重丸</span>'
+          : (st === 'circle'
+            ? '<span class="bg-emerald-100 text-emerald-800 text-[11px] font-black px-2 py-0.5 rounded-full">⭕覚えた</span>'
+            : '<span class="bg-rose-100 text-rose-700 text-[11px] font-black px-2 py-0.5 rounded-full">❌要復習</span>');
+        const uObj = UNITS.find(u => u.id === item.unit);
+        return `
+          <div class="bg-white border border-emerald-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="space-y-0.5 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap text-xs font-extrabold">
+                <span class="bg-emerald-100 text-emerald-900 px-2 py-0.5 rounded-full">${uObj ? uObj.title : `第${item.unit}回`}</span>
+                ${stBadge}
+              </div>
+              <div class="font-black text-xs sm:text-sm text-slate-800">${idx + 1}. ${stripRuby(item.q)}</div>
+              <div class="text-xs font-extrabold text-emerald-700">答え：${stripRuby(item.a)}（記述：${item.answerKanji}）</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openQuestionEditor('${item.id}')" class="btn-push bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3 py-1.5 rounded-xl">
+                ✏️ 編集
+              </button>
+              <button type="button" onclick="deleteQuestionById('${item.id}')" class="btn-push bg-rose-100 hover:bg-rose-200 text-rose-700 font-black text-xs px-2.5 py-1.5 rounded-xl">
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-3 animate-pop pb-4">
+          <!-- 親モードヘッダーバー -->
+          <div class="bg-emerald-950 text-white px-4 py-3 rounded-2xl shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-2 border-emerald-400">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">🔓</span>
+              <div>
+                <h2 class="text-base sm:text-lg font-black text-yellow-300">親専用モード（学習履歴・問題編集・バックアップ）</h2>
+                <p class="text-[11px] text-emerald-200 font-bold">端末内（localStorage &amp; IndexedDB）に自動保存中</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="exportSaveDataJson()" class="btn-push bg-amber-400 hover:bg-amber-300 text-amber-950 font-black text-xs px-3 py-1.5 rounded-xl">
+                📥 セーブ保存(JSON)
+              </button>
+              <button type="button" onclick="triggerSaveFileImport()" class="btn-push bg-emerald-800 hover:bg-emerald-700 text-white font-black text-xs px-3 py-1.5 rounded-xl border border-emerald-400">
+                📤 読込(JSON)
+              </button>
+              <button type="button" onclick="goHome()" class="btn-push bg-white text-emerald-950 font-black text-xs px-3.5 py-1.5 rounded-xl">
+                ◀ 学習画面へ
+              </button>
+            </div>
+          </div>
+
+          <!-- タブ切替（学習履歴レポート / 問題・答え編集） -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="switchParentTab('history')" class="btn-push py-3 px-4 rounded-2xl font-black text-sm sm:text-base border-2 transition ${state.parentTab === 'history' ? 'bg-emerald-600 text-white border-emerald-800 shadow' : 'bg-white text-emerald-950 border-emerald-200 hover:bg-emerald-50'}">
+              📊 学習履歴レポート（${totalLogs}件）
+            </button>
+            <button type="button" onclick="switchParentTab('editor')" class="btn-push py-3 px-4 rounded-2xl font-black text-sm sm:text-base border-2 transition ${state.parentTab === 'editor' ? 'bg-emerald-600 text-white border-emerald-800 shadow' : 'bg-white text-emerald-950 border-emerald-200 hover:bg-emerald-50'}">
+              ✏️ 問題・答えの編集（全${QUESTIONS.length}問）
+            </button>
+          </div>
+
+          ${state.parentTab === 'history' ? `
+            <!-- サマリーカード -->
+            <div class="grid grid-cols-3 gap-2.5">
+              <div class="bg-white rounded-2xl p-3 border-2 border-emerald-200 text-center">
+                <div class="text-xs font-extrabold text-slate-500">総解答回数</div>
+                <div class="text-xl sm:text-2xl font-black text-emerald-950">${totalLogs}回</div>
+              </div>
+              <div class="bg-white rounded-2xl p-3 border-2 border-teal-200 text-center">
+                <div class="text-xs font-extrabold text-slate-500">正解率</div>
+                <div class="text-xl sm:text-2xl font-black text-emerald-600">${accRate}%</div>
+              </div>
+              <div class="bg-white rounded-2xl p-3 border-2 border-rose-200 text-center">
+                <div class="text-xs font-extrabold text-slate-500">不正解ログ</div>
+                <div class="text-xl sm:text-2xl font-black text-rose-600">${wrongLogs}回</div>
+              </div>
+            </div>
+
+            ${rankedWrong.length > 0 ? `
+              <div class="bg-white rounded-2xl p-3.5 border-2 border-rose-200 space-y-2">
+                <h3 class="text-sm font-black text-rose-700">⚠️ 間違えた回数が多い問題（重点復習）</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${rankedWrong.map(({ q, st }) => `
+                    <div class="bg-rose-50 border border-rose-200 rounded-xl p-2.5 text-xs">
+                      <div class="font-black text-slate-800">${stripRuby(q.q)}</div>
+                      <div class="font-extrabold text-rose-700 mt-0.5">❌ ${st.wrong}回ミス / 正解：${stripRuby(q.a)}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <!-- 履歴ログ一覧＆PIN変更 -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 space-y-3">
+              <div class="flex items-center justify-between flex-wrap gap-2">
+                <h3 class="text-sm sm:text-base font-black text-emerald-950">🕒 解答履歴タイムライン（いつ・どの問題が○/×か）</h3>
+                <button type="button" onclick="clearLearningLogsOnly()" class="text-xs font-extrabold bg-rose-100 hover:bg-rose-200 text-rose-700 px-3 py-1.5 rounded-xl">
+                  🗑️ 履歴ログのみ消去
+                </button>
+              </div>
+              <div class="space-y-2 max-h-96 overflow-y-auto pr-1">
+                ${logsHtml}
+              </div>
+            </div>
+
+            <!-- PINコード設定カード -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-black text-emerald-950">🔐 親モード暗証番号（PIN）の変更</div>
+                <p class="text-xs font-bold text-slate-500">現在のPIN: <span class="font-black text-emerald-700">${state.parentPin}</span>（4〜8桁の半角数字）</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" id="parent-new-pin-input" inputmode="numeric" maxlength="8" placeholder="新しいPIN" class="w-28 px-3 py-2 rounded-xl border-2 border-emerald-200 text-sm font-black text-center" />
+                <button type="button" onclick="updateParentPinValue()" class="btn-push bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs px-3.5 py-2.5 rounded-xl">
+                  PIN変更
+                </button>
+              </div>
+            </div>
+          ` : `
+            <!-- 問題・答え編集タブ -->
+            <div class="bg-white rounded-2xl p-4 border-2 border-emerald-200 space-y-3">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <button type="button" onclick="state.parentEditUnit='all';render();" class="px-2.5 py-1.5 rounded-xl text-xs font-black border ${state.parentEditUnit === 'all' ? 'bg-emerald-600 text-white border-emerald-800' : 'bg-emerald-50 text-emerald-900 border-emerald-200'}">すべて</button>
+                  ${UNITS.map(u => `
+                    <button type="button" onclick="state.parentEditUnit=${u.id};render();" class="px-2.5 py-1.5 rounded-xl text-xs font-black border ${state.parentEditUnit === u.id ? 'bg-emerald-600 text-white border-emerald-800' : 'bg-emerald-50 text-emerald-900 border-emerald-200'}">${u.shortTitle}</button>
+                  `).join('')}
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="openQuestionEditor('NEW_QUESTION')" class="btn-push bg-amber-500 hover:bg-amber-600 text-white font-black text-xs px-3 py-1.5 rounded-xl">
+                    ➕ 新規問題を追加
+                  </button>
+                  <button type="button" onclick="restoreDefaultQuestions()" class="btn-push bg-slate-200 hover:bg-slate-300 text-slate-800 font-black text-xs px-3 py-1.5 rounded-xl">
+                    ↩️ 初期72問に戻す
+                  </button>
+                </div>
+              </div>
+
+              <div>
+                <input
+                  type="text"
+                  value="${escapeAttr(state.parentSearchText)}"
+                  oninput="state.parentSearchText=this.value;render();"
+                  placeholder="🔍 問題文や答えで検索..."
+                  class="w-full px-3.5 py-2 rounded-xl border-2 border-emerald-200 text-xs sm:text-sm font-bold focus:border-emerald-500 focus:outline-none"
+                />
+              </div>
+
+              ${editorFormHtml}
+
+              <div class="space-y-2 max-h-[28rem] overflow-y-auto pr-1">
+                ${editListHtml}
+              </div>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // --- 1) 単語帳画面 ---
+    function renderFlashcard() {
+      const card = state.deck[state.cardIndex];
+      const unitInfo = UNITS.find(u => u.id === card.unit);
+      const isMastered = state.masteredIds.includes(card.id);
+
+      return `
+        <div class="max-w-4xl mx-auto space-y-3">
+          <div class="flex items-center justify-between bg-white px-4 py-2 rounded-2xl shadow-sm border-2 border-amber-200">
+            <button type="button" onclick="goHome()" class="text-xs sm:text-sm font-black text-slate-600 hover:text-slate-900 flex items-center gap-1 py-1">
+              ◀ もどる
+            </button>
+            <div class="font-black text-amber-950 text-sm sm:text-base">
+              ${unitInfo.icon} ${state.cardIndex + 1} / ${state.deck.length} 枚目
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="prevCard()" ${state.cardIndex === 0 ? 'disabled' : ''} class="text-xs font-extrabold bg-slate-100 disabled:opacity-30 text-slate-700 px-3 py-1.5 rounded-full">
+                ← 前へ
+              </button>
+              <button type="button" onclick="startFlashcard(true)" class="text-xs font-extrabold bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-full transition">
+                🔀 シャッフル
+              </button>
+            </div>
+          </div>
+
+          <div class="h-14">
+            ${!state.isFlipped ? `
+              <button type="button" onclick="flipCard()" class="btn-push w-full h-full bg-gradient-to-r from-sky-500 to-blue-600 text-white font-black text-base sm:text-lg rounded-2xl flex items-center justify-center gap-2">
+                🔄 カードをめくって<ruby>答<rt>こた</rt></ruby>えを見る
+              </button>
+            ` : `
+              <div class="grid grid-cols-2 gap-3 h-full animate-pop">
+                <button type="button" onclick="markCard(false)" class="btn-push h-full bg-rose-500 hover:bg-rose-600 text-white font-black text-sm sm:text-base rounded-2xl flex items-center justify-center gap-1.5">
+                  ❌ まだ…（つぎへ ▶）
+                </button>
+                <button type="button" onclick="markCard(true)" class="btn-push h-full bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm sm:text-base rounded-2xl flex items-center justify-center gap-1.5">
+                  ⭕ <ruby>覚<rt>おぼ</rt></ruby>えた！（つぎへ ▶）
+                </button>
+              </div>
+            `}
+          </div>
+
+          <div class="perspective-1000">
+            <div onclick="flipCard()" class="card-inner cursor-pointer ${state.isFlipped ? 'is-flipped' : ''}">
+              <div class="card-face bg-white rounded-3xl shadow-lg border-4 border-sky-400 p-5 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="bg-sky-100 text-sky-800 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                    ${unitInfo.title}
+                  </span>
+                  ${isMastered
+                    ? '<span class="bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-black px-3 py-1 rounded-full">⭕ 覚えている問題</span>'
+                    : '<span class="bg-rose-100 text-rose-700 text-xs sm:text-sm font-black px-3 py-1 rounded-full">❌ 間違えた問題</span>'}
+                </div>
+
+                <div class="my-auto py-4 text-center">
+                  <p class="text-xl sm:text-3xl font-black text-slate-800 leading-relaxed">
+                    ${card.q}
+                  </p>
+                </div>
+
+                <div class="text-center text-sky-600 font-extrabold text-xs sm:text-sm animate-pulse">
+                  👆 カードをタップしてもめくれます
+                </div>
+              </div>
+
+              <div class="card-face card-back bg-gradient-to-b from-amber-50 to-yellow-100 rounded-3xl shadow-lg border-4 border-orange-400 p-5 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="bg-orange-500 text-white text-xs sm:text-sm font-black px-3 py-1 rounded-full">
+                    💡 こたえ
+                  </span>
+                  <span class="text-xs font-extrabold text-orange-700">タップで問題にもどる</span>
+                </div>
+
+                <div class="my-auto py-2 text-center space-y-3 sm:space-y-4">
+                  <div class="bg-white py-3.5 px-5 rounded-2xl shadow-sm border-2 border-orange-200">
+                    <div class="text-2xl sm:text-4xl font-black text-red-600">${card.a}</div>
+                    <div class="text-xs sm:text-sm font-extrabold text-slate-500 mt-1">よみ：${card.answerKana}</div>
+                  </div>
+                  <div class="bg-white/95 p-3.5 sm:p-4 rounded-2xl text-left border border-amber-300">
+                    <div class="text-xs font-black text-amber-700 mb-1">📝 ワンポイント解説</div>
+                    <p class="text-sm sm:text-base font-bold text-slate-700 leading-relaxed">
+                      ${card.tip}
+                    </p>
+                  </div>
+                </div>
+
+                <div class="h-1"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 2) 4択クイズ画面 ---
+    function renderQuiz() {
+      const qObj = state.quizQuestions[state.quizIndex];
+      const unitInfo = UNITS.find(u => u.id === qObj.unit);
+      const isCorrectAnswer = state.quizAnswered && state.selectedChoiceIdx >= 0 && qObj.shuffledChoices[state.selectedChoiceIdx] === qObj.a;
+      const choiceLabels = ['1', '2', '3', '4'];
+
+      const choicesHtml = qObj.shuffledChoices.map((choiceText, idx) => {
+        let btnStyle = 'bg-white hover:bg-amber-50 border-slate-300 text-slate-800';
+        let badgeStyle = 'bg-amber-500 text-white';
+
+        if (state.quizAnswered) {
+          if (choiceText === qObj.a) {
+            btnStyle = 'bg-emerald-500 border-emerald-700 text-white ring-4 ring-emerald-200';
+            badgeStyle = 'bg-white text-emerald-600';
+          } else if (idx === state.selectedChoiceIdx) {
+            btnStyle = 'bg-rose-500 border-rose-700 text-white opacity-95 animate-shake';
+            badgeStyle = 'bg-white text-rose-600';
+          } else {
+            btnStyle = 'bg-slate-100 border-slate-200 text-slate-400 opacity-65';
+            badgeStyle = 'bg-slate-300 text-white';
+          }
+        }
+
+        return `
+          <button
+            type="button"
+            onclick="handleQuizAnswer(${idx})"
+            ${state.quizAnswered ? 'disabled' : ''}
+            class="btn-push w-full p-3.5 sm:p-4 rounded-2xl border-2 font-black text-left flex items-center gap-3 transition-all ${btnStyle}"
+          >
+            <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center text-sm sm:text-base font-black shrink-0 ${badgeStyle}">
+              ${choiceLabels[idx]}
+            </span>
+            <span class="text-base sm:text-xl leading-snug">${choiceText}</span>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="space-y-2.5 sm:space-y-3">
+          <div class="bg-slate-900 text-white px-4 py-2 rounded-2xl shadow-sm flex items-center justify-between border border-slate-700">
+            <button type="button" onclick="goHome()" class="text-xs sm:text-sm font-extrabold text-slate-300 hover:text-white bg-slate-800 px-3 py-1 rounded-xl">
+              ◀ やめる
+            </button>
+
+            <div class="flex items-center gap-4 sm:gap-7">
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs text-slate-400 font-bold">だい</span>
+                <span class="text-base sm:text-lg font-black text-sky-300">${state.quizIndex + 1}/${state.quizQuestions.length}問</span>
+              </div>
+
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs text-slate-400 font-bold">連続</span>
+                <span class="text-base sm:text-lg font-black ${state.combo >= 2 ? 'text-yellow-400' : 'text-slate-300'}">
+                  ${state.combo}🔥
+                </span>
+              </div>
+
+              <div class="flex items-baseline gap-1">
+                <span class="text-lg sm:text-2xl font-black text-amber-400">${state.score}</span>
+                <span class="text-xs text-slate-300 font-bold">点</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="h-13 sm:h-14">
+            ${state.quizAnswered ? `
+              <button type="button" onclick="nextQuizQuestion()" class="btn-push w-full h-full bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black text-base sm:text-xl rounded-2xl flex items-center justify-center gap-3 animate-pop shadow-md">
+                <span>${isCorrectAnswer ? '⭕ 大正解！' : '❌ おしい！'}</span>
+                <span class="bg-white/25 px-3 py-0.5 rounded-full text-sm sm:text-base">
+                  ${state.quizIndex + 1 < state.quizQuestions.length ? 'つぎの問題へ ▶' : '結果を見る 🏆'}
+                </span>
+              </button>
+            ` : `
+              <div class="w-full h-full bg-amber-200/85 border-2 border-dashed border-amber-400 rounded-2xl flex items-center justify-center text-sm sm:text-base font-black text-amber-950">
+                👇 4つのなかから<ruby>正<rt>ただ</rt></ruby>しい<ruby>答<rt>こた</rt></ruby>えをえらぼう！
+              </div>
+            `}
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 shadow-sm border-2 flex flex-col justify-between ${state.quizAnswered ? (isCorrectAnswer ? 'border-emerald-400' : 'border-rose-400') : 'border-amber-300'}">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="inline-block bg-amber-100 text-amber-900 text-xs font-black px-3 py-0.5 rounded-full">
+                    ${unitInfo.icon} ${unitInfo.title}
+                  </span>
+                  ${state.quizAnswered && isCorrectAnswer ? `<span class="text-xs font-black bg-yellow-300 text-amber-950 px-2.5 py-0.5 rounded-full">+${state.lastEarnedPoints}点！</span>` : ''}
+                </div>
+                <p class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed">
+                  ${qObj.q}
+                </p>
+              </div>
+              ${state.quizAnswered ? `
+                <div class="mt-3 pt-3 border-t border-slate-200 text-xs sm:text-sm font-bold text-slate-700 bg-amber-50 p-3 rounded-xl leading-relaxed animate-pop">
+                  💡 ${qObj.tip}
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 content-center">
+              ${choicesHtml}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 3) 記述式モード（手書き自動文字認識・判定 ＋ 修正・確定 ON/OFF） ---
+    function renderWriting() {
+      const qObj = state.writingQuestions[state.writingIndex];
+      const unitInfo = UNITS.find(u => u.id === qObj.unit);
+      const ocr = state.ocrResult;
+
+      // 最上部アクションバーの生成
+      let topActionHtml = '';
+      if (state.writingStep === 'drawing') {
+        topActionHtml = `
+          <button type="button" onclick="evaluateHandwriting()" class="btn-push w-full h-14 bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-black text-base sm:text-xl rounded-2xl flex items-center justify-center gap-2 shadow-md">
+            🔍 <ruby>書<rt>か</rt></ruby>きおわったらタップ！<ruby>自動<rt>じどう</rt></ruby><ruby>判定<rt>はんてい</rt></ruby>する！
+          </button>
+        `;
+      } else if (state.writingStep === 'review' && ocr) {
+        // ステップ2：アプリ側の自動判定結果を表示し、ユーザー側で修正＆確定できる3ボタンを表示
+        const isAutoDouble = ocr.grade === 'double';
+        const isAutoSingle = ocr.grade === 'single';
+        const isAutoWrong  = ocr.grade === 'wrong';
+
+        topActionHtml = `
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 animate-pop">
+            <button type="button" onclick="confirmWritingGrade('double', ${!isAutoDouble})" class="btn-push py-2 px-2 bg-gradient-to-b from-amber-400 to-orange-500 text-white font-black rounded-2xl flex flex-col items-center justify-center leading-tight relative ${isAutoDouble ? 'ring-4 ring-yellow-300 border-2 border-white scale-[1.02]' : 'opacity-90 border border-orange-300'}">
+              ${isAutoDouble ? '<span class="absolute -top-2.5 bg-yellow-300 text-amber-950 text-[10px] font-black px-2 py-0.2 rounded-full shadow">🤖 自動判定</span>' : ''}
+              <span class="text-sm sm:text-lg">💮 <ruby>二重丸<rt>にじゅうまる</rt></ruby>で<ruby>確定<rt>かくてい</rt></ruby></span>
+              <span class="text-[10px] sm:text-xs text-yellow-100">漢字バッチリ(150点)</span>
+            </button>
+
+            <button type="button" onclick="confirmWritingGrade('single', ${!isAutoSingle})" class="btn-push py-2 px-2 bg-gradient-to-b from-emerald-400 to-teal-600 text-white font-black rounded-2xl flex flex-col items-center justify-center leading-tight relative ${isAutoSingle ? 'ring-4 ring-emerald-200 border-2 border-white scale-[1.02]' : 'opacity-90 border border-emerald-300'}">
+              ${isAutoSingle ? '<span class="absolute -top-2.5 bg-yellow-300 text-emerald-950 text-[10px] font-black px-2 py-0.2 rounded-full shadow">🤖 自動判定</span>' : ''}
+              <span class="text-sm sm:text-lg">⭕ <ruby>丸<rt>まる</rt></ruby>で<ruby>確定<rt>かくてい</rt></ruby></span>
+              <span class="text-[10px] sm:text-xs text-emerald-100">ひらがな・漢字ミス(100点)</span>
+            </button>
+
+            <button type="button" onclick="confirmWritingGrade('wrong', ${!isAutoWrong})" class="btn-push py-2 px-2 bg-gradient-to-b from-rose-400 to-rose-600 text-white font-black rounded-2xl flex flex-col items-center justify-center leading-tight relative ${isAutoWrong ? 'ring-4 ring-rose-200 border-2 border-white scale-[1.02]' : 'opacity-90 border border-rose-300'}">
+              ${isAutoWrong ? '<span class="absolute -top-2.5 bg-yellow-300 text-rose-950 text-[10px] font-black px-2 py-0.2 rounded-full shadow">🤖 自動判定</span>' : ''}
+              <span class="text-sm sm:text-lg">❌ もう<ruby>一回<rt>いっかい</rt></ruby>で<ruby>確定<rt>かくてい</rt></ruby></span>
+              <span class="text-[10px] sm:text-xs text-rose-100">つぎこそ覚える(0点)</span>
+            </button>
+          </div>
+        `;
+      } else if (state.writingStep === 'finalized') {
+        const g = state.finalGrade;
+        const bannerTitle = g === 'double'
+          ? `💮 二重丸！(+${state.lastWritingPoints}点)`
+          : (g === 'single' ? `⭕ 丸！(+${state.lastWritingPoints}点)` : '❌ もう一回！復習しよう');
+
+        topActionHtml = `
+          <div class="flex items-center gap-2 h-14 animate-pop">
+            <button type="button" onclick="nextWritingQuestion()" class="btn-push flex-1 h-full bg-gradient-to-r from-emerald-500 to-green-600 text-white font-black text-base sm:text-xl rounded-2xl flex items-center justify-center gap-3 shadow-md">
+              <span>${bannerTitle}</span>
+              <span class="bg-white/25 px-3 py-0.5 rounded-full text-sm sm:text-base">
+                ${state.writingIndex + 1 < state.writingQuestions.length ? 'つぎの問題へ ▶' : '結果を見る 🏆'}
+              </span>
+            </button>
+            <button type="button" onclick="reopenReviewPanel()" title="判定を修正する" class="btn-push h-full px-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-black text-xs rounded-2xl shrink-0">
+              🛠️ 判定修正
+            </button>
+          </div>
+        `;
+      }
+
+      // 左カラム内の認識結果＆答え表示パネル
+      let recognitionCardHtml = '';
+      if (state.writingStep === 'drawing') {
+        recognitionCardHtml = `
+          <div class="bg-indigo-50/85 p-3 rounded-xl border border-indigo-200 text-xs sm:text-sm font-bold text-indigo-950 leading-relaxed space-y-1">
+            <div>✏️ Apple Pencil で右のマス目に<ruby>答<rt>こた</rt></ruby>えを<ruby>書<rt>か</rt></ruby>いて「🔍 自動判定する！」を押そう！</div>
+            <div class="text-xs text-indigo-700">
+              ・漢字が合っていれば <b>💮二重丸（150点）</b>、ひらがな・漢字ミスなら <b>⭕丸（100点）</b> とアプリが自動判定します。
+            </div>
+          </div>
+        `;
+      } else if (ocr) {
+        const badgeColor = ocr.grade === 'double'
+          ? 'bg-amber-500 text-white'
+          : (ocr.grade === 'single' ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white');
+        const badgeText = ocr.grade === 'double'
+          ? '💮 二重丸（漢字OK）'
+          : (ocr.grade === 'single' ? '⭕ 丸（読みOK）' : '❌ もう一回');
+
+        recognitionCardHtml = `
+          <div class="bg-gradient-to-b from-amber-50 to-yellow-100 p-3 rounded-2xl border-2 border-orange-400 space-y-2 animate-pop">
+            <!-- アプリ側の認識結果ボックス -->
+            <div class="bg-indigo-900 text-white px-3 py-2 rounded-xl flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold text-indigo-300">🤖 アプリの文字認識結果</div>
+                <div class="text-base sm:text-lg font-black text-yellow-300 truncate">「${ocr.recognizedText}」と認識</div>
+              </div>
+              <span class="${badgeColor} text-xs font-black px-2.5 py-1 rounded-full shrink-0">
+                ${badgeText}
+              </span>
+            </div>
+
+            <!-- 正解表示 -->
+            <div class="bg-white py-2 px-3 rounded-xl border border-orange-200 text-center">
+              <div class="text-[11px] font-black text-orange-700">💡 正解（漢字・よみがな）</div>
+              <div class="text-2xl sm:text-3xl font-black text-red-600">${qObj.a}</div>
+              <div class="text-xs font-extrabold text-slate-500">ひらがな：${qObj.answerKana}</div>
+            </div>
+
+            <p class="text-xs font-bold text-slate-700 leading-snug">
+              ${qObj.tip}
+            </p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-2.5">
+          <!-- 上部ステータスバー -->
+          <div class="bg-indigo-950 text-white px-4 py-2 rounded-2xl shadow-sm flex items-center justify-between border border-indigo-700">
+            <button type="button" onclick="goHome()" class="text-xs sm:text-sm font-extrabold text-indigo-200 hover:text-white bg-indigo-900 px-3 py-1 rounded-xl">
+              ◀ やめる
+            </button>
+
+            <div class="flex items-center gap-3 sm:gap-6">
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs text-indigo-300 font-bold">だい</span>
+                <span class="text-base sm:text-lg font-black text-sky-300">${state.writingIndex + 1}/${state.writingQuestions.length}問</span>
+              </div>
+
+              <div class="flex items-baseline gap-1">
+                <span class="text-xs text-indigo-300 font-bold">💮二重丸</span>
+                <span class="text-base sm:text-lg font-black text-yellow-300">${state.doubleCircleCount}個</span>
+              </div>
+
+              <div class="flex items-baseline gap-1">
+                <span class="text-lg sm:text-2xl font-black text-amber-400">${state.score}</span>
+                <span class="text-xs text-indigo-200 font-bold">点</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 最上部アクションバー -->
+          <div class="min-h-14">
+            ${topActionHtml}
+          </div>
+
+          <!-- iPad Air 4 向け2カラム：左に問題＆認識結果、右に手書きキャンバス -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+            <!-- 左カラム（5/12） -->
+            <div class="lg:col-span-5 bg-white rounded-2xl p-4 shadow-sm border-2 border-indigo-200 flex flex-col justify-between space-y-2.5">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="bg-indigo-100 text-indigo-900 text-xs font-black px-3 py-0.5 rounded-full">
+                    ${unitInfo.icon} ${unitInfo.title}
+                  </span>
+                  <span class="text-xs font-extrabold text-indigo-600">✍️ 自動認識・記述式</span>
+                </div>
+                <p class="text-lg sm:text-xl font-black text-slate-800 leading-relaxed">
+                  ${qObj.q}
+                </p>
+              </div>
+
+              ${recognitionCardHtml}
+            </div>
+
+            <!-- 右カラム（7/12）：Apple Pencil 手書きキャンバス＆ツールバー -->
+            <div class="lg:col-span-7 bg-white rounded-2xl p-3 shadow-sm border-2 border-emerald-300 flex flex-col">
+              <!-- キャンバス上部ツールバー（パームレストON/OFF ＋ 修正・確定ON/OFF ＋ ペン操作） -->
+              <div class="flex items-center justify-between gap-1.5 mb-2 flex-wrap">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <!-- パームレストON/OFFスイッチ -->
+                  <button type="button" onclick="togglePalmRest()" class="px-2.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1 border-2 transition ${state.palmRestEnabled ? 'bg-emerald-600 text-white border-emerald-800 shadow-xs' : 'bg-amber-100 text-amber-900 border-amber-400'}">
+                    <span>${state.palmRestEnabled ? '✋ パームレスト: ON' : '👆 指でも書ける: OFF'}</span>
+                  </button>
+
+                  <!-- ユーザー修正＆確定ON/OFFスイッチ（要件2・3） -->
+                  <button type="button" onclick="toggleManualConfirm()" class="px-2.5 py-1.5 rounded-xl font-black text-xs flex items-center gap-1 border-2 transition ${state.manualConfirmEnabled ? 'bg-indigo-600 text-white border-indigo-800 shadow-xs' : 'bg-slate-200 text-slate-700 border-slate-400'}">
+                    <span>${state.manualConfirmEnabled ? '🛠️ 修正・確定: ON' : '⚡ 修正・確定: OFF（即時）'}</span>
+                  </button>
+                </div>
+
+                <!-- ペン色＆消去ボタン -->
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="setPenColor('#1e293b')" aria-label="黒ペン" class="w-6 h-6 rounded-full bg-slate-800 border-2 ${state.penColor === '#1e293b' ? 'ring-2 ring-emerald-400 border-white scale-110' : 'border-slate-300'}"></button>
+                  <button type="button" onclick="setPenColor('#dc2626')" aria-label="赤ペン" class="w-6 h-6 rounded-full bg-red-600 border-2 ${state.penColor === '#dc2626' ? 'ring-2 ring-emerald-400 border-white scale-110' : 'border-slate-300'}"></button>
+                  <button type="button" onclick="setPenColor('#2563eb')" aria-label="青ペン" class="w-6 h-6 rounded-full bg-blue-600 border-2 ${state.penColor === '#2563eb' ? 'ring-2 ring-emerald-400 border-white scale-110' : 'border-slate-300'}"></button>
+
+                  <button type="button" onclick="undoStroke()" ${state.writingStep !== 'drawing' ? 'disabled' : ''} class="ml-1 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 font-extrabold text-xs px-2 py-1.5 rounded-xl border border-slate-300">
+                    ↩ 1画もどす
+                  </button>
+                  <button type="button" onclick="clearWritingCanvas()" ${state.writingStep !== 'drawing' ? 'disabled' : ''} class="bg-rose-100 hover:bg-rose-200 disabled:opacity-40 text-rose-700 font-extrabold text-xs px-2 py-1.5 rounded-xl border border-rose-300">
+                    🗑️ 消す
+                  </button>
+                </div>
+              </div>
+
+              <!-- 手書きエリア本体 -->
+              <div class="w-full h-64 sm:h-72 lg:h-80 rounded-xl border-2 border-emerald-400 overflow-hidden relative shadow-inner">
+                <canvas id="handwriting-canvas"></canvas>
+                <div class="absolute bottom-1.5 right-2.5 text-[11px] font-extrabold text-emerald-700/75 pointer-events-none">
+                  ${state.palmRestEnabled ? '✏️ Apple Pencil 専用（手のひら無視）' : '👆 指・ペン両対応'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- 4) 結果発表画面 ---
+    function renderResult() {
+      const isQuiz = state.lastMode === 'quiz';
+      const isWriting = state.lastMode === 'writing';
+      const totalQ = isQuiz ? state.quizQuestions.length : (isWriting ? state.writingQuestions.length : state.deck.length);
+      const rate = (isQuiz || isWriting) ? Math.round((state.correctCount / totalQ) * 100) : 100;
+
+      let rankEmoji = '🌱';
+      let rankTitle = 'よくがんばったね！';
+      if (rate === 100) {
+        rankEmoji = '👑';
+        rankTitle = 'パーフェクト！社会マスター！';
+      } else if (rate >= 80) {
+        rankEmoji = '🥇';
+        rankTitle = 'すごい！あと少しで完璧！';
+      } else if (rate >= 60) {
+        rankEmoji = '🥈';
+        rankTitle = 'いい調子！くり返し覚えよう！';
+      }
+
+      const retryAction = isWriting ? 'startWriting()' : (isQuiz ? 'startQuiz()' : 'startFlashcard(true)');
+
+      return `
+        <div class="max-w-2xl mx-auto py-3 sm:py-6 animate-pop">
+          <div class="bg-white w-full rounded-3xl p-6 sm:p-8 shadow-xl border-4 border-amber-300 text-center space-y-5">
+            <div class="text-6xl sm:text-7xl animate-float">${rankEmoji}</div>
+            
+            <div>
+              ${state.isNewRecord && (isQuiz || isWriting) ? '<span class="inline-block bg-rose-500 text-white text-xs font-black px-3.5 py-1 rounded-full mb-2 animate-bounce">🎉 NEW RECORD! ハイスコア更新！</span>' : ''}
+              <h2 class="text-2xl sm:text-3xl font-black text-amber-950">${rankTitle}</h2>
+            </div>
+
+            ${(isQuiz || isWriting) ? `
+              <div class="grid grid-cols-3 gap-3 bg-amber-50 p-4 rounded-2xl border-2 border-amber-200">
+                <div>
+                  <div class="text-xs font-extrabold text-slate-500">スコア</div>
+                  <div class="text-xl sm:text-2xl font-black text-orange-600">${state.score}点</div>
+                </div>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-500">${isWriting ? '💮二重丸 / 合格' : 'せいかい数'}</div>
+                  <div class="text-xl sm:text-2xl font-black text-emerald-600">
+                    ${isWriting ? `${state.doubleCircleCount} / ${state.correctCount}問` : `${state.correctCount}/${totalQ}問`}
+                  </div>
+                </div>
+                <div>
+                  <div class="text-xs font-extrabold text-slate-500">最大コンボ</div>
+                  <div class="text-xl sm:text-2xl font-black text-amber-600">${state.maxCombo}🔥</div>
+                </div>
+              </div>
+            ` : `
+              <div class="bg-sky-50 p-4 rounded-2xl border-2 border-sky-200 font-bold text-sky-900 text-sm sm:text-base">
+                ${totalQ}枚のカードをすべてチェックしました！<br>
+                現在の覚えている問題：<span class="text-xl font-black text-emerald-600">⭕ ${state.masteredIds.length} / ${QUESTIONS.length}問</span>
+              </div>
+            `}
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <button type="button" onclick="${retryAction}" class="btn-push bg-amber-500 hover:bg-amber-600 text-white font-black text-base sm:text-lg py-4 rounded-2xl">
+                🔄 もういちど挑戦する
+              </button>
+              <button type="button" onclick="goHome()" class="btn-push bg-emerald-500 hover:bg-emerald-600 text-white font-black text-base sm:text-lg py-4 rounded-2xl">
+                🏠 単元えらびにもどる
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. 初期化
+    // =========================================================================
+    function initApp() {
+      FxEngine.init();
+      loadProgress();
+      render();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
