@@ -1,10 +1,9 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>理科マスター！月・気体・燃焼・音クイズ＆単語帳</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -12,11 +11,30 @@
   <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&display=swap" rel="stylesheet">
 
   <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
     html, body {
       margin: 0;
       padding: 0;
-      min-height: 100%;
-      overflow-x: hidden;
+      font-family: 'Inter', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overscroll-behavior: none;
+    }
+    button, .card, .option-btn, .mode-btn, .tab-btn, .modal {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas {
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     body {
@@ -295,7 +313,44 @@
 
   <script>
     // =========================================================================
-    // 0. 図解SVGアセット（月の満ち欠け・ろうそくの炎のつくり）
+    // ダブルタップ / 連続タップ（ツンツン操作）ズーム防止ガード
+    // =========================================================================
+    (function setupTapZoomGuard() {
+      let lastTouchEndTime = 0;
+
+      document.addEventListener('dblclick', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('touchend', function (e) {
+        const now = Date.now();
+        const isCanvas = e.target && (e.target.tagName === 'CANVAS' || e.target.closest('canvas'));
+        if (isCanvas) {
+          lastTouchEndTime = now;
+          return;
+        }
+        if (now - lastTouchEndTime <= 300) {
+          if (e.cancelable) {
+            e.preventDefault();
+          }
+          if (e.target && typeof e.target.click === 'function' && e.touches.length === 0) {
+            // 連続タップ時のブラウザ既定ズームを抑止しつつ操作感を維持
+          }
+        }
+        lastTouchEndTime = now;
+      }, { passive: false });
+
+      document.addEventListener('gesturestart', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('gesturechange', function (e) {
+        e.preventDefault();
+      }, { passive: false });
+    })();
+
+    // =========================================================================
+    // 状態管理（State）
     // =========================================================================
     const SVG_MOON_SHAPES = `
       <div class="my-3 p-3 bg-slate-900 rounded-2xl border-2 border-amber-300 shadow-inner">
@@ -1104,8 +1159,8 @@
           };
         }
 
-        const kanjiTarget = qObj.answerKanji;
-        const kanaTarget = qObj.answerKana;
+        const kanjiTarget = qObj.answerKanji || stripRuby(qObj.a);
+        const kanaTarget = qObj.answerKana || kanjiTarget;
         const altList = qObj.altAnswers || [];
         const isKanaOrNumTarget = /^[0-9０-９./・ぁ-んァ-ンー]+$/.test(kanjiTarget);
 
