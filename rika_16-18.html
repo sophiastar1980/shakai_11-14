@@ -1,0 +1,2560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>理科マスター！第16〜18回 月例テスト対策</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-main: #fff7ed;
+    --bg-dot: #fed7aa;
+    --primary: #f97316;
+    --primary-dark: #ea580c;
+    --primary-light: #ffedd5;
+    --gold: #f59e0b;
+    --pink: #ec4899;
+    --mint: #10b981;
+    --mint-light: #d1fae5;
+    --sky: #0ea5e9;
+    --text-main: #431407;
+    --text-sub: #7c2d12;
+    --card-bg: #ffffff;
+    --border-soft: #fed7aa;
+    --gray-unplayed: #e5e7eb;
+    --shadow-card: 0 6px 18px rgba(234, 88, 12, 0.10);
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-main);
+    background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+    background-size: 22px 22px;
+    font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif;
+    color: var(--text-main);
+    min-height: 100dvh;
+    overflow-x: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  button, select, input, textarea {
+    font-family: inherit;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    outline: none;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+  }
+  button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: linear-gradient(135deg, #ff7a00 0%, #f59e0b 100%);
+    color: #fff;
+    padding: 10px 14px;
+    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.25);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .app-title {
+    font-size: 1.15rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    text-shadow: 0 2px 4px rgba(124, 45, 18, 0.25);
+  }
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .pill-btn {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--text-main);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .pill-btn.active-bgm {
+    background: #fef08a;
+    color: #854d0e;
+  }
+  .pill-btn.parent-btn {
+    background: #fff1f2;
+    color: #be123c;
+  }
+  .sync-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: rgba(255,255,255,0.22);
+    padding: 4px 9px;
+    border-radius: 999px;
+    color: #fff;
+  }
+  .bgm-select {
+    background: rgba(255,255,255,0.95);
+    color: var(--text-main);
+    border: none;
+    border-radius: 999px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+
+  /* Views */
+  .view-container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 14px 48px;
+  }
+  .hidden {
+    display: none !important;
+  }
+
+  /* Master Status Banner */
+  .status-banner {
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: 20px;
+    padding: 12px 16px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .user-chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .user-avatar-lg {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffedd5, #fed7aa);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    border: 2px solid var(--primary);
+  }
+  .user-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+  .stat-pill {
+    background: var(--primary-light);
+    color: var(--text-sub);
+    padding: 6px 12px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    font-weight: 800;
+  }
+
+  /* Filter Bar */
+  .filter-bar {
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .filter-label {
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: var(--text-sub);
+    margin-right: 4px;
+  }
+  .filter-chip {
+    background: #fff7ed;
+    color: var(--text-sub);
+    border: 2px solid #fed7aa;
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .filter-chip.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary-dark);
+    box-shadow: 0 3px 8px rgba(249, 115, 22, 0.3);
+  }
+
+  /* 2-Column Group Grid */
+  .group-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 720px) {
+    .group-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .group-card {
+    background: var(--card-bg);
+    border: 2.5px solid var(--border-soft);
+    border-radius: 22px;
+    padding: 13px 15px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: relative;
+    transition: transform 0.15s ease;
+  }
+  .group-card.challenge-card {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+    border-color: #f59e0b;
+  }
+  .group-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .group-title {
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .group-count-badge {
+    font-size: 0.75rem;
+    font-weight: 800;
+    background: #ffedd5;
+    color: #c2410c;
+    padding: 3px 9px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .mode-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fffaf5;
+    border: 1.5px solid #ffedd5;
+    border-radius: 14px;
+    padding: 7px 9px;
+  }
+  .mode-label {
+    font-size: 0.78rem;
+    font-weight: 900;
+    width: 66px;
+    flex-shrink: 0;
+    color: var(--text-sub);
+  }
+  .bar-area {
+    flex: 1;
+    min-width: 90px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .stacked-bar {
+    width: 100%;
+    height: 13px;
+    background: var(--gray-unplayed);
+    border-radius: 999px;
+    overflow: hidden;
+    display: flex;
+  }
+  .bar-seg-good {
+    background: linear-gradient(90deg, #ec4899, #f59e0b);
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+  .bar-seg-reviewed {
+    background: #10b981;
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+  .bar-seg-unplayed {
+    background: var(--gray-unplayed);
+    height: 100%;
+    transition: width 0.3s ease;
+  }
+  .bar-numbers {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #57534e;
+    display: flex;
+    gap: 8px;
+  }
+  .start-mini-btn {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    border-radius: 12px;
+    padding: 7px 11px;
+    font-size: 0.78rem;
+    font-weight: 900;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px rgba(234, 88, 12, 0.25);
+    flex-shrink: 0;
+  }
+  .start-mini-btn.hw-btn {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    box-shadow: 0 3px 8px rgba(2, 132, 199, 0.25);
+  }
+
+  /* Quiz / Study View */
+  .study-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: 18px;
+    padding: 9px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .progress-pill {
+    font-size: 0.9rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+  .question-card {
+    background: var(--card-bg);
+    border: 3px solid var(--border-soft);
+    border-radius: 24px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+  .source-tag {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #78716c;
+    background: #f5f5f4;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .cat-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #c2410c;
+    background: #ffedd5;
+    padding: 4px 11px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .char-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: linear-gradient(135deg, #fffbeb, #fff1f2);
+    border: 2px dashed #fdba74;
+    border-radius: 18px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+  .char-avatar {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    animation: charFloat 2.4s ease-in-out infinite;
+  }
+  @keyframes charFloat {
+    0%, 100% { transform: translateY(0) rotate(-2deg); }
+    50% { transform: translateY(-5px) rotate(3deg); }
+  }
+  .char-speech {
+    flex: 1;
+  }
+  .char-name {
+    font-size: 0.76rem;
+    font-weight: 900;
+    color: #db2777;
+  }
+  .char-msg {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--text-main);
+  }
+  .question-text {
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.65;
+    margin: 8px 0 14px;
+    white-space: pre-line;
+  }
+
+  /* Diagram / Figure Box */
+  .figure-box {
+    background: #fffaf5;
+    border: 2px solid #fed7aa;
+    border-radius: 18px;
+    padding: 10px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .figure-box svg, .figure-box img {
+    max-width: 100%;
+    max-height: 220px;
+    height: auto;
+    border-radius: 12px;
+  }
+  .figure-caption {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #78716c;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .upload-mini-label {
+    background: #ffedd5;
+    color: #c2410c;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* 4-Choice Grid */
+  .choices-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 640px) {
+    .choices-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .choice-btn {
+    background: #fff;
+    border: 2.5px solid #fdba74;
+    border-radius: 16px;
+    padding: 13px 15px;
+    font-size: 1.02rem;
+    font-weight: 800;
+    color: var(--text-main);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    box-shadow: 0 3px 0 #fed7aa;
+  }
+  .choice-btn:hover:not(:disabled) {
+    background: #fff7ed;
+  }
+  .choice-btn.correct {
+    background: #d1fae5;
+    border-color: #10b981;
+    color: #065f46;
+    box-shadow: 0 3px 0 #10b981;
+  }
+  .choice-btn.wrong {
+    background: #ffe4e6;
+    border-color: #f43f5e;
+    color: #9f1239;
+    box-shadow: 0 3px 0 #f43f5e;
+  }
+
+  /* Feedback Box */
+  .feedback-box {
+    margin-top: 14px;
+    border-radius: 18px;
+    padding: 14px 16px;
+    background: #fffbeb;
+    border: 2px solid #fbbf24;
+  }
+  .feedback-title {
+    font-size: 1.1rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+  .feedback-exp {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: #44403c;
+  }
+  .next-action-btn {
+    margin-top: 12px;
+    width: 100%;
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    font-size: 1.08rem;
+    font-weight: 900;
+    padding: 13px;
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(234, 88, 12, 0.3);
+  }
+
+  /* Handwriting Canvas (2-Layer) */
+  .hw-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .hw-tools-left, .hw-tools-right {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .tool-btn {
+    background: #f5f5f4;
+    color: #44403c;
+    border: 2px solid #d6d3d1;
+    border-radius: 12px;
+    padding: 6px 11px;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .tool-btn.active {
+    background: #e0f2fe;
+    border-color: #0284c7;
+    color: #0369a1;
+  }
+  .kaketa-btn {
+    background: linear-gradient(135deg, #ec4899, #f43f5e);
+    color: #fff;
+    border-radius: 14px;
+    padding: 9px 18px;
+    font-size: 0.96rem;
+    font-weight: 900;
+    box-shadow: 0 4px 10px rgba(236, 72, 153, 0.3);
+  }
+  .canvas-stage {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    background: #ffffff;
+    border: 3px solid #38bdf8;
+    border-radius: 18px;
+    overflow: hidden;
+    touch-action: none;
+  }
+  .canvas-stage.locked {
+    border-color: #a8a29e;
+    background: #fafaf9;
+  }
+  .canvas-stage canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  #guideCanvas {
+    z-index: 1;
+    pointer-events: none;
+  }
+  #drawCanvas {
+    z-index: 2;
+    cursor: crosshair;
+  }
+  .kyokasho-text {
+    font-family: 'Klee One', 'UD Digi Kyokasho N-R', serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+    color: #be123c;
+    background: #fff1f2;
+    border: 2px solid #fecdd3;
+    border-radius: 14px;
+    padding: 10px 16px;
+    text-align: center;
+    margin: 8px 0;
+  }
+
+  /* Batch Grading Sheet */
+  .batch-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) {
+    .batch-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .batch-card {
+    background: #fff;
+    border: 2.5px solid #fed7aa;
+    border-radius: 18px;
+    padding: 12px;
+    box-shadow: var(--shadow-card);
+  }
+  .batch-card.graded-good {
+    border-color: #ec4899;
+    background: #fdf2f8;
+  }
+  .batch-card.graded-reviewed {
+    border-color: #10b981;
+    background: #ecfdf5;
+  }
+  .batch-card.graded-later {
+    border-color: #f59e0b;
+    background: #fffbeb;
+  }
+  .batch-img-wrap {
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 4px;
+    text-align: center;
+    margin: 6px 0;
+  }
+  .batch-img-wrap img {
+    max-width: 100%;
+    max-height: 110px;
+  }
+  .stamp-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .stamp-btn {
+    background: #ffffff;
+    border: 2px solid #d6d3d1;
+    border-radius: 12px;
+    padding: 8px 4px;
+    font-size: 0.82rem;
+    font-weight: 900;
+    color: #44403c;
+  }
+  .stamp-btn.selected-good {
+    background: #ec4899;
+    border-color: #be185d;
+    color: #fff;
+  }
+  .stamp-btn.selected-reviewed {
+    background: #10b981;
+    border-color: #047857;
+    color: #fff;
+  }
+  .stamp-btn.selected-later {
+    background: #f59e0b;
+    border-color: #b45309;
+    color: #fff;
+  }
+
+  /* Clear Celebration Screen */
+  .clear-card {
+    background: linear-gradient(135deg, #fffbeb 0%, #fff1f2 100%);
+    border: 3px solid #f59e0b;
+    border-radius: 26px;
+    padding: 24px 18px;
+    text-align: center;
+    box-shadow: var(--shadow-card);
+  }
+  .clear-title {
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #ea580c;
+    margin: 8px 0;
+  }
+  .clear-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* Modal / Ranking Popup */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(67, 20, 7, 0.55);
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+  .modal-card {
+    background: #fff;
+    border: 3px solid #f97316;
+    border-radius: 24px;
+    width: 100%;
+    max-width: 540px;
+    max-height: 88dvh;
+    overflow-y: auto;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+  }
+  .rank-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .rank-row:hover {
+    background: #ffedd5;
+  }
+  .icon-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    margin: 8px 0;
+  }
+  @media (max-width: 480px) {
+    .icon-picker-grid {
+      grid-template-columns: repeat(6, 1fr);
+    }
+  }
+  .icon-opt {
+    font-size: 1.35rem;
+    padding: 4px;
+    border-radius: 10px;
+    background: #f5f5f4;
+    border: 2px solid transparent;
+  }
+  .icon-opt.active {
+    background: #ffedd5;
+    border-color: #f97316;
+  }
+
+  /* Full-screen Parent Mode */
+  .parent-view {
+    background: #fff;
+    min-height: calc(100dvh - 56px);
+    padding: 16px;
+  }
+  .parent-inner {
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+  .parent-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .summary-cards-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 680px) {
+    .summary-cards-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  .sum-box {
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    border-radius: 16px;
+    padding: 10px;
+    text-align: center;
+  }
+  .matrix-row {
+    border: 2px solid #fed7aa;
+    border-radius: 16px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #fffaf5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .status-badge-sm {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 900;
+  }
+  .sb-good { background: #fce7f3; color: #be185d; }
+  .sb-rev { background: #d1fae5; color: #065f46; }
+  .sb-none { background: #f3f4f6; color: #6b7280; }
+
+  /* Confetti Canvas */
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 100;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="fxCanvas"></canvas>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-left">
+    <button class="pill-btn" data-action="goHome">🏠 トップ</button>
+    <div class="app-title">🔬 理科マスター！第16〜18回</div>
+  </div>
+  <div class="header-controls">
+    <span id="syncStatusBadge" class="sync-badge">☁️ クラウド同期OK</span>
+    <button class="pill-btn" data-action="openRanking">🏆 ランキング</button>
+    <button id="bgmToggleBtn" class="pill-btn active-bgm" data-action="toggleBgm">🎵 BGM: ON</button>
+    <select id="bgmTrackSelect" class="bgm-select" data-action="changeTrack">
+      <option value="0">① キラキラ魔法ワルツ</option>
+      <option value="1">② 冒険ファンタジーマーチ</option>
+      <option value="2">③ 疾走キッズロック</option>
+      <option value="3">④ 陽気なサンバ</option>
+      <option value="4">⑤ 神秘の和風ファンタジー</option>
+      <option value="5">⑥ 宇宙のチップチューン</option>
+      <option value="6">⑦ 壮大な天空ファンファーレ</option>
+    </select>
+    <button class="pill-btn parent-btn" data-action="openParentPin">🔒 親モード</button>
+  </div>
+</header>
+
+<!-- HOME VIEW -->
+<main id="homeView" class="view-container">
+  <section class="status-banner">
+    <div class="user-chip">
+      <div id="homeUserAvatar" class="user-avatar-lg">🐰</div>
+      <div>
+        <div style="font-size:0.75rem;font-weight:800;color:#9a3412;">プレイヤー</div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="homeUserName" style="font-size:1.1rem;font-weight:900;">ゲスト</span>
+          <button class="pill-btn" style="padding:3px 9px;font-size:0.74rem;" data-action="openRanking">きりがえ</button>
+        </div>
+      </div>
+    </div>
+    <div class="user-stats">
+      <div class="stat-pill">⚡ 4たくクリア: <span id="homeTotalQ4">0</span> / <span id="homeTotalAll1">106</span></div>
+      <div class="stat-pill">✍️ 手書きクリア: <span id="homeTotalHw">0</span> / <span id="homeTotalAll2">106</span></div>
+      <div class="stat-pill">⭐ 累計スコア: <span id="homeTotalPt">0</span> pt</div>
+    </div>
+  </section>
+
+  <!-- Filters: Round & Status -->
+  <section class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">📚 回：</span>
+      <button class="filter-chip active" data-action="setRoundFilter" data-val="all">すべて（第16〜18回）</button>
+      <button class="filter-chip" data-action="setRoundFilter" data-val="第16回">第16回 冬の生物</button>
+      <button class="filter-chip" data-action="setRoundFilter" data-val="第17回">第17回 水溶液</button>
+      <button class="filter-chip" data-action="setRoundFilter" data-val="第18回">第18回 棒のつり合い</button>
+    </div>
+    <div class="filter-group">
+      <span class="filter-label">🎯 しぼりこみ：</span>
+      <button class="filter-chip active" data-action="setStatusFilter" data-val="all">すべて</button>
+      <button class="filter-chip" data-action="setStatusFilter" data-val="unmastered">まだ覚えてない</button>
+      <button class="filter-chip" data-action="setStatusFilter" data-val="reviewed">⭕ 見直せただけ</button>
+    </div>
+  </section>
+
+  <!-- 2-Column Category Cards -->
+  <section id="groupGrid" class="group-grid"></section>
+</main>
+
+<!-- STUDY VIEW (4-Choice & Handwriting) -->
+<section id="studyView" class="view-container hidden">
+  <div class="study-topbar">
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button class="pill-btn" data-action="goHome">◀ もどる</button>
+      <span id="studyGroupTitle" style="font-weight:900;font-size:0.98rem;">第16回 冬の草木・花・冬芽</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <span id="studyModeBadge" class="progress-pill">⚡ 4たくクイズ</span>
+      <span id="studyCounter" class="progress-pill">1 / 22</span>
+    </div>
+  </div>
+
+  <div id="questionArea" class="question-card"></div>
+</section>
+
+<!-- HANDWRITING BATCH GRADING VIEW -->
+<section id="batchGradeView" class="view-container hidden">
+  <div class="study-topbar">
+    <div style="font-weight:900;font-size:1.05rem;">👀 手書きノート・まとめてまるつけシート</div>
+    <button class="pill-btn" data-action="goHome">🏠 トップへ</button>
+  </div>
+  <div class="question-card">
+    <p style="font-weight:800;margin:0 0 8px;">自分が書いた答えと、赤い教科書体のおてほんを見くらべて、1問ずつまるつけしよう！（はじめは未選択だよ）</p>
+    <div id="batchGrid" class="batch-grid"></div>
+    <div style="margin-top:16px;text-align:center;">
+      <button class="next-action-btn" data-action="finishBatchGrading">✅ まるつけを完了して保存する！</button>
+    </div>
+  </div>
+</section>
+
+<!-- CLEAR CELEBRATION VIEW -->
+<section id="clearView" class="view-container hidden">
+  <div class="clear-card">
+    <div style="font-size:3rem;">🎉🏆✨</div>
+    <div id="clearTitle" class="clear-title">おめでとう！22問中 18問できたよ！</div>
+    <p id="clearSub" style="font-weight:800;color:#7c2d12;">とってもよくがんばったね！</p>
+    <div id="clearActions" class="clear-actions"></div>
+  </div>
+</section>
+
+<!-- FULLSCREEN PARENT MODE VIEW -->
+<section id="parentView" class="parent-view hidden">
+  <div class="parent-inner">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border-bottom:2px solid #fed7aa;padding-bottom:10px;">
+      <h2 style="margin:0;font-size:1.25rem;">🔒 親専用モード（進捗管理・問題編集・ユーザー管理）</h2>
+      <button class="pill-btn" data-action="goHome">✕ 閉じてトップへ戻る</button>
+    </div>
+
+    <div class="parent-tabs">
+      <button id="pTabProgress" class="filter-chip active" data-action="setParentTab" data-val="progress">📊 4たく・手書き 進捗マトリクス</button>
+      <button id="pTabEditor" class="filter-chip" data-action="setParentTab" data-val="editor">✏️ 問題・図解の追加＆編集</button>
+      <button id="pTabUsers" class="filter-chip" data-action="setParentTab" data-val="users">👨‍👩‍👧 プレイヤー管理</button>
+    </div>
+
+    <!-- Parent Tab 1: Progress Matrix -->
+    <div id="parentProgressPane">
+      <div class="summary-cards-4" id="parentSummaryCards"></div>
+      <div class="filter-bar">
+        <div class="filter-group">
+          <span class="filter-label">並び順：</span>
+          <button id="pSortCatBtn" class="filter-chip active" data-action="setParentSort" data-val="cat">① テーマカテゴリ順</button>
+          <button id="pSortTextBtn" class="filter-chip" data-action="setParentSort" data-val="text">② テキスト順（基礎・練習）</button>
+        </div>
+        <div id="pTextFilterBox" class="filter-group hidden">
+          <span class="filter-label">テキスト絞り込み：</span>
+          <select id="pRoundSelect" class="bgm-select" style="border:1.5px solid #fdba74;" data-action="renderParentProgress">
+            <option value="all">すべての回（第16〜18回）</option>
+            <option value="第16回">第16回 冬の生物</option>
+            <option value="第17回">第17回 水溶液の分類</option>
+            <option value="第18回">第18回 棒のつり合い</option>
+          </select>
+          <select id="pTypeSelect" class="bgm-select" style="border:1.5px solid #fdba74;" data-action="renderParentProgress">
+            <option value="all">基礎＋練習すべて</option>
+            <option value="基礎">基礎問題のみ</option>
+            <option value="練習">練習問題のみ</option>
+          </select>
+        </div>
+      </div>
+      <div id="parentMatrixList"></div>
+    </div>
+
+    <!-- Parent Tab 2: Question Editor -->
+    <div id="parentEditorPane" class="hidden">
+      <div style="background:#fff7ed;border:2px solid #fdba74;border-radius:18px;padding:14px;margin-bottom:14px;">
+        <h3 style="margin:0 0 10px;font-size:1.05rem;">＋ 新しい問題をかんたん追加</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:8px;">
+          <select id="newQRound" class="bgm-select" style="border:1.5px solid #fdba74;">
+            <option value="第16回">第16回 冬の生物</option>
+            <option value="第17回">第17回 水溶液の分類</option>
+            <option value="第18回">第18回 棒のつり合い</option>
+          </select>
+          <select id="newQType" class="bgm-select" style="border:1.5px solid #fdba74;">
+            <option value="基礎">基礎</option>
+            <option value="練習">練習</option>
+          </select>
+          <select id="newQCat" class="bgm-select" style="border:1.5px solid #fdba74;">
+            <option value="r16_plants">第16回 冬の草木・花・冬芽</option>
+            <option value="r16_animals">第16回 昆虫・鳥と動物の冬越し</option>
+            <option value="r17_solute">第17回 溶けている状態とにおい</option>
+            <option value="r17_acid">第17回 酸性・アルカリ性と電気</option>
+            <option value="r18_balance">第18回 てんびんとつり合いのきまり</option>
+            <option value="r18_calc">第18回 棒のつり合い計算・応用</option>
+          </select>
+          <input id="newQSource" type="text" placeholder="出題場所（例：第16回 基礎 1-3）" style="padding:7px 10px;border-radius:10px;border:1.5px solid #fdba74;">
+        </div>
+        <textarea id="newQText" rows="2" placeholder="問題文を入力..." style="width:100%;padding:8px;border-radius:10px;border:1.5px solid #fdba74;margin-bottom:6px;"></textarea>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin-bottom:8px;">
+          <input id="newQAns" type="text" placeholder="正解（必須）" style="padding:7px;border-radius:10px;border:1.5px solid #fdba74;">
+          <input id="newQD1" type="text" placeholder="ダミー選択肢1" style="padding:7px;border-radius:10px;border:1.5px solid #fdba74;">
+          <input id="newQD2" type="text" placeholder="ダミー選択肢2" style="padding:7px;border-radius:10px;border:1.5px solid #fdba74;">
+          <input id="newQD3" type="text" placeholder="ダミー選択肢3" style="padding:7px;border-radius:10px;border:1.5px solid #fdba74;">
+        </div>
+        <input id="newQExp" type="text" placeholder="解説（なぜそうなるか）" style="width:100%;padding:7px;border-radius:10px;border:1.5px solid #fdba74;margin-bottom:8px;">
+        <button class="start-mini-btn" data-action="addNewQuestion">＋ この問題を追加する</button>
+      </div>
+      <div style="margin-bottom:10px;">
+        <input id="editorSearchInput" type="text" placeholder="🔍 問題文や番号で検索..." style="width:100%;padding:9px 14px;border-radius:14px;border:2px solid #fdba74;" oninput="renderParentEditor()">
+      </div>
+      <div id="parentEditorList"></div>
+    </div>
+
+    <!-- Parent Tab 3: User Management -->
+    <div id="parentUsersPane" class="hidden">
+      <div id="parentUsersList"></div>
+    </div>
+  </div>
+</section>
+
+<!-- RANKING & PLAYER SWITCH MODAL -->
+<div id="rankingModal" class="modal-backdrop hidden">
+  <div class="modal-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+      <h3 style="margin:0;font-size:1.15rem;">🏆 今週のスコアランキング</h3>
+      <button class="pill-btn" data-action="closeRanking">✕ とじる</button>
+    </div>
+    <p style="font-size:0.8rem;color:#78716c;margin:0 0 10px;">プレイヤー名をタップすると、そのプレイヤーでスタートできるよ！</p>
+    <div id="rankingList"></div>
+
+    <div style="border-top:2px dashed #fed7aa;padding-top:12px;margin-top:12px;">
+      <div style="font-weight:900;font-size:0.9rem;margin-bottom:6px;">＋ 新しいプレイヤーを追加</div>
+      <div style="display:flex;gap:6px;margin-bottom:6px;">
+        <input id="newPlayerName" type="text" placeholder="なまえ（例：みお）" style="flex:1;padding:8px 12px;border-radius:12px;border:2px solid #fdba74;">
+        <button class="start-mini-btn" data-action="addPlayer">追加</button>
+      </div>
+      <div id="iconPickerGrid" class="icon-picker-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PARENT PIN MODAL -->
+<div id="pinModal" class="modal-backdrop hidden">
+  <div class="modal-card" style="max-width:340px;text-align:center;">
+    <h3 style="margin:0 0 8px;">🔒 親モード パスワード</h3>
+    <p style="font-size:0.82rem;color:#78716c;margin:0 0 12px;">4けたの数字を入力してください（初期値: 0000）</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="0000" style="width:140px;text-align:center;font-size:1.5rem;letter-spacing:0.3em;padding:8px;border-radius:14px;border:2px solid #f97316;margin-bottom:12px;">
+    <div style="display:flex;justify-content:center;gap:8px;">
+      <button class="pill-btn" data-action="closePinModal">キャンセル</button>
+      <button class="start-mini-btn" data-action="submitPin">ひらく</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK (Compat for reliable single-file non-blocking sync) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =========================================================================
+   1. MASTER DATA & GROUPS (第16回〜第18回 全106問)
+   ========================================================================= */
+const DEFAULT_QUESTIONS = [{"id": "q1", "no": 1, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 1-1", "cat": "r16_plants", "q4": "1月の終わりから2月にかけて気温が最も（　）なり、冬は生き物にとって最も生活しにくい季節になる。", "qHw": "1月の終わりから2月にかけて気温が最も（　）なり、冬は生き物にとって最も生活しにくい季節になる。（　）にあてはまることばを答えなさい。", "ans": "低く", "choices": ["低く", "高く", "あたたかく", "変わりやすく"], "exp": "1月の終わりから2月にかけては1年で最も気温が低くなり、生き物にとって生活しにくい季節になります。", "figKey": "winter_season", "figNote": "冬の気温と生き物"}, {"id": "q2", "no": 2, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 1-2", "cat": "r16_plants", "q4": "冬至のあと、夏至に向けて昼の長さが長くなっていく。（図1）の（　）・ダイコン・ムギなどは、昼の長さが長くなると、花芽をつくる。", "qHw": "冬至のあと、夏至に向けて昼の長さが長くなっていく。（図1）の（　）・ダイコン・ムギなどは、昼の長さが長くなると、花芽をつくる。（　）にあてはまる植物名をカタカナで答えなさい。", "ans": "アブラナ", "choices": ["アブラナ", "アサガオ", "コスモス", "イネ"], "exp": "アブラナ・ダイコン・ムギなどは、冬至をすぎて昼の長さが長くなると花芽をつくり、春に花をさかせます。", "figKey": "r16_fig1", "figNote": "図1：春に向けて花芽をつくる植物"}, {"id": "q3", "no": 3, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 2-1", "cat": "r16_plants", "q4": "冬の野原では、（　）が黄色い花をさかせている。", "qHw": "冬の野原では、（　）が黄色い花をさかせている。（　）にあてはまる植物名をカタカナで答えなさい。", "ans": "フクジュソウ", "choices": ["フクジュソウ", "サザンカ", "スイセン", "ヒガンバナ"], "exp": "フクジュソウは、寒い冬の野原で地面近くに黄色い花をさかせる代表的な植物です。", "figKey": "fukujuso", "figNote": "冬の野原にさく黄色い花"}, {"id": "q4", "no": 4, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 2-2", "cat": "r16_plants", "q4": "（図2）の（　）やサザンカは秋の終わりから冬の初めにかけて、花をさかせる。また、花だんではスイセンが開花する。", "qHw": "（図2）の（　）やサザンカは秋の終わりから冬の初めにかけて、花をさかせる。（　）にあてはまる植物名をカタカナで答えなさい。", "ans": "ヤツデ", "choices": ["ヤツデ", "アジサイ", "モクレン", "サクラ"], "exp": "ヤツデは大きく手のひらのように裂けた常緑の葉をもち、秋の終わりから冬の初めに白い小花をボール状にさかせます。", "figKey": "r16_fig2", "figNote": "図2：大きな切れこみのある葉と白い花"}, {"id": "q5", "no": 5, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 3(1)-1", "cat": "r16_plants", "q4": "タンポポは、葉を地面にへばりつくように広げている。このようなすがたを（　）といい、地面からの熱をにげにくくしたり、冷たい風から身を守るのに役立っている。", "qHw": "タンポポは、葉を地面にへばりつくように広げている。このようなすがたを何といいますか。カタカナ4字で答えなさい。", "ans": "ロゼット", "choices": ["ロゼット", "りんぺん", "地下茎", "冬芽"], "exp": "タンポポ・ナズナ・ハルジオンなどは、葉を地面にぴたりと広げる「ロゼット」のすがたで冬を越します。", "figKey": "rosette", "figNote": "葉を地面に広げて冬を越すすがた"}, {"id": "q6", "no": 6, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 3(1)-2", "cat": "r16_plants", "q4": "ヒガンバナは秋に花をさかせたあと葉がのびる。秋にしげらせた葉で冬の間（　）をし、つくった養分を球根にたくわえる。", "qHw": "ヒガンバナは秋に花をさかせたあと葉がのびる。秋にしげらせた葉で冬の間（　）をし、つくった養分を球根にたくわえる。（　）にあてはまることばを漢字3字で答えなさい。", "ans": "光合成", "choices": ["光合成", "呼吸", "発芽", "受粉"], "exp": "ヒガンバナはほかの草がかれる冬に葉をしげらせて日光を受け、光合成をして球根に養分をたくわえます。", "figKey": "higanbana", "figNote": "冬に葉をしげらせる球根植物"}, {"id": "q7", "no": 7, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 3-2", "cat": "r16_plants", "q4": "（図3）の（　）やハスは地上部がかれ、地下のくきで冬を越す。また、ダリアやキクなどは根で冬を越す。", "qHw": "（図3）の（　）やハスは地上部がかれ、地下のくきで冬を越す。（　）にあてはまる植物名をカタカナで答えなさい。", "ans": "ススキ", "choices": ["ススキ", "アサガオ", "タンポポ", "ヘチマ"], "exp": "ススキやハスは、冬になると地上に出ている葉やくきはかれ、土の中の地下茎（ちかけい）で冬を越します。", "figKey": "r16_fig3", "figNote": "図3：地上部がかれ地下のくきで冬を越す植物"}, {"id": "q8", "no": 8, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 3-3", "cat": "r16_plants", "q4": "（図4）の（　）やヘチマ・ヒマワリ・トウモロコシなどは夏の終わりから秋につくった種子で冬を越す。", "qHw": "（図4）の（　）やヘチマ・ヒマワリ・トウモロコシなどは夏の終わりから秋につくった種子で冬を越す。（　）にあてはまる植物名をカタカナで答えなさい。", "ans": "アサガオ", "choices": ["アサガオ", "ススキ", "タンポポ", "サクラ"], "exp": "一年草のアサガオ・ヘチマ・ヒマワリ・トウモロコシなどは、親の株はかれ、種子（たね）のすがたで冬を越します。", "figKey": "r16_fig4", "figNote": "図4：種子のすがたで冬を越す植物"}, {"id": "q9", "no": 9, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 3(4)-1", "cat": "r16_plants", "q4": "木の枝の先に冬芽を残すもの：冬芽には、（　）やコナラのようにたくさんのりんぺんで包まれているものがある。", "qHw": "木の枝の先に冬芽を残すもの：冬芽には、（　）やコナラのようにたくさんのりんぺんで包まれているものがある。（　）にあてはまる木の名前をカタカナで答えなさい。", "ans": "サクラ", "choices": ["サクラ", "モクレン", "コブシ", "ヤツデ"], "exp": "サクラやコナラの冬芽は、うろこ状の「りんぺん」が何枚も重なって芽を寒さや乾燥から守っています。", "figKey": "sakura_bud", "figNote": "たくさんのりんぺんに包まれた冬芽"}, {"id": "q10", "no": 10, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 3(4)-2", "cat": "r16_plants", "q4": "木の枝の先に冬芽を残すもの：冬芽には、（　）やコブシのように細かい毛の生えたりんぺんに包まれたものなどがある。", "qHw": "木の枝の先に冬芽を残すもの：冬芽には、（　）やコブシのように細かい毛の生えたりんぺんに包まれたものなどがある。（　）にあてはまる木の名前をカタカナで答えなさい。", "ans": "モクレン", "choices": ["モクレン", "サクラ", "コナラ", "イチョウ"], "exp": "モクレンやコブシの冬芽は、細かい毛がびっしり生えたコートのようなりんぺんに包まれています。", "figKey": "mokuren_bud", "figNote": "細かい毛の生えたりんぺんに包まれた冬芽"}, {"id": "q11", "no": 11, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 4-1", "cat": "r16_animals", "q4": "昆虫は、気温が下がると（　）が下がるので、冬の間はほとんど活動することができない。そのため、さまざまなすがたや場所で春を待っている。", "qHw": "昆虫は、気温が下がると（　）が下がるので、冬の間はほとんど活動することができない。（　）にあてはまることばを漢字2字で答えなさい。", "ans": "体温", "choices": ["体温", "体重", "血圧", "食欲"], "exp": "昆虫やカエル・ヘビ・魚などの変温動物は、まわりの気温が下がると体温も下がって動けなくなります。", "figKey": "insect_winter", "figNote": "冬の昆虫と体温"}, {"id": "q12", "no": 12, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 4(2)-1", "cat": "r16_animals", "q4": "卵のすがたで、木の枝には（図5）のような（　）がいる。", "qHw": "卵のすがたで、木の枝には（図5）のような（　）がいる。（　）にあてはまる昆虫名をカタカナで答えなさい。", "ans": "カマキリ", "choices": ["カマキリ", "アゲハ", "カブトムシ", "テントウムシ"], "exp": "カマキリは木の枝などに泡状の「卵しょう」を産みつけ、卵のすがたで冬を越します。", "figKey": "r16_fig5", "figNote": "図5：木の枝につけられた卵の塊"}, {"id": "q13", "no": 13, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 4(2)-2", "cat": "r16_animals", "q4": "幼虫のすがたで、土の中にはセミや（図6）の（　）が、水の中にはギンヤンマがいる。", "qHw": "幼虫のすがたで、土の中にはセミや（図6）の（　）が、水の中にはギンヤンマがいる。（　）にあてはまる昆虫名をカタカナで答えなさい。", "ans": "カブトムシ", "choices": ["カブトムシ", "カマキリ", "モンシロチョウ", "アゲハ"], "exp": "カブトムシやセミは土の中で幼虫のすがたで、ギンヤンマは水の中でヤゴ（幼虫）のすがたで冬を越します。", "figKey": "r16_fig6", "figNote": "図6：土の中で冬を越す幼虫"}, {"id": "q14", "no": 14, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 4(2)-3", "cat": "r16_animals", "q4": "さなぎのすがたで、木の枝にはモンシロチョウや（図7）の（　）がいる。成虫のすがたで、石や落ち葉の下にはテントウムシが、巣の中にはアリやミツバチがいる。", "qHw": "さなぎのすがたで、木の枝にはモンシロチョウや（図7）の（　）がいる。（　）にあてはまる昆虫名をカタカナで答えなさい。", "ans": "アゲハ", "choices": ["アゲハ", "カマキリ", "カブトムシ", "トノサマバッタ"], "exp": "アゲハやモンシロチョウは、木の枝や壁などに糸で体を固定し、さなぎのすがたで冬を越します。", "figKey": "r16_fig7", "figNote": "図7：木の枝についたさなぎ"}, {"id": "q15", "no": 15, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 5-1", "cat": "r16_animals", "q4": "池では、魚が（　）の方でじっとしている。", "qHw": "池では、魚が（　）の方でじっとしている。（　）にあてはまる漢字1字を答えなさい。", "ans": "底", "choices": ["底", "水面", "岸辺", "水草の上"], "exp": "冬の池は表面のほうが冷たくなるため、温度が約4℃に保たれる水の底の方で魚はじっとしています。", "figKey": "pond_fish", "figNote": "冬の池の魚"}, {"id": "q16", "no": 16, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 5-2", "cat": "r16_animals", "q4": "カエル・ヘビは、昆虫と同じように気温が下がると体温も下がり、動くことができない。このため、地上に比べて温度があまり変化しない（　）で冬眠する。", "qHw": "カエル・ヘビは、地上に比べて温度があまり変化しない（　）で冬眠する。（　）にあてはまることばを答えなさい。", "ans": "土の中", "choices": ["土の中", "木の枝", "川の中", "岩の上"], "exp": "カエルやヘビは変温動物で、外気より温度変化が少ない土の中にもぐって冬眠します。", "figKey": "frog_snake", "figNote": "カエル・ヘビの冬眠場所"}, {"id": "q17", "no": 17, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 5(3)-1", "cat": "r16_animals", "q4": "北の国で生活していたハクチョウ・ガン・マガモなどの（　）は、秋の終わりごろから日本に渡ってきて冬をすごす。", "qHw": "北の国で生活していたハクチョウ・ガン・マガモなどの（　）は、秋の終わりごろから日本に渡ってきて冬をすごす。（　）にあてはまる漢字2字を答えなさい。", "ans": "冬鳥", "choices": ["冬鳥", "夏鳥", "留鳥", "旅鳥"], "exp": "ハクチョウ・ガン・マガモ・ツグミなど、秋に北の国から日本へ渡ってきて冬をすごす鳥を「冬鳥」といいます。", "figKey": "swan", "figNote": "日本に渡ってきて冬をすごす鳥"}, {"id": "q18", "no": 18, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 5(3)-2", "cat": "r16_animals", "q4": "雪がつもった高山で暮らすライチョウは、からだが茶色い夏羽から（　）い冬羽にかわり、天敵に見つかりにくいすがたになっている。", "qHw": "雪がつもった高山で暮らすライチョウは、からだが茶色い夏羽から（　）い冬羽にかわる。（　）にあてはまる漢字1字を答えなさい。", "ans": "白", "choices": ["白", "黒", "茶色", "灰色"], "exp": "ライチョウは1年中同じ高山にすむ留鳥で、冬は雪景色にまぎれるように白い冬羽に生えかわります。", "figKey": "raicho", "figNote": "高山の鳥の夏羽と冬羽"}, {"id": "q19", "no": 19, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 5-4", "cat": "r16_animals", "q4": "クマは、気温が変化しても体温を一定に保つことができる動物だが、冬はえさが（　）なるので冬眠する。", "qHw": "クマは、気温が変化しても体温を一定に保つことができる動物だが、冬はえさが（　）なるので冬眠する。（　）にあてはまることばを答えなさい。", "ans": "少なく", "choices": ["少なく", "多く", "大きく", "つめたく"], "exp": "クマやコウモリ、シマリスなどは恒温動物ですが、冬はえさが少なくなるため、秋に栄養をたくわえて冬眠します。", "figKey": "bear", "figNote": "クマの冬眠の理由"}, {"id": "q20", "no": 20, "round": "第16回", "unit": "冬の生物", "type": "基礎", "sourceLabel": "第16回 基礎 5-5", "cat": "r16_animals", "q4": "（図8）の（　）・イタチ・ニホンカモシカ・ニホンザルは、冬眠をせず、少ないえさを探して冬をすごす。", "qHw": "（図8）の（　）・イタチ・ニホンカモシカ・ニホンザルは、冬眠をせず、少ないえさを探して冬をすごす。（　）にあてはまる動物名をカタカナで答えなさい。", "ans": "キツネ", "choices": ["キツネ", "クマ", "カエル", "シマリス"], "exp": "キツネ・タヌキ・ウサギ・イタチ・ニホンカモシカ・ニホンザルなどは冬眠せず、冬毛に生えかわって冬をすごします。", "figKey": "r16_fig8", "figNote": "図8：冬眠せず冬をすごす動物"}, {"id": "q51", "no": 51, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問1", "cat": "r16_plants", "q4": "（図A）のように、葉を地面にへばりつくように広げたすがたを何といいますか。ことばで答えなさい。", "qHw": "（図A）のように、葉を地面にへばりつくように広げたすがたを何といいますか。カタカナ4字で答えなさい。", "ans": "ロゼット", "choices": ["ロゼット", "地下茎", "冬芽", "りんぺん"], "exp": "地面に放射状に葉を広げて、冷たい風をよけ、地面の熱を逃がさないようにするすがたを「ロゼット」といいます。", "figKey": "r16_p1_A", "figNote": "練習1 図A：地面に葉を広げたすがた"}, {"id": "q52", "no": 52, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問2", "cat": "r16_plants", "q4": "（図A）のようなすがたで冬越しする植物は何ですか。次から選び、記号で答えなさい。（ア アサガオ　イ タンポポ　ウ ヒガンバナ　エ アジサイ）", "qHw": "（図A）のようなすがたで冬越しする植物は何ですか。次から選び、記号で答えなさい。\nア アサガオ　イ タンポポ　ウ ヒガンバナ　エ アジサイ", "ans": "イ", "choices": ["イ（タンポポ）", "ア（アサガオ）", "ウ（ヒガンバナ）", "エ（アジサイ）"], "exp": "タンポポ・ナズナ・ハルジオンなどはロゼットのすがたで冬越しをします（アサガオは種子、ヒガンバナは球根、アジサイは冬芽）。", "figKey": "r16_p1_A", "figNote": "練習1 図A"}, {"id": "q53", "no": 53, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問3", "cat": "r16_plants", "q4": "（図A）のようなすがたが、冬越しにつごうがよい理由は何ですか。2つ選んだ組み合わせを答えなさい。（ア 地面の熱をにがさない。 イ 養分をたくわえることができる。 ウ 葉の水分をにがしにくい。 エ 冷たい風にあたりにくい。）", "qHw": "（図A）のようなすがたが、冬越しにつごうがよい理由は何ですか。次から2つ選び、記号で答えなさい。\nア 地面の熱をにがさない。\nイ 養分をたくわえることができる。\nウ 葉の水分をにがしにくい。\nエ 冷たい風にあたりにくい。", "ans": "ア・エ", "choices": ["ア・エ", "ア・イ", "イ・ウ", "ウ・エ"], "exp": "地面にへばりつくことで、①地面の熱をにがしにくく、②冷たい風にあたりにくいという2つの利点があります。", "figKey": "r16_p1_A", "figNote": "練習1 図A"}, {"id": "q54", "no": 54, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問4", "cat": "r16_plants", "q4": "（図B）の植物（①）と、同じようなつくり（地下茎）で冬越しをする植物（②）の組み合わせを答えなさい。\n① ア コスモス / イ レンゲソウ / ウ ススキ\n② ア ハス / イ キク / ウ ハルジオン", "qHw": "（図B）は何という植物の冬越しのようすですか。下の①から記号で答えなさい。また、同じようなつくりで冬越しをする植物を②から記号で答えなさい。\n① ア コスモス　イ レンゲソウ　ウ ススキ\n② ア ハス　イ キク　ウ ハルジオン", "ans": "① ウ / ② ア", "choices": ["① ウ / ② ア", "① ア / ② イ", "① ウ / ② イ", "① イ / ② ウ"], "exp": "図Bはススキの地下茎です。ハスもススキと同じように地下のくき（地下茎）で冬を越します（キクは根、ハルジオンはロゼット）。", "figKey": "r16_p1_B", "figNote": "練習1 図B：地下のくきで冬越し"}, {"id": "q55", "no": 55, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問5", "cat": "r16_plants", "q4": "（図C）は何という植物ですか。次から選び、記号で答えなさい。（ア ヤツデ　イ ツバキ　ウ ウメ　エ イロハモミジ）", "qHw": "（図C）は何という植物ですか。次から選び、記号で答えなさい。\nア ヤツデ　イ ツバキ　ウ ウメ　エ イロハモミジ", "ans": "ア", "choices": ["ア（ヤツデ）", "イ（ツバキ）", "ウ（ウメ）", "エ（イロハモミジ）"], "exp": "大きく裂けた葉と丸く集まった白い花が特徴のヤツデ（ア）です。", "figKey": "r16_p1_C", "figNote": "練習1 図C"}, {"id": "q56", "no": 56, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問6", "cat": "r16_plants", "q4": "（図C）と同じころ（秋の終わり〜冬のはじめ）に花をさかせ、冬を緑の葉で越す植物として、ほかに何がありますか。（ア コブシ　イ クヌギ　ウ イチョウ　エ サザンカ）", "qHw": "（図C）と同じころに花をさかせ、冬を緑の葉で越す植物として、ほかに何がありますか。記号で答えなさい。\nア コブシ　イ クヌギ　ウ イチョウ　エ サザンカ", "ans": "エ", "choices": ["エ（サザンカ）", "ア（コブシ）", "イ（クヌギ）", "ウ（イチョウ）"], "exp": "サザンカは常緑樹で、秋の終わりから冬のはじめにかけて赤やピンク・白の花をさかせます。", "figKey": "r16_p1_C", "figNote": "練習1 図C"}, {"id": "q57", "no": 57, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問7(1)", "cat": "r16_plants", "q4": "（図D）はある植物の冬芽です。この植物は何ですか。（ア モクレン　イ スズカケノキ　ウ サクラ　エ トチノキ）", "qHw": "（図D）はある植物の冬芽です。この植物は何ですか。記号で答えなさい。\nア モクレン　イ スズカケノキ　ウ サクラ　エ トチノキ", "ans": "ウ", "choices": ["ウ（サクラ）", "ア（モクレン）", "イ（スズカケノキ）", "エ（トチノキ）"], "exp": "たくさんのりんぺんで包まれ、ふっくらした花芽（い）と細長い葉芽（あ）がつくサクラ（ウ）の冬芽です。", "figKey": "r16_p1_D", "figNote": "練習1 図D：冬芽（あ・い）"}, {"id": "q58", "no": 58, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習1 問7(2)", "cat": "r16_plants", "q4": "（図D）の「あ」「い」のうち、花の芽（花芽）はどちらですか。記号で答えなさい。", "qHw": "（図D）の「あ」「い」のうち、花の芽はどちらですか。ひらがな1字で答えなさい。", "ans": "い", "choices": ["い（ふっくら丸い芽）", "あ（細長くとがった芽）", "どちらも葉芽", "どちらも花芽"], "exp": "丸くふっくらしている「い」が花芽、細長くとがっている「あ」が葉芽です。", "figKey": "r16_p1_D", "figNote": "練習1 図D：あ・い"}, {"id": "q59", "no": 59, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問1(1)", "cat": "r16_animals", "q4": "（図A〜DのA）は何という昆虫のすがたですか。（ア エンマコオロギ　イ ギンヤンマ　ウ カマキリ　エ クワガタ）", "qHw": "（図A）は何という昆虫のすがたですか。記号で答えなさい。\nア エンマコオロギ　イ ギンヤンマ　ウ カマキリ　エ クワガタ", "ans": "ウ", "choices": ["ウ（カマキリ）", "ア（エンマコオロギ）", "イ（ギンヤンマ）", "エ（クワガタ）"], "exp": "木の枝についた泡状の卵しょうは、カマキリ（ウ）の冬越しのすがたです。", "figKey": "r16_p2_ABCD", "figNote": "練習2 図A〜D"}, {"id": "q60", "no": 60, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問1(2)", "cat": "r16_animals", "q4": "（図A：卵）と同じすがたで冬を越す昆虫はどれですか。（ア アブラゼミ　イ ミツバチ　ウ ミノガ　エ トノサマバッタ）", "qHw": "（図A）と同じすがたで冬を越す昆虫はどれですか。記号で答えなさい。\nア アブラゼミ　イ ミツバチ　ウ ミノガ　エ トノサマバッタ", "ans": "エ", "choices": ["エ（トノサマバッタ）", "ア（アブラゼミ）", "イ（ミツバチ）", "ウ（ミノガ）"], "exp": "トノサマバッタやエンマコオロギは、土の中に産まれた「卵」のすがたで冬を越します（アブラゼミ・ミノガは幼虫、ミツバチは成虫）。", "figKey": "r16_p2_ABCD", "figNote": "練習2 図A〜D"}, {"id": "q61", "no": 61, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問1(3)", "cat": "r16_animals", "q4": "（図B）はアゲハの冬越しのすがた（さなぎ）です。同じすがたで冬越しをする昆虫はどれですか。（ア アキアカネ　イ モンシロチョウ　ウ オオムラサキ　エ クロオオアリ）", "qHw": "（図B）はアゲハの冬越しのすがたです。同じすがたで冬越しをする昆虫を記号で答えなさい。\nア アキアカネ　イ モンシロチョウ　ウ オオムラサキ　エ クロオオアリ", "ans": "イ", "choices": ["イ（モンシロチョウ）", "ア（アキアカネ）", "ウ（オオムラサキ）", "エ（クロオオアリ）"], "exp": "モンシロチョウはアゲハと同じ「さなぎ」で冬を越します（アキアカネは卵、オオムラサキは幼虫、クロオオアリは成虫）。", "figKey": "r16_p2_ABCD", "figNote": "練習2 図B"}, {"id": "q62", "no": 62, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問1(4)", "cat": "r16_animals", "q4": "（図C：テントウムシ）はどのような場所で冬越しをしていますか。（ア 土の中　イ 落ち葉の下　ウ 水の中　エ 巣の中）", "qHw": "（図C）はどのような場所で冬越しをしていますか。記号で答えなさい。\nア 土の中　イ 落ち葉の下　ウ 水の中　エ 巣の中", "ans": "イ", "choices": ["イ（落ち葉の下）", "ア（土の中）", "ウ（水の中）", "エ（巣の中）"], "exp": "テントウムシは成虫のすがたで、落ち葉の下や石の下、木の皮のすき間などで集まって冬越しをします。", "figKey": "r16_p2_ABCD", "figNote": "練習2 図C"}, {"id": "q63", "no": 63, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問1(5)", "cat": "r16_animals", "q4": "（図A〜D）のうち、幼虫のすがたを示しているのはどれですか。記号で答えなさい。", "qHw": "（図A〜D）のうち、幼虫のすがたを示しているのはどれですか。アルファベット1字で答えなさい。", "ans": "D", "choices": ["D", "A", "B", "C"], "exp": "Aはカマキリの卵、Bはアゲハのさなぎ、Cはテントウムシの成虫、Dはカブトムシの幼虫です。", "figKey": "r16_p2_ABCD", "figNote": "練習2 図A〜D"}, {"id": "q64", "no": 64, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問2(1)", "cat": "r16_animals", "q4": "ハクチョウのように外国からやってきて日本で冬を越す渡り鳥を何といいますか。ことばで答えなさい。", "qHw": "ハクチョウのように外国からやってきて日本で冬を越す渡り鳥を何といいますか。漢字2字で答えなさい。", "ans": "冬鳥", "choices": ["冬鳥", "夏鳥", "留鳥", "水鳥"], "exp": "北の国から日本へやってきて冬をすごし、春になると北へ帰る鳥を「冬鳥」といいます。", "figKey": "swan", "figNote": "冬を日本で過ごす渡り鳥"}, {"id": "q65", "no": 65, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問2(2)", "cat": "r16_animals", "q4": "(1)で答えた渡り鳥（冬鳥）にあてはまるのはどれですか。（ア ウグイス　イ カッコウ　ウ マガモ　エ カラス）", "qHw": "冬鳥にあてはまるのはどれですか。記号で答えなさい。\nア ウグイス　イ カッコウ　ウ マガモ　エ カラス", "ans": "ウ", "choices": ["ウ（マガモ）", "ア（ウグイス）", "イ（カッコウ）", "エ（カラス）"], "exp": "マガモは冬鳥です（カッコウは夏鳥、ウグイスやカラスは留鳥）。", "figKey": "swan", "figNote": "練習2 問2"}, {"id": "q66", "no": 66, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問2(3)", "cat": "r16_animals", "q4": "冬のころのライチョウの説明として、正しいものはどれですか。（ア 雪が多い山で暮らすので、なかまが見つけやすいように茶色い羽をしている。 イ 雪が多い山で暮らすので、天敵に見つからないように白い羽をしている。 ウ 雪のない岩場で暮らすので、なかまが見つけやすいように白い羽をしている。 エ 雪のない岩場で暮らすので、天敵に見つからないように茶色い羽をしている。）", "qHw": "冬のころのライチョウの説明として、正しいものを記号で答えなさい。\nア 雪が多い山で暮らすので、なかまが見つけやすいように茶色い羽をしている。\nイ 雪が多い山で暮らすので、天敵に見つからないように白い羽をしている。\nウ 雪のない岩場で暮らすので、なかまが見つけやすいように白い羽をしている。\nエ 雪のない岩場で暮らすので、天敵に見つからないように茶色い羽をしている。", "ans": "イ", "choices": ["イ", "ア", "ウ", "エ"], "exp": "ライチョウは冬になると雪の多い高山で保護色となる白い冬羽に変わり、タカなどの天敵から身を守ります。", "figKey": "raicho", "figNote": "冬のライチョウの羽"}, {"id": "q67", "no": 67, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問2(4)", "cat": "r16_animals", "q4": "ライチョウのように、1年中ほぼ同じ場所にいる鳥を何といいますか。", "qHw": "ライチョウのように、1年中ほぼ同じ場所にいる鳥を何といいますか。漢字2字で答えなさい。", "ans": "留鳥", "choices": ["留鳥", "冬鳥", "夏鳥", "候鳥"], "exp": "季節による大きな移動（渡り）をせず、1年中同じ地域にすむ鳥を「留鳥（りゅうちょう）」といいます。", "figKey": "raicho", "figNote": "1年中同じ場所にいる鳥"}, {"id": "q68", "no": 68, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習2 問2(5)", "cat": "r16_animals", "q4": "(4)で答えた鳥（留鳥）にあてはまるのはどれですか。（ア ウグイス　イ カッコウ　ウ マガモ　エ ツバメ）", "qHw": "留鳥にあてはまるのはどれですか。記号で答えなさい。\nア ウグイス　イ カッコウ　ウ マガモ　エ ツバメ", "ans": "ア", "choices": ["ア（ウグイス）", "イ（カッコウ）", "ウ（マガモ）", "エ（ツバメ）"], "exp": "ウグイスは冬に山地から平地のササやぶなどへ移動しますが、日本国内で1年中過ごす留鳥です。", "figKey": "raicho", "figNote": "練習2 問2"}, {"id": "q69", "no": 69, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習3 問1(1)", "cat": "r16_plants", "q4": "（図1：セイヨウタンポポ）のように、地面にへばりつくように葉を広げているすがたを何といいますか。ことばで答えなさい。", "qHw": "（図1）のように、地面にへばりつくように葉を広げているすがたを何といいますか。カタカナ4字で答えなさい。", "ans": "ロゼット", "choices": ["ロゼット", "りんぺん", "球根", "地下茎"], "exp": "タンポポが冬に地面にぴったりと葉を広げて円盤状になるすがたをロゼットといいます。", "figKey": "r16_p3_fig1", "figNote": "練習3 図1：葉を地面に広げた植物"}, {"id": "q70", "no": 70, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習3 問1(2)", "cat": "r16_plants", "q4": "セイヨウタンポポが（図1）のようなすがたで冬をすごすことは、どのように役立っていますか。（ア 地面からの熱をにげやすくするのに役立っている。 イ 葉を大きく成長させるのに役立っている。 ウ 冷たい北風から身を守るのに役立っている。 エ 葉から、より多くの水を吸収するのに役立っている。）", "qHw": "セイヨウタンポポが（図1）のようなすがたで冬をすごすことは、どのように役立っていますか。記号で答えなさい。\nア 地面からの熱をにげやすくするのに役立っている。\nイ 葉を大きく成長させるのに役立っている。\nウ 冷たい北風から身を守るのに役立っている。\nエ 葉から、より多くの水を吸収するのに役立っている。", "ans": "ウ", "choices": ["ウ", "ア", "イ", "エ"], "exp": "背を低くして地面にはりつくことで、冷たい北風から身を守り、地面からの熱もにげにくくしています。", "figKey": "r16_p3_fig1", "figNote": "練習3 図1"}, {"id": "q71", "no": 71, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習3 問2(1)", "cat": "r16_plants", "q4": "たくさんのりんぺんで包まれている冬芽をつける、（図2）の木を何といいますか。（ア モクレン　イ アジサイ　ウ ネコヤナギ　エ サクラ（ソメイヨシノ））", "qHw": "たくさんのりんぺんで包まれている冬芽をつける、（図2）の木を何といいますか。記号で答えなさい。\nア モクレン　イ アジサイ　ウ ネコヤナギ　エ サクラ（ソメイヨシノ）", "ans": "エ", "choices": ["エ（サクラ（ソメイヨシノ））", "ア（モクレン）", "イ（アジサイ）", "ウ（ネコヤナギ）"], "exp": "たくさんのりんぺんで包まれ、ふっくらした花芽（い）ととがった葉芽（あ）をつけるサクラ（ソメイヨシノ）の枝です。", "figKey": "r16_p3_fig2", "figNote": "練習3 図2：冬芽（あ・い）"}, {"id": "q72", "no": 72, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習3 問2(2)", "cat": "r16_plants", "q4": "（図2）の「あ」について説明した文として、正しいのはどれですか。（ア あは花芽で、春になると「い」よりも先に開く。 イ あは花芽で、春になると「い」が開いたあとに開く。 ウ あは葉芽で、春になると「い」よりも先に開く。 エ あは葉芽で、春になると「い」が開いたあとに開く。）", "qHw": "（図2）の「あ」について説明した文として、正しいものを記号で答えなさい。\nア あは花芽で、春になると「い」よりも先に開く。\nイ あは花芽で、春になると「い」が開いたあとに開く。\nウ あは葉芽で、春になると「い」よりも先に開く。\nエ あは葉芽で、春になると「い」が開いたあとに開く。", "ans": "エ", "choices": ["エ", "ア", "イ", "ウ"], "exp": "ソメイヨシノは、まず花芽の「い」が開いて花がさき、そのあとに葉芽の「あ」が開いて若葉が出ます。", "figKey": "r16_p3_fig2", "figNote": "練習3 図2"}, {"id": "q73", "no": 73, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習3 問3(1)", "cat": "r16_animals", "q4": "（図3）ハクチョウのような渡り鳥を何といいますか。ことばで答えなさい。", "qHw": "ハクチョウのような渡り鳥を何といいますか。漢字2字で答えなさい。", "ans": "冬鳥", "choices": ["冬鳥", "夏鳥", "留鳥", "海鳥"], "exp": "ハクチョウのように秋に北から渡ってきて日本で冬を越す渡り鳥を「冬鳥」といいます。", "figKey": "r16_p3_fig3", "figNote": "練習3 図3"}, {"id": "q74", "no": 74, "round": "第16回", "unit": "冬の生物", "type": "練習", "sourceLabel": "第16回 練習3 問3(2)", "cat": "r16_animals", "q4": "このような渡り鳥（冬鳥）にあてはまるものはどれですか。（ア ライチョウ　イ ガン　ウ ツバメ　エ ウグイス）", "qHw": "冬鳥にあてはまるものはどれですか。記号で答えなさい。\nア ライチョウ　イ ガン　ウ ツバメ　エ ウグイス", "ans": "イ", "choices": ["イ（ガン）", "ア（ライチョウ）", "ウ（ツバメ）", "エ（ウグイス）"], "exp": "ガンはハクチョウやマガモと同じ冬鳥です（ツバメは夏鳥、ライチョウとウグイスは留鳥）。", "figKey": "r16_p3_fig3", "figNote": "練習3 図3"}, {"id": "q21", "no": 21, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1(1)-1", "cat": "r17_solute", "q4": "固体を溶かした水溶液を熱して水を蒸発させると、（　）を取り出すことができる。", "qHw": "固体を溶かした水溶液を熱して水を蒸発させると、（　）を取り出すことができる。（　）にあてはまることばを答えなさい。", "ans": "溶けていた物質", "choices": ["溶けていた物質", "何も残らない", "気体のあわ", "透明な液体"], "exp": "食塩やホウ酸などの固体が溶けた水溶液を熱して水分を蒸発させると、溶けていた物質（結晶）が白い粉などとして残ります。", "figKey": "evaporate_solid", "figNote": "固体が溶けた水溶液の蒸発"}, {"id": "q22", "no": 22, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1(1)-2", "cat": "r17_solute", "q4": "ただし、（　）は熱すると黒くこげるので、溶ける前のすがたのまま取り出すことはできない。", "qHw": "ただし、（　）は熱すると黒くこげるので、溶ける前のすがたのまま取り出すことはできない。（　）にあてはまることばを漢字2字で答えなさい。", "ans": "砂糖", "choices": ["砂糖", "食塩", "ホウ酸", "ミョウバン"], "exp": "砂糖水に熱を加えて水をすべて蒸発させると、砂糖はこげて黒くなり（カラメル状になり）、もとの白い粒では取り出せません。", "figKey": "sugar_burn", "figNote": "熱すると黒くこげる物質"}, {"id": "q23", "no": 23, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1(1)-3", "cat": "r17_solute", "q4": "水に溶けている物が食塩であれば水溶液の名前は（①）、水酸化ナトリウムであれば（②）という。組み合わせを選びなさい。", "qHw": "水に溶けている物が食塩であれば水溶液の名前は（①）、水酸化ナトリウムであれば（②）という。①・②をそれぞれ答えなさい。", "ans": "食塩水 / 水酸化ナトリウム水溶液", "choices": ["食塩水 / 水酸化ナトリウム水溶液", "塩酸 / 石灰水", "炭酸水 / アンモニア水", "砂糖水 / ホウ酸水"], "exp": "食塩が溶けたものは「食塩水」、水酸化ナトリウムが溶けたものは「水酸化ナトリウム水溶液」といいます。", "figKey": "solution_names", "figNote": "水溶液の呼び名"}, {"id": "q24", "no": 24, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1(2)-1", "cat": "r17_solute", "q4": "液体を溶かした水溶液を熱して水を蒸発させると、（　）。", "qHw": "液体を溶かした水溶液を熱して水を蒸発させると、どうなりますか。ことばで答えなさい。", "ans": "何も残らない", "choices": ["何も残らない", "白い粉が残る", "黒くこげる", "結晶ができる"], "exp": "アルコールや酢酸などの液体が溶けた水溶液は、水と一緒に溶けていた液体も蒸発するため、あとには何も残りません。", "figKey": "evaporate_empty", "figNote": "液体が溶けた水溶液の蒸発"}, {"id": "q25", "no": 25, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1(2)-2", "cat": "r17_solute", "q4": "水に溶けている物が（　）であればアルコール水溶液という。", "qHw": "水に溶けている物が（　）であればアルコール水溶液という。（　）にあてはまることばをカタカナで答えなさい。", "ans": "アルコール", "choices": ["アルコール", "アンモニア", "二酸化炭素", "塩化水素"], "exp": "液体のアルコールが水に溶けたものをアルコール水溶液といいます。", "figKey": "evaporate_empty", "figNote": "アルコール水溶液"}, {"id": "q26", "no": 26, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1(3)-1", "cat": "r17_solute", "q4": "気体を溶かした水溶液を熱して水を蒸発させると、（　）。", "qHw": "気体を溶かした水溶液を熱して水を蒸発させると、どうなりますか。ことばで答えなさい。", "ans": "何も残らない", "choices": ["何も残らない", "白い固体が残る", "結晶が取り出せる", "こげて黒くなる"], "exp": "塩酸・炭酸水・アンモニア水のように気体が溶けた水溶液は、熱すると気体も水も空気中に出ていくため、何も残りません。", "figKey": "evaporate_empty", "figNote": "気体が溶けた水溶液の蒸発"}, {"id": "q27", "no": 27, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1(3)-2", "cat": "r17_solute", "q4": "水に溶けているものがアンモニアであれば水溶液の名前は（①）、二酸化炭素であれば（②）という。組み合わせを選びなさい。", "qHw": "水に溶けているものがアンモニアであれば水溶液の名前は（①）、二酸化炭素であれば（②）という。①・②をそれぞれ答えなさい。", "ans": "アンモニア水 / 炭酸水", "choices": ["アンモニア水 / 炭酸水", "塩酸 / 食塩水", "石灰水 / 酢酸水溶液", "アルコール水溶液 / ホウ酸水"], "exp": "アンモニアが溶けたものは「アンモニア水」、二酸化炭素が溶けたものは「炭酸水」、塩化水素が溶けたものは「塩酸」です。", "figKey": "gas_solutions", "figNote": "気体が溶けた水溶液の名前"}, {"id": "q28", "no": 28, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 1-4", "cat": "r17_solute", "q4": "水溶液に（　）が溶けているかどうかは、（図1）のように、水溶液をスライドガラスに1てき取り、加熱して水分を蒸発させるとわかる。", "qHw": "水溶液に（　）が溶けているかどうかは、（図1）のように、水溶液をスライドガラスに1てき取り、加熱して水分を蒸発させるとわかる。（　）にあてはまる漢字2字を答えなさい。", "ans": "固体", "choices": ["固体", "液体", "気体", "空気"], "exp": "スライドガラスで蒸発させたとき、あとに白いものなどが残れば「固体」が溶けていたことがわかります。", "figKey": "r17_fig1", "figNote": "図1：スライドガラスの加熱実験"}, {"id": "q29", "no": 29, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 2-1", "cat": "r17_solute", "q4": "塩酸・（　）・酢酸水溶液・アルコール水溶液には、においがある。", "qHw": "塩酸・（　）・酢酸水溶液・アルコール水溶液には、においがある。（　）にあてはまる水溶液名を答えなさい。", "ans": "アンモニア水", "choices": ["アンモニア水", "食塩水", "石灰水", "ホウ酸水"], "exp": "においのある代表的な水溶液は、塩酸・アンモニア水・酢酸水溶液・アルコール水溶液の4つです。", "figKey": "smell_hand", "figNote": "においのある水溶液"}, {"id": "q30", "no": 30, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 2-2", "cat": "r17_solute", "q4": "水溶液のにおいを調べるときは、水溶液を入れた試験管に鼻を直接近づけず、手で（　）ようにしてかぐ。", "qHw": "水溶液のにおいを調べるときは、水溶液を入れた試験管に鼻を直接近づけず、手で（　）ようにしてかぐ。（　）にあてはまるひらがな3字を答えなさい。", "ans": "あおぐ", "choices": ["あおぐ", "ふさぐ", "ゆらす", "温める"], "exp": "強い刺激臭で鼻やのどをいためないよう、必ず手で空気をあおぐようにしてにおいをかぎます。", "figKey": "smell_hand", "figNote": "においの正しい調べ方"}, {"id": "q31", "no": 31, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 3(1)-1", "cat": "r17_acid", "q4": "（①）性の水溶液は、青色リトマス紙の色を赤色に変える。この性質の水溶液には、ホウ酸水・酢酸水溶液・（②）・炭酸水がある。", "qHw": "（①）性の水溶液は、青色リトマス紙の色を赤色に変える。この性質の水溶液には、ホウ酸水・酢酸水溶液・（②）・炭酸水がある。①・②をそれぞれ答えなさい。", "ans": "酸 / 塩酸", "choices": ["酸 / 塩酸", "アルカリ / 石灰水", "中 / 食塩水", "酸 / アンモニア水"], "exp": "青色リトマス紙を赤色に変えるのが酸性です。代表例は塩酸・炭酸水・ホウ酸水・酢酸水溶液です。", "figKey": "litmus_acid", "figNote": "リトマス紙の色の変化"}, {"id": "q32", "no": 32, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 3(1)-2", "cat": "r17_acid", "q4": "アルカリ性の水溶液は、赤色リトマス紙の色を青色に変える。この性質の水溶液には、（　）水溶液・水酸化カルシウム水溶液（石灰水）・アンモニア水がある。", "qHw": "アルカリ性の水溶液には、（　）水溶液・水酸化カルシウム水溶液（石灰水）・アンモニア水がある。（　）にあてはまることばを答えなさい。", "ans": "水酸化ナトリウム", "choices": ["水酸化ナトリウム", "塩化水素", "ホウ酸", "食塩"], "exp": "アルカリ性の代表的な水溶液は、水酸化ナトリウム水溶液・石灰水（水酸化カルシウム水溶液）・アンモニア水の3つです。", "figKey": "litmus_alkali", "figNote": "アルカリ性の水溶液"}, {"id": "q33", "no": 33, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 3(1)-3", "cat": "r17_acid", "q4": "（　）性の水溶液は、青色・赤色のどちらのリトマス紙も色を変化させない。この性質の水溶液には、食塩水・砂糖水・アルコール水溶液がある。", "qHw": "（　）性の水溶液は、青色・赤色のどちらのリトマス紙も色を変化させない。（　）にあてはまる漢字1字を答えなさい。", "ans": "中", "choices": ["中", "酸", "弱", "無"], "exp": "青色・赤色どちらのリトマス紙も変えないのが中性で、食塩水・砂糖水・アルコール水溶液などがあります。", "figKey": "litmus_neutral", "figNote": "どちらのリトマス紙も変えない性質"}, {"id": "q34", "no": 34, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 3(2)-1", "cat": "r17_acid", "q4": "BTB液を酸性の水溶液に加えると（①）に、アルカリ性の水溶液に加えると（②）になり、中性の水溶液に加えると緑色のまま変化しない。", "qHw": "BTB液を酸性の水溶液に加えると（①）に、アルカリ性の水溶液に加えると（②）になる。①・②の色をそれぞれ答えなさい。", "ans": "黄色 / 青色", "choices": ["黄色 / 青色", "赤色 / 緑色", "青色 / 黄色", "ピンク色 / 黄色"], "exp": "BTB液は、酸性で黄色・中性で緑色・アルカリ性で青色に変化します。", "figKey": "btb_colors", "figNote": "BTB液の色の変化"}, {"id": "q35", "no": 35, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 3(2)-2", "cat": "r17_acid", "q4": "むらさきキャベツ液に（①）の水溶液を加えると赤色に、弱い酸性でピンク色に、弱いアルカリ性で緑色に、強いアルカリ性の水溶液を加えると（②）になる。", "qHw": "むらさきキャベツ液に（①）の水溶液を加えると赤色に、強いアルカリ性の水溶液を加えると（②）になる。①・②をそれぞれ答えなさい。", "ans": "強い酸性 / 黄色", "choices": ["強い酸性 / 黄色", "中性 / 青色", "弱い酸性 / 赤色", "強いアルカリ性 / 緑色"], "exp": "むらさきキャベツ液は、強い酸性（塩酸）で赤、弱い酸性でピンク、中性でむらさき、弱いアルカリ性（石灰水・アンモニア水）で緑、強いアルカリ性（水酸化ナトリウム水溶液）で黄色になります。", "figKey": "cabbage_colors", "figNote": "むらさきキャベツ液の色の変化"}, {"id": "q36", "no": 36, "round": "第17回", "unit": "水溶液の分類", "type": "基礎", "sourceLabel": "第17回 基礎 3-3", "cat": "r17_acid", "q4": "（図2）の回路で電極板を食塩水の中に入れると豆電球が光り、砂糖水やアルコール水溶液では光らない。食塩水は電気を（①）が、砂糖水・アルコール水溶液は電気を（②）。", "qHw": "食塩水は電気を（①）が、砂糖水・アルコール水溶液は電気を（②）ことがわかる。①・②をそれぞれ答えなさい。", "ans": "通す / 通さない", "choices": ["通す / 通さない", "通さない / 通す", "作る / ためる", "強くする / 弱くする"], "exp": "食塩水・塩酸・水酸化ナトリウム水溶液などは電気を通し、砂糖水やアルコール水溶液は電気を通しません。", "figKey": "r17_fig2", "figNote": "図2：水溶液に電気を通す実験回路"}, {"id": "q75", "no": 75, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習1 問1", "cat": "r17_solute", "q4": "水溶液の特ちょうとして、まちがっているものはどれですか。（ア 透明である。　イ 下の方ほど濃さが濃い。　ウ ろ過しても溶けているものを取り出せない。）", "qHw": "水溶液の特ちょうとして、まちがっているものを記号で答えなさい。\nア 透明である。\nイ 下の方ほど濃さが濃い。\nウ ろ過しても溶けているものを取り出せない。", "ans": "イ", "choices": ["イ", "ア", "ウ", "すべて正しい"], "exp": "水溶液はどの部分でも濃さが同じ（均一）なので、「下の方ほど濃い（イ）」がまちがいです。", "figKey": "solution_uniform", "figNote": "練習1 問1：水溶液の特徴"}, {"id": "q76", "no": 76, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習1 問2", "cat": "r17_solute", "q4": "試験管に入った水溶液のにおいを調べる方法として正しいものはどれですか。（ア ガラス棒に水溶液をつけ、ガラス棒を手であおぐようにしてかぐ。 イ ガラス棒に水溶液をつけ、ガラス棒に鼻を近づけて直接かぐ。 ウ 試験管の口を手であおぐようにしてかぐ。 エ 試験管の口に鼻を近づけて直接かぐ。）", "qHw": "試験管に入った水溶液のにおいを調べる方法として正しいものを記号で答えなさい。\nア ガラス棒に水溶液をつけ、ガラス棒を手であおぐようにしてかぐ。\nイ ガラス棒に水溶液をつけ、ガラス棒に鼻を近づけて直接かぐ。\nウ 試験管の口を手であおぐようにしてかぐ。\nエ 試験管の口に鼻を近づけて直接かぐ。", "ans": "ウ", "choices": ["ウ", "ア", "イ", "エ"], "exp": "試験管の口に鼻を近づけず、試験管の口の上を手であおぐようにしてにおいをかぎます（ウ）。", "figKey": "smell_hand", "figNote": "練習1 問2"}, {"id": "q77", "no": 77, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習1 問3", "cat": "r17_solute", "q4": "固体が溶けた水溶液の説明として、正しいものはどれですか。（ア 一定量の水に溶ける固体の量には限度があり、温度を変化させると溶ける量も変化する。 イ 一定量の水に溶ける固体の量には限度があり、温度に関係なく溶ける量は一定になる。 ウ 一定量の水に溶ける固体の量には限度がなく、水にどんな割合でも溶ける。）", "qHw": "固体が溶けた水溶液の説明として、正しいものを記号で答えなさい。\nア 一定量の水に溶ける固体の量には限度があり、温度を変化させると溶ける量も変化する。\nイ 一定量の水に溶ける固体の量には限度があり、温度に関係なく溶ける量は一定になる。\nウ 一定量の水に溶ける固体の量には限度がなく、水にどんな割合でも溶ける。", "ans": "ア", "choices": ["ア", "イ", "ウ", "どれもまちがい"], "exp": "一定量の水に溶ける固体の量には限度（溶解度）があり、水の温度が変わると溶ける量も変化します。", "figKey": "solubility", "figNote": "練習1 問3"}, {"id": "q78", "no": 78, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習2 問1", "cat": "r17_acid", "q4": "水溶液をリトマス紙につけたとき、青色リトマス紙を赤色に変える性質を何性といいますか。記号で答えなさい。（ア 酸性　イ 中性　ウ アルカリ性）", "qHw": "水溶液をリトマス紙につけたとき、青色リトマス紙を赤色に変える性質を何性といいますか。記号で答えなさい。\nア 酸性　イ 中性　ウ アルカリ性", "ans": "ア", "choices": ["ア（酸性）", "イ（中性）", "ウ（アルカリ性）", "どれでもない"], "exp": "青色リトマス紙を赤色に変える性質は「酸性（ア）」です。", "figKey": "litmus_acid", "figNote": "練習2 問1"}, {"id": "q79", "no": 79, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習2 問2", "cat": "r17_acid", "q4": "塩酸にBTB液を入れると何色になりますか。記号で答えなさい。（ア 黄色　イ 緑色　ウ 青色　エ 赤色）", "qHw": "塩酸にBTB液を入れると何色になりますか。記号で答えなさい。\nア 黄色　イ 緑色　ウ 青色　エ 赤色", "ans": "ア", "choices": ["ア（黄色）", "イ（緑色）", "ウ（青色）", "エ（赤色）"], "exp": "塩酸は酸性の水溶液なので、BTB液を加えると黄色（ア）になります。", "figKey": "btb_colors", "figNote": "練習2 問2"}, {"id": "q80", "no": 80, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習2 問3", "cat": "r17_solute", "q4": "液体が溶けている水溶液（液体）と、気体が溶けている水溶液（気体）の組み合わせを答えなさい。（ア 酢酸水溶液　イ アンモニア水　ウ 石灰水　エ ホウ酸水　オ 食塩水）", "qHw": "液体が溶けている水溶液はどれですか。また、気体が溶けている水溶液はどれですか。記号で答えなさい。\nア 酢酸水溶液　イ アンモニア水　ウ 石灰水　エ ホウ酸水　オ 食塩水", "ans": "液体：ア / 気体：イ", "choices": ["液体：ア / 気体：イ", "液体：イ / 気体：ア", "液体：ウ / 気体：エ", "液体：オ / 気体：イ"], "exp": "酢酸は液体（ア）、アンモニアは気体（イ）です。石灰水・ホウ酸水・食塩水は固体が溶けています。", "figKey": "solute_states", "figNote": "練習2 問3"}, {"id": "q81", "no": 81, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習2 問4", "cat": "r17_acid", "q4": "電気を通さない水溶液はどれですか。記号で答えなさい。（ア アンモニア水　イ ホウ酸水　ウ 食塩水　エ 砂糖水）", "qHw": "電気を通さない水溶液はどれですか。記号で答えなさい。\nア アンモニア水　イ ホウ酸水　ウ 食塩水　エ 砂糖水", "ans": "エ", "choices": ["エ（砂糖水）", "ア（アンモニア水）", "イ（ホウ酸水）", "ウ（食塩水）"], "exp": "砂糖水やアルコール水溶液は電気を通しません（エ）。", "figKey": "r17_fig2", "figNote": "練習2 問4"}, {"id": "q82", "no": 82, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習3 問1", "cat": "r17_solute", "q4": "<実験1>で、においがした水溶液②・④と考えられるものを、あ〜おから2つ選びなさい。（あ 塩酸　い 食塩水　う 石灰水　え 炭酸水　お アンモニア水）", "qHw": "<実験1>で、においがした水溶液②・④と考えられるものを、あ〜おから2つ選びなさい。\nあ 塩酸　い 食塩水　う 石灰水　え 炭酸水　お アンモニア水", "ans": "あ・お", "choices": ["あ・お", "あ・え", "い・う", "う・お"], "exp": "あ〜おの中で刺激臭があるのは、塩酸（あ）とアンモニア水（お）の2つです。", "figKey": "r17_p3_table", "figNote": "練習3 実験1〜5の整理表"}, {"id": "q83", "no": 83, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習3 問2", "cat": "r17_acid", "q4": "<実験2>で、むらさきキャベツ液を加えたとき、液が緑色に変化した③・④と考えられるものを、あ〜おから2つ選びなさい。（あ 塩酸　い 食塩水　う 石灰水　え 炭酸水　お アンモニア水）", "qHw": "<実験2>で、むらさきキャベツ液を加えたとき、液が緑色に変化した③・④と考えられるものを、あ〜おから2つ選びなさい。\nあ 塩酸　い 食塩水　う 石灰水　え 炭酸水　お アンモニア水", "ans": "う・お", "choices": ["う・お", "あ・え", "い・う", "あ・お"], "exp": "むらさきキャベツ液が緑色になるのは弱いアルカリ性です。あ〜おでは石灰水（う）とアンモニア水（お）です。", "figKey": "r17_p3_table", "figNote": "練習3 実験2"}, {"id": "q84", "no": 84, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習3 問3", "cat": "r17_acid", "q4": "<実験3>で、②（塩酸）・⑤（炭酸水）にBTB液を加えると何色になりましたか。記号で答えなさい。（ア 青色　イ 黄色　ウ 緑色　エ 青むらさき色）", "qHw": "<実験3>で、②・⑤の液にBTB液を加えると何色になりましたか。記号で答えなさい。\nア 青色　イ 黄色　ウ 緑色　エ 青むらさき色", "ans": "イ", "choices": ["イ（黄色）", "ア（青色）", "ウ（緑色）", "エ（青むらさき色）"], "exp": "②は塩酸、⑤は炭酸水でどちらも酸性なので、BTB液を加えると黄色（イ）になります。", "figKey": "r17_p3_table", "figNote": "練習3 実験3"}, {"id": "q85", "no": 85, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習3 問4", "cat": "r17_solute", "q4": "<実験4>で、①（食塩水）を蒸発させて残った固体の結晶の形として正しいものはどれですか。（ア 立方体・さいころ形　イ 細長い針状　ウ 結晶はできない）", "qHw": "<実験4>で、①（食塩水）に残った固体の結晶の形として正しいものを記号で答えなさい。\nア さいころのような立方体　イ 細長い針状　ウ 結晶はできない", "ans": "ア", "choices": ["ア（さいころのような立方体）", "イ（細長い針状）", "ウ（結晶はできない）", "エ（六角形の板状）"], "exp": "①は中性で固体が溶けている食塩水です。食塩の結晶はさいころのような立方体（ア）になります。", "figKey": "r17_p3_crystal", "figNote": "練習3 実験4：結晶の図"}, {"id": "q86", "no": 86, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習3 問5", "cat": "r17_solute", "q4": "⑤にあてはまる水溶液はどれですか。あ〜おから選びなさい。（あ 塩酸　い 食塩水　う 石灰水　え 炭酸水　お アンモニア水）", "qHw": "⑤にあてはまる水溶液はどれですか。あ〜おからひらがな1字で答えなさい。\nあ 塩酸　い 食塩水　う 石灰水　え 炭酸水　お アンモニア水", "ans": "え", "choices": ["え（炭酸水）", "あ（塩酸）", "い（食塩水）", "う（石灰水）"], "exp": "においがなく、蒸発させても何も残らない酸性の水溶液⑤は炭酸水（え）です。", "figKey": "r17_p3_table", "figNote": "練習3 問5"}, {"id": "q87", "no": 87, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習4 問1", "cat": "r17_solute", "q4": "<実験1>（においあり）から、ビーカー「い」に入れた水溶液は①〜⑤のうちどれだとわかりますか。（① 石灰水　② 砂糖水　③ 酢酸水溶液　④ ホウ酸水　⑤ 炭酸水）", "qHw": "<実験1>から、ビーカー「い」に入れた水溶液は①〜⑤のうちどれだとわかりますか。数字で答えなさい。\n① 石灰水　② 砂糖水　③ 酢酸水溶液　④ ホウ酸水　⑤ 炭酸水", "ans": "③", "choices": ["③（酢酸水溶液）", "①（石灰水）", "②（砂糖水）", "⑤（炭酸水）"], "exp": "①〜⑤の中でにおいがあるのは③の酢酸水溶液だけです。", "figKey": "r17_p4_table", "figNote": "練習4 実験1〜3の整理表"}, {"id": "q88", "no": 88, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習4 問2", "cat": "r17_solute", "q4": "<実験2>で、何も残らなかった水溶液に溶けていたものは何ですか。（ア 固体　イ 液体　ウ 気体　エ 固体か液体　オ 液体か気体）", "qHw": "<実験2>で、何も残らなかった水溶液に溶けていたものは何ですか。記号で答えなさい。\nア 固体　イ 液体　ウ 気体　エ 固体か液体　オ 液体か気体", "ans": "オ", "choices": ["オ（液体か気体）", "ア（固体）", "イ（液体）", "ウ（気体）"], "exp": "水分を蒸発させて何も残らないのは、溶けているものが「液体か気体（オ）」の水溶液です。", "figKey": "r17_p4_table", "figNote": "練習4 実験2"}, {"id": "q89", "no": 89, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習4 問3", "cat": "r17_acid", "q4": "BTB液を加えると青色になる水溶液の液性と、<実験3>で青色になったビーカーの個数の組み合わせを答えなさい。（① 石灰水　② 砂糖水　③ 酢酸水溶液　④ ホウ酸水　⑤ 炭酸水）", "qHw": "BTB液を加えると青色になる水溶液の液性は何性ですか。また、<実験3>で青色になったビーカーはいくつありますか。それぞれ答えなさい。", "ans": "液性：アルカリ性 / 数：1つ", "choices": ["液性：アルカリ性 / 数：1つ", "液性：酸性 / 数：3つ", "液性：中性 / 数：1つ", "液性：アルカリ性 / 数：2つ"], "exp": "BTB液が青色になるのはアルカリ性です。①〜⑤のうちアルカリ性は①石灰水の1つだけです。", "figKey": "r17_p4_table", "figNote": "練習4 実験3"}, {"id": "q90", "no": 90, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習4 問4", "cat": "r17_solute", "q4": "①〜⑤のうち、ビーカー「う」（蒸発させると黒くこげた）に入れた水溶液はどれですか。番号で答えなさい。（① 石灰水　② 砂糖水　③ 酢酸水溶液　④ ホウ酸水　⑤ 炭酸水）", "qHw": "①〜⑤のうち、ビーカー「う」に入れた水溶液はどれですか。丸数字または数字で答えなさい。\n① 石灰水　② 砂糖水　③ 酢酸水溶液　④ ホウ酸水　⑤ 炭酸水", "ans": "②", "choices": ["②（砂糖水）", "①（石灰水）", "④（ホウ酸水）", "⑤（炭酸水）"], "exp": "熱して水分を蒸発させると黒くこげるのは②の砂糖水です。", "figKey": "r17_p4_table", "figNote": "練習4 実験2"}, {"id": "q91", "no": 91, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習4 問5", "cat": "r17_solute", "q4": "ビーカー「お」（ホウ酸水）に入れた水溶液に溶けているものの結晶はどれですか。（ア 立方体　イ 針状　ウ 八面体　エ 六角形の板状）", "qHw": "ビーカー「お」に入れた水溶液に溶けているものの結晶はどれですか。記号で答えなさい。\nア 立方体　イ 細長い針状　ウ 正八面体　エ 六角形の板状", "ans": "エ", "choices": ["エ（六角形の板状）", "ア（立方体）", "イ（細長い針状）", "ウ（正八面体）"], "exp": "ホウ酸の結晶は、うすい六角形の板状（エ）をしています。", "figKey": "r17_p4_crystal", "figNote": "練習4 結晶の図"}, {"id": "q92", "no": 92, "round": "第17回", "unit": "水溶液の分類", "type": "練習", "sourceLabel": "第17回 練習4 問6", "cat": "r17_acid", "q4": "5種類の水溶液のうち、2つを混ぜると白くにごりました。ビーカー「あ」〜「お」のうち、どれとどれを混ぜましたか。（あ：石灰水、い：酢酸水溶液、う：砂糖水、え：炭酸水、お：ホウ酸水）", "qHw": "5種類の水溶液のうち、2つを混ぜると白くにごりました。ビーカー「あ」〜「お」のうち、どれとどれを混ぜましたか。ひらがな2つで答えなさい。", "ans": "あ・え", "choices": ["あ・え", "あ・い", "い・お", "う・え"], "exp": "石灰水（あ）に二酸化炭素が溶けた炭酸水（え）を混ぜると、白くにごります。", "figKey": "r17_p4_table", "figNote": "練習4 問6"}, {"id": "q37", "no": 37, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 1-1", "cat": "r18_balance", "q4": "（図1）のように、太さが一様な棒の中央を糸でつるすと、棒は（　）になる。このとき、糸でつるしているところを支点という。", "qHw": "（図1）のように、太さが一様な棒の中央を糸でつるすと、棒は（　）になる。（　）にあてはまる漢字2字を答えなさい。", "ans": "水平", "choices": ["水平", "垂直", "斜め", "静止"], "exp": "太さが一様な棒の重さは中央（重心）にかかっているため、中央を支点としてつるすと棒は水平になります。", "figKey": "r18_fig1", "figNote": "図1：中央を糸でつるした一様な棒"}, {"id": "q38", "no": 38, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 1-2", "cat": "r18_balance", "q4": "（図2）のように、支点から同じ長さの左右の位置に、同じ重さのおもりをつるすと、棒は水平になって（　）する。この状態を棒がつり合っているという。", "qHw": "（図2）のように、支点から同じ長さの左右の位置に、同じ重さのおもりをつるすと、棒は水平になって（　）する。（　）にあてはまる漢字2字を答えなさい。", "ans": "静止", "choices": ["静止", "回転", "振動", "移動"], "exp": "左右の回すはたらきが同じとき、棒は水平になって静止します（つり合っている状態）。", "figKey": "r18_fig2", "figNote": "図2：左右に同じ重さのおもり"}, {"id": "q39", "no": 39, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 1-3", "cat": "r18_balance", "q4": "（図3）のように、支点から同じ長さの左右の位置に、同じ重さの皿をつるす。この道具をてんびんといい、物の（　）をはかったり、比べることができる。", "qHw": "（図3）のように、支点から同じ長さの左右の位置に、同じ重さの皿をつるす。この道具をてんびんといい、物の（　）をはかったり、比べることができる。（　）にあてはまることばを答えなさい。", "ans": "重さ", "choices": ["重さ", "長さ", "体積", "温度"], "exp": "てんびんは、支点から左右の皿までの長さが等しいことを利用して、物の重さをはかったり比べたりする道具です。", "figKey": "r18_fig3", "figNote": "図3：てんびんのつくり"}, {"id": "q40", "no": 40, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 1-4", "cat": "r18_balance", "q4": "（図3）のてんびんの右の皿にねん土、左の皿に20gのおもりを入れる。右の皿が下がれば、ねん土は20gより（①）ことになり、左の皿が下がれば、20gより（②）ことになる。", "qHw": "右の皿にねん土、左の皿に20gのおもりを入れる。右の皿が下がればねん土は20gより（①）、左の皿が下がれば20gより（②）。①・②をそれぞれ答えなさい。", "ans": "重い / 軽い", "choices": ["重い / 軽い", "軽い / 重い", "大きい / 小さい", "長い / 短い"], "exp": "てんびんは重い方の皿が下がります。右が下がれば20gより重く、左が下がれば20gより軽いとわかります。", "figKey": "r18_fig3", "figNote": "図3：てんびんでの重さ比べ"}, {"id": "q41", "no": 41, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 1-5", "cat": "r18_balance", "q4": "（図4）のように一方の糸を短くしたりねん土の位置を変えても、棒にとりつけた糸の位置は同じで（①）からの長さが変わらないためつり合いは変わらず、ねん土の形を変えても（②）は変わらない。", "qHw": "一方の糸を短くしたりねん土の位置を変えても、（①）からの長さが変わらないためつり合いは変わらない。また、ねん土の形を変えたり分けても（②）は変わらない。①・②を答えなさい。", "ans": "支点 / 重さ", "choices": ["支点 / 重さ", "おもりの中心 / 体積", "地面 / 形", "うでの端 / 長さ"], "exp": "糸の長さや皿の上の置く位置を変えても、支点から糸がつるされた位置までの距離と全体の重さが同じなら、つり合いは変わりません。", "figKey": "r18_fig4", "figNote": "図4：糸の長さとねん土の形・位置"}, {"id": "q42", "no": 42, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 1-6", "cat": "r18_balance", "q4": "（図5）の上皿てんびんは、物の（①）をはかる道具で、両うでの中央に支点があり、支点から同じ長さのところに皿がある。物と（②）をつり合わせることで重さをはかる。", "qHw": "（図5）の上皿てんびんは、物の（①）をはかる道具で、物と（②）をつり合わせることで重さをはかることができる。①・②をそれぞれ答えなさい。", "ans": "重さ / 分銅", "choices": ["重さ / 分銅", "長さ / 定規", "重さ / おもり", "体積 / メスシリンダー"], "exp": "上皿てんびんでは、はかりたい物と決まった重さの「分銅（ふんどう）」をつり合わせて重さをはかります。", "figKey": "r18_fig5", "figNote": "図5：上皿てんびん"}, {"id": "q43", "no": 43, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 2(1)-1", "cat": "r18_balance", "q4": "（図6）のようなてこ実験器で、支点の左側だけにおもりをつるすと、支点を中心に（①）に回り、右側だけにつるすと、（②）に回る。", "qHw": "（図6）のてこ実験器で、支点の左側だけにおもりをつるすと支点を中心に（①）に回り、右側だけにつるすと（②）に回る。①・②をそれぞれ答えなさい。", "ans": "左回り / 右回り", "choices": ["左回り / 右回り", "右回り / 左回り", "上回り / 下回り", "水平 / 垂直"], "exp": "左側におもりをつるすと左が下がって反時計回り（左回り）、右側におもりをつるすと右が下がって時計回り（右回り）に回ります。", "figKey": "r18_fig6", "figNote": "図6：てこ実験器"}, {"id": "q44", "no": 44, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 2(1)-2", "cat": "r18_balance", "q4": "てこ実験器を回そうとするはたらきの大きさは、重さ（つるしたおもりの個数）×支点からの（　）で求められる。", "qHw": "てこ実験器を回そうとするはたらきの大きさは、重さ（つるしたおもりの個数）×支点からの（　）で求められる。（　）にあてはまる漢字2字を答えなさい。", "ans": "距離", "choices": ["距離", "高さ", "角度", "太さ"], "exp": "棒やてこを回そうとするはたらきの大きさは、「重さ × 支点からの距離」で計算できます。", "figKey": "r18_fig6", "figNote": "回すはたらきの公式"}, {"id": "q45", "no": 45, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 2(1)-3", "cat": "r18_balance", "q4": "てこ実験器を回そうとするはたらきが、左右どちらも（　）大きさになっているとき、てこ実験器はつり合う。", "qHw": "てこ実験器を回そうとするはたらきが、左右どちらも（　）大きさになっているとき、てこ実験器はつり合う。（　）にあてはまることばを答えなさい。", "ans": "同じ", "choices": ["同じ", "ちがう", "大きい", "小さい"], "exp": "「左に回すはたらき ＝ 右に回すはたらき」のとき、てこ実験器は水平につり合います。", "figKey": "r18_fig6", "figNote": "てこがつり合う条件"}, {"id": "q46", "no": 46, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 2(2)-1", "cat": "r18_calc", "q4": "左に回すはたらき 1×6=6 のとき、右側の支点から3目盛りに2個のおもりをつるすと、右に回すはたらきは（　）になり、水平につり合う（○）。", "qHw": "右側の支点から3目盛りに2個のおもりをつるすと、右に回すはたらきはいくつになりますか。数字で答えなさい。", "ans": "6", "choices": ["6", "3", "5", "12"], "exp": "右に回すはたらきは、重さ2個 × 距離3目盛り ＝ 6 となり、左の 6 と同じなので水平につり合います。", "figKey": "r18_lever_1", "figNote": "てこ実験器(1)：左6目盛り1個、右3目盛り2個"}, {"id": "q47", "no": 47, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 2(2)-2", "cat": "r18_calc", "q4": "左に回すはたらき 1×6=6 のとき、右側の支点から4目盛りに3個のおもりをつるすと、右に回すはたらきは（①）、かたむきは（②）になる。（つり合う：○、右に回る：右、左に回る：左）", "qHw": "左に回すはたらきが 6 のとき、右側の支点から4目盛りに3個のおもりをつるすと、右に回すはたらきは（①）、かたむき（○・右・左）は（②）になる。①・②を答えなさい。", "ans": "12 / 右", "choices": ["12 / 右", "12 / 左", "7 / 右", "6 / ○"], "exp": "右に回すはたらきは 3×4＝12 で、左の 6 より大きいため、右に回ります（右）。", "figKey": "r18_lever_2", "figNote": "てこ実験器(2)：左6目盛り1個、右4目盛り3個"}, {"id": "q48", "no": 48, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 2(2)-3", "cat": "r18_calc", "q4": "左に回すはたらき 1×6=6 のとき、右側の支点から6目盛りに1個のおもりをつるすと、右に回すはたらきは（①）、かたむきは（②）になる。（つり合う：○、右に回る：右、左に回る：左）", "qHw": "左に回すはたらきが 6 のとき、右側の支点から6目盛りに1個のおもりをつるすと、右に回すはたらきは（①）、かたむき（○・右・左）は（②）になる。①・②を答えなさい。", "ans": "6 / ○", "choices": ["6 / ○", "6 / 右", "12 / ○", "7 / 左"], "exp": "右に回すはたらきは 1×6＝6 で、左の 6 と等しくなるため、水平につり合います（○）。", "figKey": "r18_lever_3", "figNote": "てこ実験器(3)：左6目盛り1個、右6目盛り1個"}, {"id": "q49", "no": 49, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 3-1", "cat": "r18_calc", "q4": "（図7）左回りのはたらき：30×4=120、右回りのはたらき：20×6=120。左右に回すはたらきが（　）大きさなので、棒は水平につり合う。", "qHw": "（図7）左右に回すはたらきが（　）大きさなので、棒は水平につり合う。（　）にあてはまることばを答えなさい。", "ans": "同じ", "choices": ["同じ", "ちがう", "2倍の", "半分の"], "exp": "左回り 30g×4cm＝120 と、右回り 20g×6cm＝120 が同じ大きさなので、棒は水平につり合います。", "figKey": "r18_fig7", "figNote": "図7：左4cmに30g、右6cmに20g"}, {"id": "q50", "no": 50, "round": "第18回", "unit": "棒のつり合い", "type": "基礎", "sourceLabel": "第18回 基礎 3-2", "cat": "r18_calc", "q4": "（図8）左回り：20×5=100、右回り：30×2+10×4=100。おもりが2か所につるしてあるので、回すはたらきの（　）が、左に回すはたらきと同じ大きさならば棒は水平につり合う。", "qHw": "（図8）おもりが2か所につるしてあるので、回すはたらきの（　）が、左に回すはたらきと同じ大きさならば棒は水平につり合う。（　）にあてはまる漢字2字を答えなさい。", "ans": "合計", "choices": ["合計", "平均", "差", "積"], "exp": "片側に複数のおもりがあるときは、それぞれの「重さ×支点からの距離」をたし合わせた合計で比べます。", "figKey": "r18_fig8", "figNote": "図8：左5cmに20g、右2cmに30gと4cmに10g"}, {"id": "q93", "no": 93, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習1 問1", "cat": "r18_balance", "q4": "（図）のように中央をひもでつるし、30gのおもりとねん土をつると棒は水平につり合いました。下の①〜④のように変えたとき、棒が水平につり合うものをすべて選んだ組み合わせはどれですか。", "qHw": "中央をひもでつるし、30gのおもりとねん土がつり合っています。①〜④のように変えたとき、棒が水平につり合うものをすべて選び、番号で答えなさい。\n① 糸を短くし、ねん土を横向きにする\n② 糸を短くし、ねん土の形を変える\n③ 支点からの距離を変える\n④ 糸を短くし、ねん土を2つに分けて皿にのせる", "ans": "②・④", "choices": ["②・④", "①・③", "①・②・④", "②・③"], "exp": "支点から糸がつるされた位置までの距離と、ねん土全体の重さ（30g）が変わらなければ、糸の長さやねん土の形・分け方を変えても水平につり合います（②・④）。", "figKey": "r18_p1", "figNote": "練習1 図①〜④"}, {"id": "q94", "no": 94, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習2 問1", "cat": "r18_balance", "q4": "（図1）のような上皿てんびんで、中央の支える部分「あ」と、左右に伸びる棒の部分「い」をそれぞれ何といいますか。", "qHw": "（図1）のような上皿てんびんで、「あ」・「い」の部分を何といいますか。それぞれことばで答えなさい。", "ans": "あ：支点 / い：うで", "choices": ["あ：支点 / い：うで", "あ：うで / い：支点", "あ：力点 / い：作用点", "あ：分銅 / い：皿"], "exp": "中央のささえになっている部分を「支点（あ）」、左右に伸びる部分を「うで（い）」といいます。", "figKey": "r18_p2", "figNote": "練習2 図1：上皿てんびん（あ・い）"}, {"id": "q95", "no": 95, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習2 問2", "cat": "r18_balance", "q4": "上皿てんびんで25gの人形をはかるとき、重い分銅からのせてつり合ったとき、皿にのっている分銅の組み合わせはどれですか。（ア 20g 2g 2g 1g　イ 20g 5g　ウ 10g 10g 5g　エ 10g 10g 2g 2g 1g）", "qHw": "上皿てんびんで重い分銅から順にのせて25gの人形とつり合ったとき、皿にのっている分銅の組み合わせを記号で答えなさい。\nア 20g, 2g, 2g, 1g\nイ 20g, 5g\nウ 10g, 10g, 5g\nエ 10g, 10g, 2g, 2g, 1g", "ans": "イ", "choices": ["イ（20g 5g）", "ア（20g 2g 2g 1g）", "ウ（10g 10g 5g）", "エ（10g 10g 2g 2g 1g）"], "exp": "100g・50gは下がっておろし、20gをのせ、次の10gはおろし、5gをのせると25gでぴったりつり合います（イ）。", "figKey": "r18_p2_table", "figNote": "練習2 表（人形25gの計測）"}, {"id": "q96", "no": 96, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習3 問1", "cat": "r18_calc", "q4": "（図1）左15cmに20g、右15cmに「あ」gのおもりをつるして棒が水平につり合っています。「あ」は何gですか。", "qHw": "（図1：左15cmに20g、右15cmに「あ」g）棒が水平につり合うとき、「あ」のおもりの重さは何gですか。数字で答えなさい。", "ans": "20g", "choices": ["20g", "10g", "15g", "30g"], "exp": "左回り 20g×15cm＝300 なので、右回り あ×15cm＝300 より、あ＝20g です。", "figKey": "r18_p3_1", "figNote": "練習3 図1"}, {"id": "q97", "no": 97, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習3 問2", "cat": "r18_calc", "q4": "（図2）左15cmに40g、右10cmに「い」gのおもりをつるして棒が水平につり合っています。「い」は何gですか。", "qHw": "（図2：左15cmに40g、右10cmに「い」g）棒が水平につり合うとき、「い」のおもりの重さは何gですか。数字で答えなさい。", "ans": "60g", "choices": ["60g", "40g", "30g", "80g"], "exp": "左回り 40g×15cm＝600 なので、右回り い×10cm＝600 より、い＝600÷10＝60g です。", "figKey": "r18_p3_2", "figNote": "練習3 図2"}, {"id": "q98", "no": 98, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習3 問3", "cat": "r18_calc", "q4": "（図3）左10cmに「う」gと50gのおもり、右8cmに112.5g相当（つり合い合計900）のとき、「う」は何gですか。", "qHw": "（図3：左10cmに「う」gと50g、右8cmにつり合い合計900）棒が水平につり合うとき、「う」のおもりの重さは何gですか。数字で答えなさい。", "ans": "40g", "choices": ["40g", "50g", "30g", "90g"], "exp": "右回りのはたらき＝900、左回り (う＋50)×10＝900 → う＋50＝90 → う＝40g です。", "figKey": "r18_p3_3", "figNote": "練習3 図3"}, {"id": "q99", "no": 99, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習3 問4", "cat": "r18_calc", "q4": "（図4）左10cmに60g、右15cmに10gと「え」gのおもりをつるして棒が水平につり合っています。「え」は何gですか。", "qHw": "（図4：左10cmに60g、右15cmに10gと「え」g）棒が水平につり合うとき、「え」のおもりの重さは何gですか。数字で答えなさい。", "ans": "30g", "choices": ["30g", "40g", "20g", "50g"], "exp": "左回り 60g×10cm＝600。右回り (10＋え)×15＝600 → 10＋え＝40 → え＝30g です。", "figKey": "r18_p3_4", "figNote": "練習3 図4"}, {"id": "q100", "no": 100, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習4 問1", "cat": "r18_calc", "q4": "（左図：左20cmに50g、右20cmにミカン1個／右図：左20cmにミカン2個、右20cmにカキ1個）どちらも水平につり合いました。ミカン1個、カキ1個の重さの組み合わせを答えなさい。", "qHw": "（左図：左20cmに50g、右20cmにミカン1個／右図：左20cmにミカン2個、右20cmにカキ1個）ミカン1個、カキ1個の重さは何gですか。それぞれ答えなさい。", "ans": "ミカン：50g / カキ：100g", "choices": ["ミカン：50g / カキ：100g", "ミカン：50g / カキ：50g", "ミカン：100g / カキ：200g", "ミカン：25g / カキ：50g"], "exp": "左図よりミカン1個＝50g。右図よりカキ1個＝ミカン2個分＝50g×2＝100g です。", "figKey": "r18_p4_1", "figNote": "練習4 図（ミカンとカキの重さ）"}, {"id": "q101", "no": 101, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習4 問2", "cat": "r18_calc", "q4": "ミカン50g・カキ100gのとき、①〜③のかたむき（水平：○、右が下がる：右、左が下がる：左）の組み合わせを答えなさい。\n① 左20cmに50g、右8cmにミカン1個\n② 左20cmにミカン1個、右10cmにカキ1個\n③ 左20cmにミカン3個、右20cmにカキ2個", "qHw": "①〜③のてんびんのつり合いはどうなりますか。水平につり合うときは「○」、右が下がるときは「右」、左が下がるときは「左」と答えなさい。\n① 左20cmに50g、右8cmにミカン1個\n② 左20cmにミカン1個、右10cmにカキ1個\n③ 左20cmにミカン3個、右20cmにカキ2個", "ans": "① 左 / ② ○ / ③ 右", "choices": ["① 左 / ② ○ / ③ 右", "① 右 / ② ○ / ③ 左", "① 左 / ② 右 / ③ ○", "① ○ / ② 左 / ③ 右"], "exp": "①左50×20=1000 ＞ 右50×8=400 → 左。②左50×20=1000 ＝ 右100×10=1000 → ○。③左150×20=3000 ＜ 右200×20=4000 → 右。", "figKey": "r18_p4_2", "figNote": "練習4 図①〜③"}, {"id": "q102", "no": 102, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習5 問1", "cat": "r18_calc", "q4": "（図2：左30cmに10g、右30cmに5gと5g／図3：左25cmに10g、右30cmに10g）棒はどうなりますか。（ア 右が下がる　イ 左が下がる　ウ 水平になってつり合う）", "qHw": "（図2）・（図3）の棒はどのようになりますか。記号で答えなさい。\nア 右が下がる　イ 左が下がる　ウ 水平になってつり合う\n図2：左30cmに10g、右30cmに5gと5g\n図3：左25cmに10g、右30cmに10g", "ans": "図2：ウ / 図3：ア", "choices": ["図2：ウ / 図3：ア", "図2：ア / 図3：ウ", "図2：ウ / 図3：イ", "図2：イ / 図3：ア"], "exp": "図2：左10×30=300、右(5+5)×30=300 でつり合う（ウ）。図3：左10×25=250 ＜ 右10×30=300 で右が下がる（ア）。", "figKey": "r18_p5_1", "figNote": "練習5 図1〜図3"}, {"id": "q103", "no": 103, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習5 問2", "cat": "r18_calc", "q4": "（図4：左30cmに10g、右15cmにおもりA）棒が水平につり合いました。おもりAの重さは何gですか。", "qHw": "（図4：左30cmに10g、右15cmにおもりA）棒が水平につり合ったとき、おもりAの重さは何gですか。数字で答えなさい。", "ans": "20g", "choices": ["20g", "10g", "15g", "30g"], "exp": "左回り 10g×30cm＝300 なので、右回り A×15cm＝300 より、A＝300÷15＝20g です。", "figKey": "r18_p5_2", "figNote": "練習5 図4"}, {"id": "q104", "no": 104, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習5 問3", "cat": "r18_calc", "q4": "（図5：左30cmに10g、右Xcmに合計15gのおもり）棒が水平につり合いました。Xの長さは何cmですか。", "qHw": "（図5：左30cmに10g、右Xcmに合計15gのおもり）棒が水平につり合ったとき、Xの長さは何cmですか。数字で答えなさい。", "ans": "20cm", "choices": ["20cm", "15cm", "25cm", "30cm"], "exp": "左回り 10g×30cm＝300。右のおもりの合計が15gなので、15g×X＝300 → X＝300÷15＝20cm です。", "figKey": "r18_p5_3", "figNote": "練習5 図5"}, {"id": "q105", "no": 105, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習5 問4", "cat": "r18_calc", "q4": "（図6：左30cmに40g、右20cmに45g・右30cmにおもりC）棒が水平につり合いました。おもりCの重さは何gですか。", "qHw": "（図6：左30cmに40g、右20cmに45g・右30cmにおもりC）棒が水平につり合ったとき、おもりCの重さは何gですか。数字で答えなさい。", "ans": "10g", "choices": ["10g", "15g", "20g", "30g"], "exp": "左回り 40g×30cm＝1200。右回りは 45g×20cm ＋ C×30cm ＝ 900 ＋ C×30 ＝ 1200 → C×30＝300 → C＝10g です。", "figKey": "r18_p5_4", "figNote": "練習5 図6"}, {"id": "q106", "no": 106, "round": "第18回", "unit": "棒のつり合い", "type": "練習", "sourceLabel": "第18回 練習5 問5", "cat": "r18_calc", "q4": "問4のあと、おもりCをはずし、右20cmの45gのおもりの下に5gのおもりBをいくつかつるして棒を水平につり合わせました。おもりBは何個必要でしたか。", "qHw": "問4のあと、おもりCをはずし、右20cmの45gのおもりの下に5gのおもりBをいくつかつるして棒を水平につり合わせました。おもりBは何個必要でしたか。数字で答えなさい。", "ans": "3個", "choices": ["3個", "2個", "4個", "6個"], "exp": "左回り 40×30＝1200。右20cmの位置でつり合う全体の重さは 1200÷20＝60g。すでに45gあるので、あと 60−45＝15g 必要。5g×3個＝15g より、3個です。", "figKey": "r18_p5_5", "figNote": "練習5 図6の応用"}];
+
+const CATEGORY_GROUPS = [
+  { id: 'r16_plants', round: '第16回', title: '🌱 第16回 冬の草木・花・冬芽', track: 0 },
+  { id: 'r16_animals', round: '第16回', title: '🦢 第16回 昆虫・鳥と動物の冬越し', track: 1 },
+  { id: 'r17_solute', round: '第17回', title: '🧪 第17回 溶けている状態とにおい', track: 2 },
+  { id: 'r17_acid', round: '第17回', title: '🧫 第17回 酸性・アルカリ性と電気', track: 3 },
+  { id: 'r18_balance', round: '第18回', title: '⚖️ 第18回 てんびんとつり合いのきまり', track: 4 },
+  { id: 'r18_calc', round: '第18回', title: '📏 第18回 棒のつり合い計算・応用', track: 5 },
+  { id: 'type_basic', round: 'all', title: '📘 基礎問題まとめ（セレクト22問）', track: 1, filterType: '基礎' },
+  { id: 'type_practice', round: 'all', title: '📙 練習問題まとめ（セレクト22問）', track: 2, filterType: '練習' },
+  { id: 'all_challenge', round: 'all', title: '🏆 ぜんぶチャレンジ（第16〜18回 ミックス22問）', track: 6, isChallenge: true }
+];
+
+const AVATAR_ICONS = [
+  '🐰','🐱','🐶','🦊','🐻','🐼','🐨','🐯','🦁','🐸',
+  '🐧','🦉','🦄','🐬','🐳','🦋','🐝','🐞','🌸','🌻',
+  '🍀','🍓','🍑','🍒','🍰','🧁','🎀','👑','🌟','🚀'
+];
+
+const CHAR_ARCHETYPES = [
+  { name: 'にゃんこ魔女ルナ', bg: '#fce7f3', main: '#ec4899', acc: '#fef08a', ear: 'cat' },
+  { name: 'ひつじ姫モコ', bg: '#fef3c7', main: '#f59e0b', acc: '#ffffff', ear: 'sheep' },
+  { name: 'ユニコーン騎士ステラ', bg: '#e0e7ff', main: '#6366f1', acc: '#f472b6', ear: 'unicorn' },
+  { name: 'きつね巫女コン', bg: '#ffedd5', main: '#ea580c', acc: '#fde047', ear: 'fox' },
+  { name: 'うさぎ博士ミミ', bg: '#ffe4e6', main: '#f43f5e', acc: '#38bdf8', ear: 'rabbit' },
+  { name: 'ペンギン探検家ペンタ', bg: '#e0f2fe', main: '#0284c7', acc: '#facc15', ear: 'bird' },
+  { name: 'フクロウ先生ホーホー', bg: '#f3e8ff', main: '#9333ea', acc: '#fbbf24', ear: 'owl' },
+  { name: 'みつばち妖精ハニー', bg: '#fef9c3', main: '#eab308', acc: '#fb7185', ear: 'bee' },
+  { name: 'りすパティシエクルミ', bg: '#fed7aa', main: '#c2410c', acc: '#f472b6', ear: 'squirrel' },
+  { name: '人魚姫マリン', bg: '#ccfbf1', main: '#0d9488', acc: '#f9a8d4', ear: 'mermaid' },
+  { name: 'オーロラ精霊スピカ', bg: '#dcfce7', main: '#16a34a', acc: '#fde047', ear: 'fairy' },
+  { name: '宇宙飛行士コスモ', bg: '#dbeafe', main: '#2563eb', acc: '#f97316', ear: 'astro' }
+];
+
+const ENCOURAGE_LINES = [
+  '図やキーワードをよく見て考えてみよう！',
+  'おちついて一つずつ確かめればだいじょうぶ！',
+  '月例テスト本番だと思ってチャレンジしよう！',
+  '「なぜそうなるか」を思い出すとバッチリだよ！',
+  'キミならきっと解けるよ！応援してるね！'
+];
+
+/* =========================================================================
+   2. STATE & PERSISTENCE (LocalStorage + Firebase Firestore studyapp-f2118)
+   ========================================================================= */
+const STORAGE_KEY = 'rika_16_18_winter_v1';
+const ROOM_ID = 'rika_16_18_winter_room';
+
+let appState = {
+  users: [
+    { id: 'u1', name: 'プレイヤー1', icon: '🐰', score: 0 }
+  ],
+  currentUserId: 'u1',
+  // progress[userId][qId] = { q4: 'good'|'reviewed'|null, hw: 'good'|'reviewed'|null, hwImg: dataUrl|null }
+  progress: { u1: {} },
+  customQuestions: null,
+  customFigures: {}, // qId -> dataUrl
+  parentPin: '0000'
+};
+
+let db = null;
+function initFirebase() {
+  try {
+    const firebaseConfig = {
+      apiKey: "AIzaSyD3h7HKcfuiBn_Xqlr7EVCYybCEc6o7ZO8",
+      authDomain: "studyapp-f2118.firebaseapp.com",
+      projectId: "studyapp-f2118",
+      storageBucket: "studyapp-f2118.firebasestorage.app",
+      messagingSenderId: "325531759610",
+      appId: "1:325531759610:web:f147d7772eebc9dcabaa43"
+    };
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    db = firebase.firestore();
+    setSyncBadge('☁️ クラウド同期OK');
+    // Non-blocking background load
+    db.collection('studyapp_rooms').doc(ROOM_ID).get().then(doc => {
+      if (doc.exists) {
+        const remote = doc.data();
+        if (remote && remote.payload) {
+          const parsed = JSON.parse(remote.payload);
+          mergeState(parsed);
+          saveLocalOnly();
+          renderHome();
+        }
+      }
+    }).catch(() => {
+      setSyncBadge('💾 ローカル保存中');
+    });
+  } catch (e) {
+    setSyncBadge('💾 ローカル保存中');
+  }
+}
+
+function setSyncBadge(txt) {
+  const el = document.getElementById('syncStatusBadge');
+  if (el) el.textContent = txt;
+}
+
+function loadLocalState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      mergeState(parsed);
+    }
+  } catch (e) {}
+}
+
+function mergeState(parsed) {
+  if (parsed.users && Array.isArray(parsed.users) && parsed.users.length > 0) {
+    appState.users = parsed.users;
+  }
+  if (parsed.currentUserId && appState.users.some(u => u.id === parsed.currentUserId)) {
+    appState.currentUserId = parsed.currentUserId;
+  } else {
+    appState.currentUserId = appState.users[0].id;
+  }
+  if (parsed.progress) appState.progress = parsed.progress;
+  if (parsed.customQuestions) appState.customQuestions = parsed.customQuestions;
+  if (parsed.customFigures) appState.customFigures = parsed.customFigures;
+  if (parsed.parentPin) appState.parentPin = parsed.parentPin;
+}
+
+function saveLocalOnly() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function saveState() {
+  saveLocalOnly();
+  if (db) {
+    setSyncBadge('☁️ 同期中...');
+    db.collection('studyapp_rooms').doc(ROOM_ID).set({
+      payload: JSON.stringify(appState),
+      updatedAt: Date.now()
+    }).then(() => {
+      setSyncBadge('☁️ クラウド同期OK');
+    }).catch(() => {
+      setSyncBadge('💾 ローカル保存済');
+    });
+  }
+}
+
+function getQuestions() {
+  return appState.customQuestions || DEFAULT_QUESTIONS;
+}
+
+function getCurrentUser() {
+  return appState.users.find(u => u.id === appState.currentUserId) || appState.users[0];
+}
+
+function getUserProgress(qId) {
+  const uid = getCurrentUser().id;
+  if (!appState.progress[uid]) appState.progress[uid] = {};
+  if (!appState.progress[uid][qId]) {
+    appState.progress[uid][qId] = { q4: null, hw: null, hwImg: null };
+  }
+  return appState.progress[uid][qId];
+}
+
+/* =========================================================================
+   3. WEB AUDIO API 7-GENRE 4-STAGE HARMONY POLYPHONIC BGM ENGINE
+   ========================================================================= */
+let audioCtx = null;
+let bgmEnabled = true;
+let bgmTimerId = null;
+let bgmStep = 0;
+let currentMelodyTrack = 0;
+let currentHarmonyLevel = 4; // 1..4
+
+const BGM_TRACKS = [
+  { name: 'キラキラ魔法ワルツ', tempo: 155, bass: [261.6, 196.0, 220.0, 174.6], mel: [523.3, 659.3, 784.0, 659.3, 587.3, 698.5, 880.0, 784.0], harm: [392.0, 523.3, 659.3, 523.3, 440.0, 587.3, 698.5, 659.3] },
+  { name: '冒険ファンタジーマーチ', tempo: 140, bass: [261.6, 261.6, 196.0, 196.0], mel: [523.3, 523.3, 659.3, 784.0, 880.0, 784.0, 659.3, 587.3], harm: [392.0, 392.0, 523.3, 659.3, 698.5, 659.3, 523.3, 493.9] },
+  { name: '疾走キッズロック', tempo: 125, bass: [220.0, 220.0, 174.6, 196.0], mel: [440.0, 523.3, 659.3, 880.0, 784.0, 659.3, 587.3, 659.3], harm: [329.6, 440.0, 523.3, 659.3, 659.3, 523.3, 493.9, 523.3] },
+  { name: '陽気なサンバ', tempo: 130, bass: [261.6, 196.0, 261.6, 196.0], mel: [659.3, 784.0, 659.3, 523.3, 587.3, 698.5, 587.3, 493.9], harm: [523.3, 659.3, 523.3, 392.0, 493.9, 587.3, 493.9, 392.0] },
+  { name: '神秘の和風ファンタジー', tempo: 150, bass: [220.0, 164.8, 196.0, 164.8], mel: [440.0, 493.9, 523.3, 659.3, 784.0, 659.3, 523.3, 493.9], harm: [329.6, 392.0, 440.0, 523.3, 659.3, 523.3, 440.0, 392.0] },
+  { name: '宇宙のチップチューン', tempo: 135, bass: [261.6, 329.6, 392.0, 329.6], mel: [523.3, 659.3, 784.0, 1046.5, 784.0, 659.3, 587.3, 784.0], harm: [392.0, 523.3, 659.3, 784.0, 659.3, 523.3, 493.9, 659.3] },
+  { name: '壮大な天空ファンファーレ', tempo: 145, bass: [261.6, 174.6, 196.0, 261.6], mel: [523.3, 784.0, 880.0, 1046.5, 987.8, 880.0, 784.0, 1046.5], harm: [392.0, 659.3, 698.5, 784.0, 784.0, 698.5, 659.3, 784.0] }
+];
+
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(() => {});
+  }
+}
+
+function playTone(freq, dur, type = 'triangle', vol = 0.05) {
+  if (!bgmEnabled || !audioCtx) return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, now);
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+  gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start(now);
+  osc.stop(now + dur + 0.02);
+}
+
+function startBgmLoop() {
+  stopBgmLoop();
+  if (!bgmEnabled) return;
+  const track = BGM_TRACKS[currentMelodyTrack] || BGM_TRACKS[0];
+  bgmTimerId = setInterval(() => {
+    if (!bgmEnabled) return;
+    ensureAudio();
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    const idx = bgmStep % track.mel.length;
+    const bIdx = Math.floor(bgmStep / 2) % track.bass.length;
+    // Lv.1: Lead + Bass
+    playTone(track.mel[idx], 0.14, 'triangle', 0.038);
+    if (bgmStep % 2 === 0) playTone(track.bass[bIdx], 0.22, 'sine', 0.045);
+    // Lv.2: 3rd Harmony
+    if (currentHarmonyLevel >= 2) {
+      playTone(track.harm[idx], 0.14, 'sine', 0.026);
+    }
+    // Lv.3: Chord / Arpeggio
+    if (currentHarmonyLevel >= 3 && bgmStep % 2 === 1) {
+      playTone(track.mel[idx] * 1.25, 0.10, 'triangle', 0.018);
+    }
+    // Lv.4: High Bell
+    if (currentHarmonyLevel >= 4 && bgmStep % 4 === 0) {
+      playTone(track.mel[idx] * 2, 0.18, 'sine', 0.016);
+    }
+    bgmStep++;
+  }, track.tempo * 2.2);
+}
+
+function stopBgmLoop() {
+  if (bgmTimerId) {
+    clearInterval(bgmTimerId);
+    bgmTimerId = null;
+  }
+}
+
+function playSfx(kind) {
+  ensureAudio();
+  if (!audioCtx) return;
+  if (kind === 'correct') {
+    playTone(523.3, 0.11, 'triangle', 0.09);
+    setTimeout(() => playTone(659.3, 0.11, 'triangle', 0.09), 80);
+    setTimeout(() => playTone(784.0, 0.22, 'triangle', 0.10), 160);
+  } else if (kind === 'wrong') {
+    playTone(220.0, 0.16, 'sawtooth', 0.06);
+    setTimeout(() => playTone(196.0, 0.24, 'sawtooth', 0.06), 140);
+  } else if (kind === 'kaketa') {
+    playTone(587.3, 0.10, 'sine', 0.08);
+    setTimeout(() => playTone(880.0, 0.20, 'sine', 0.09), 90);
+  } else if (kind === 'clear') {
+    [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => {
+      setTimeout(() => playTone(f, 0.22, 'triangle', 0.10), i * 110);
+    });
+  }
+}
+
+/* =========================================================================
+   4. CONFETTI FX & CHARACTER / DIAGRAM SVG RENDERERS
+   ========================================================================= */
+function launchConfetti() {
+  const canvas = document.getElementById('fxCanvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const colors = ['#f97316','#ec4899','#facc15','#10b981','#38bdf8','#a855f7'];
+  const pieces = Array.from({ length: 65 }, () => ({
+    x: Math.random() * canvas.width,
+    y: -20 - Math.random() * 120,
+    vx: (Math.random() - 0.5) * 4,
+    vy: 2.5 + Math.random() * 4.5,
+    size: 6 + Math.random() * 7,
+    rot: Math.random() * Math.PI * 2,
+    vrot: (Math.random() - 0.5) * 0.2,
+    color: colors[Math.floor(Math.random() * colors.length)]
+  }));
+  let frame = 0;
+  function step() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.6);
+      ctx.restore();
+    });
+    frame++;
+    if (frame < 95) requestAnimationFrame(step);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  requestAnimationFrame(step);
+}
+
+function getCharSvg(index) {
+  const c = CHAR_ARCHETYPES[index % CHAR_ARCHETYPES.length];
+  const variant = Math.floor(index / CHAR_ARCHETYPES.length) % 5;
+  const eyeStyle = variant % 2 === 0
+    ? `<circle cx="28" cy="36" r="3.2" fill="#333"/><circle cx="44" cy="36" r="3.2" fill="#333"/><circle cx="29" cy="35" r="1.1" fill="#fff"/><circle cx="45" cy="35" r="1.1" fill="#fff"/>`
+    : `<path d="M24 36 Q28 31 32 36" stroke="#333" stroke-width="2.5" fill="none"/><path d="M40 36 Q44 31 48 36" stroke="#333" stroke-width="2.5" fill="none"/>`;
+  let ears = `<polygon points="18,22 24,8 31,20" fill="${c.main}"/><polygon points="54,22 48,8 41,20" fill="${c.main}"/>`;
+  if (c.ear === 'rabbit') {
+    ears = `<ellipse cx="26" cy="12" rx="5" ry="12" fill="${c.main}"/><ellipse cx="46" cy="12" rx="5" ry="12" fill="${c.main}"/>`;
+  } else if (c.ear === 'unicorn') {
+    ears = `<polygon points="36,3 31,20 41,20" fill="${c.acc}"/><circle cx="22" cy="20" r="6" fill="${c.main}"/><circle cx="50" cy="20" r="6" fill="${c.main}"/>`;
+  } else if (c.ear === 'sheep' || c.ear === 'astro') {
+    ears = `<circle cx="20" cy="24" r="8" fill="${c.acc}"/><circle cx="52" cy="24" r="8" fill="${c.acc}"/>`;
+  }
+  return `<svg viewBox="0 0 72 72" width="56" height="56">
+    <circle cx="36" cy="36" r="34" fill="${c.bg}" stroke="${c.main}" stroke-width="2.5"/>
+    ${ears}
+    <circle cx="36" cy="38" r="18" fill="#fff" stroke="${c.main}" stroke-width="2.5"/>
+    ${eyeStyle}
+    <circle cx="23" cy="41" r="2.8" fill="#fda4af"/>
+    <circle cx="49" cy="41" r="2.8" fill="#fda4af"/>
+    <path d="M32 43 Q36 47 40 43" stroke="#e11d48" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <polygon points="36,14 38,19 43,19 39,22 40,27 36,24 32,27 33,22 29,19 34,19" fill="${c.acc}" transform="translate(16,-4) scale(0.55)"/>
+  </svg>`;
+}
+
+/* Faithful Educational SVG Diagrams (No Answer Text Leaked!) */
+function getDiagramSvg(figKey) {
+  const svgs = {
+    'r16_fig1': `<svg viewBox="0 0 260 130" width="240" height="120">
+      <rect width="260" height="130" rx="12" fill="#f0fdf4"/>
+      <line x1="130" y1="115" x2="130" y2="25" stroke="#15803d" stroke-width="4"/>
+      <path d="M130 95 Q95 85 85 100 Q105 105 130 95" fill="#22c55e"/>
+      <path d="M130 80 Q165 70 175 85 Q155 90 130 80" fill="#22c55e"/>
+      <g transform="translate(130,25)">
+        <ellipse cx="0" cy="-10" rx="5" ry="9" fill="#facc15"/>
+        <ellipse cx="0" cy="10" rx="5" ry="9" fill="#facc15"/>
+        <ellipse cx="-10" cy="0" rx="9" ry="5" fill="#facc15"/>
+        <ellipse cx="10" cy="0" rx="9" ry="5" fill="#facc15"/>
+        <circle cx="0" cy="0" r="4" fill="#ca8a04"/>
+      </g>
+      <text x="16" y="24" font-size="12" font-weight="bold" fill="#166534">図1（十字形の4枚の花びら）</text>
+    </svg>`,
+    'r16_fig2': `<svg viewBox="0 0 260 130" width="240" height="120">
+      <rect width="260" height="130" rx="12" fill="#f0fdf4"/>
+      <path d="M90 110 L90 75 M90 75 L55 55 M90 75 L62 40 M90 75 L78 32 M90 75 L96 30 M90 75 L114 38 M90 75 L122 55 M90 75 L118 72" stroke="#15803d" stroke-width="7" stroke-linecap="round"/>
+      <line x1="150" y1="110" x2="175" y2="45" stroke="#166534" stroke-width="3"/>
+      <circle cx="175" cy="45" r="14" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="195" cy="62" r="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <circle cx="160" cy="68" r="11" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+      <text x="14" y="22" font-size="12" font-weight="bold" fill="#166534">図2（大きく裂けた常緑の葉と白い花）</text>
+    </svg>`,
+    'rosette': `<svg viewBox="0 0 260 120" width="240" height="110">
+      <rect width="260" height="120" rx="12" fill="#fefce8"/>
+      <line x1="20" y1="95" x2="240" y2="95" stroke="#92400e" stroke-width="4"/>
+      <path d="M130 93 Q90 82 55 92 Q85 96 130 93" fill="#16a34a"/>
+      <path d="M130 93 Q170 82 205 92 Q175 96 130 93" fill="#16a34a"/>
+      <path d="M130 93 Q105 76 80 86 Q105 92 130 93" fill="#22c55e"/>
+      <path d="M130 93 Q155 76 180 86 Q155 92 130 93" fill="#22c55e"/>
+      <text x="16" y="24" font-size="12" font-weight="bold" fill="#854d0e">地面にへばりつくように広げた葉</text>
+    </svg>`,
+    'r16_p1_A': `<svg viewBox="0 0 260 120" width="240" height="110">
+      <rect width="260" height="120" rx="12" fill="#fefce8"/>
+      <line x1="20" y1="95" x2="240" y2="95" stroke="#92400e" stroke-width="4"/>
+      <path d="M130 93 Q85 80 50 92 Q85 96 130 93" fill="#16a34a"/>
+      <path d="M130 93 Q175 80 210 92 Q175 96 130 93" fill="#16a34a"/>
+      <text x="16" y="24" font-size="13" font-weight="bold" fill="#854d0e">図A（地面に広がった葉）</text>
+    </svg>`,
+    'r16_fig3': `<svg viewBox="0 0 260 125" width="240" height="115">
+      <rect width="260" height="125" rx="12" fill="#fef3c7"/>
+      <line x1="15" y1="70" x2="245" y2="70" stroke="#78350f" stroke-width="3"/>
+      <path d="M70 70 Q60 35 45 20 M90 70 Q95 30 110 15 M130 70 Q140 35 155 22" stroke="#d97706" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>
+      <path d="M55 85 Q110 80 175 88" stroke="#92400e" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M75 85 L68 108 M115 84 L112 110 M155 87 L162 110" stroke="#78350f" stroke-width="2"/>
+      <text x="14" y="20" font-size="11" font-weight="bold" fill="#78350f">図3（地上はかれ、地下のくきで冬越し）</text>
+    </svg>`,
+    'r16_p1_B': `<svg viewBox="0 0 260 125" width="240" height="115">
+      <rect width="260" height="125" rx="12" fill="#fef3c7"/>
+      <line x1="15" y1="70" x2="245" y2="70" stroke="#78350f" stroke-width="3"/>
+      <path d="M70 70 Q60 35 45 20 M110 70 Q120 30 135 18" stroke="#d97706" stroke-width="2.5" fill="none" stroke-dasharray="4 3"/>
+      <path d="M55 85 Q115 80 180 88" stroke="#92400e" stroke-width="7" fill="none"/>
+      <text x="14" y="22" font-size="13" font-weight="bold" fill="#78350f">図B（地下のくきで冬越し）</text>
+    </svg>`,
+    'r16_fig4': `<svg viewBox="0 0 260 120" width="240" height="110">
+      <rect width="260" height="120" rx="12" fill="#fff7ed"/>
+      <path d="M95 75 Q85 45 105 40 Q120 55 110 78 Z" fill="#292524"/>
+      <path d="M150 75 Q140 45 160 40 Q175 55 165 78 Z" fill="#292524"/>
+      <text x="16" y="24" font-size="12" font-weight="bold" fill="#7c2d12">図4（つる性植物の黒い種子）</text>
+    </svg>`,
+    'r16_p1_D': `<svg viewBox="0 0 260 130" width="240" height="120">
+      <rect width="260" height="130" rx="12" fill="#f8fafc"/>
+      <line x1="60" y1="115" x2="180" y2="25" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+      <!-- 芽あ (細長い) -->
+      <path d="M105 80 L92 52 L113 73 Z" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+      <text x="72" y="48" font-size="14" font-weight="bold" fill="#dc2626">あ</text>
+      <!-- 芽い (ふっくら) -->
+      <ellipse cx="145" cy="42" rx="9" ry="13" transform="rotate(-25 145 42)" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+      <text x="155" y="34" font-size="14" font-weight="bold" fill="#2563eb">い</text>
+      <text x="14" y="22" font-size="12" font-weight="bold" fill="#334155">図D（冬芽：あ・い）</text>
+    </svg>`,
+    'r16_p3_fig2': `<svg viewBox="0 0 260 130" width="240" height="120">
+      <rect width="260" height="130" rx="12" fill="#f8fafc"/>
+      <line x1="60" y1="115" x2="180" y2="25" stroke="#78350f" stroke-width="8" stroke-linecap="round"/>
+      <path d="M105 80 L92 52 L113 73 Z" fill="#b45309" stroke="#78350f" stroke-width="1.5"/>
+      <text x="72" y="48" font-size="14" font-weight="bold" fill="#dc2626">あ</text>
+      <ellipse cx="145" cy="42" rx="9" ry="13" transform="rotate(-25 145 42)" fill="#d97706" stroke="#78350f" stroke-width="1.5"/>
+      <text x="155" y="34" font-size="14" font-weight="bold" fill="#2563eb">い</text>
+      <text x="14" y="22" font-size="12" font-weight="bold" fill="#334155">図2（冬芽：あ・い）</text>
+    </svg>`,
+    'r16_fig5': `<svg viewBox="0 0 260 120" width="240" height="110">
+      <rect width="260" height="120" rx="12" fill="#fefce8"/>
+      <line x1="30" y1="85" x2="230" y2="45" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="135" cy="56" rx="28" ry="16" transform="rotate(-11 135 56)" fill="#d6d3d1" stroke="#78716c" stroke-width="2"/>
+      <text x="16" y="24" font-size="12" font-weight="bold" fill="#78350f">図5（木の枝につけられたあわ状の卵）</text>
+    </svg>`,
+    'r16_fig6': `<svg viewBox="0 0 260 120" width="240" height="110">
+      <rect width="260" height="120" rx="12" fill="#fef3c7"/>
+      <path d="M105 45 C80 55 85 95 120 95 C145 95 150 75 135 70" stroke="#92400e" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <circle cx="105" cy="44" r="8" fill="#b45309"/>
+      <text x="16" y="24" font-size="12" font-weight="bold" fill="#78350f">図6（土の中で丸くなる幼虫）</text>
+    </svg>`,
+    'r16_fig7': `<svg viewBox="0 0 260 120" width="240" height="110">
+      <rect width="260" height="120" rx="12" fill="#f0fdf4"/>
+      <line x1="80" y1="15" x2="80" y2="110" stroke="#78350f" stroke-width="7"/>
+      <polygon points="84,78 118,45 126,56 105,82" fill="#84cc16" stroke="#4d7c0f" stroke-width="2"/>
+      <line x1="82" y1="55" x2="115" y2="55" stroke="#57534e" stroke-width="1.5"/>
+      <text x="16" y="24" font-size="12" font-weight="bold" fill="#166534">図7（糸で体を支えたさなぎ）</text>
+    </svg>`,
+    'r16_p2_ABCD': `<svg viewBox="0 0 280 125" width="260" height="115">
+      <rect width="280" height="125" rx="12" fill="#fffbeb"/>
+      <!-- A: 卵しょう -->
+      <rect x="8" y="10" width="60" height="105" rx="8" fill="#fff" stroke="#fdba74"/>
+      <text x="14" y="26" font-size="12" font-weight="bold">A</text>
+      <line x1="14" y1="85" x2="62" y2="65" stroke="#78350f" stroke-width="4"/>
+      <ellipse cx="38" cy="68" rx="14" ry="8" fill="#d6d3d1" stroke="#78716c"/>
+      <!-- B: さなぎ -->
+      <rect x="75" y="10" width="60" height="105" rx="8" fill="#fff" stroke="#fdba74"/>
+      <text x="81" y="26" font-size="12" font-weight="bold">B</text>
+      <line x1="90" y1="32" x2="90" y2="105" stroke="#78350f" stroke-width="4"/>
+      <polygon points="92,80 116,52 122,60 105,84" fill="#84cc16"/>
+      <!-- C: テントウムシ -->
+      <rect x="142" y="10" width="60" height="105" rx="8" fill="#fff" stroke="#fdba74"/>
+      <text x="148" y="26" font-size="12" font-weight="bold">C</text>
+      <circle cx="172" cy="70" r="14" fill="#ef4444"/>
+      <circle cx="167" cy="67" r="2.2" fill="#111"/><circle cx="177" cy="67" r="2.2" fill="#111"/><circle cx="172" cy="75" r="2.2" fill="#111"/>
+      <!-- D: 幼虫 -->
+      <rect x="209" y="10" width="63" height="105" rx="8" fill="#fff" stroke="#fdba74"/>
+      <text x="215" y="26" font-size="12" font-weight="bold">D</text>
+      <path d="M235 50 C220 58 223 86 244 86 C256 86 258 72 250 68" stroke="#92400e" stroke-width="10" fill="none" stroke-linecap="round"/>
+    </svg>`,
+    'r17_fig1': `<svg viewBox="0 0 260 120" width="240" height="110">
+      <rect width="260" height="120" rx="12" fill="#eff6ff"/>
+      <rect x="75" y="45" width="110" height="8" rx="2" fill="#93c5fd" stroke="#2563eb"/>
+      <ellipse cx="130" cy="44" rx="12" ry="3" fill="#38bdf8"/>
+      <path d="M122 88 Q130 60 138 88 Z" fill="#f97316"/>
+      <rect x="115" y="88" width="30" height="22" rx="4" fill="#e2e8f0" stroke="#64748b"/>
+      <text x="14" y="22" font-size="12" font-weight="bold" fill="#1e40af">図1（スライドガラス上の水溶液を加熱）</text>
+    </svg>`,
+    'r17_fig2': `<svg viewBox="0 0 260 125" width="240" height="115">
+      <rect width="260" height="125" rx="12" fill="#eff6ff"/>
+      <rect x="85" y="55" width="90" height="55" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+      <rect x="108" y="45" width="8" height="45" fill="#475569"/>
+      <rect x="144" y="45" width="8" height="45" fill="#475569"/>
+      <polyline points="112,45 112,22 148,22 148,45" fill="none" stroke="#334155" stroke-width="2"/>
+      <circle cx="130" cy="22" r="9" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+      <text x="14" y="20" font-size="11" font-weight="bold" fill="#1e40af">図2（電極板と豆電球の回路）</text>
+    </svg>`,
+    'r18_fig1': `<svg viewBox="0 0 260 110" width="240" height="100">
+      <rect width="260" height="110" rx="12" fill="#fff7ed"/>
+      <line x1="130" y1="15" x2="130" y2="55" stroke="#475569" stroke-width="2"/>
+      <rect x="35" y="55" width="190" height="10" rx="4" fill="#f59e0b" stroke="#b45309" stroke-width="2"/>
+      <circle cx="130" cy="55" r="4" fill="#dc2626"/>
+      <text x="14" y="22" font-size="12" font-weight="bold" fill="#9a3412">図1（中央を糸でつるした一様な棒）</text>
+    </svg>`,
+    'r18_fig6': `<svg viewBox="0 0 280 120" width="260" height="110">
+      <rect width="280" height="120" rx="12" fill="#fff7ed"/>
+      <polygon points="140,58 128,98 152,98" fill="#64748b"/>
+      <rect x="20" y="50" width="240" height="8" rx="3" fill="#fb923c" stroke="#c2410c" stroke-width="1.5"/>
+      <circle cx="140" cy="54" r="4" fill="#dc2626"/>
+      <text x="14" y="22" font-size="12" font-weight="bold" fill="#9a3412">図6（てこ実験器）</text>
+    </svg>`
+  };
+  return svgs[figKey] || '';
+}
+
+/* =========================================================================
+   5. HOME SCREEN RENDERING
+   ========================================================================= */
+let roundFilter = 'all';
+let statusFilter = 'all';
+
+function getFilteredQuestionsForGroup(group) {
+  const allQ = getQuestions();
+  let list = allQ.filter(q => {
+    if (roundFilter !== 'all' && q.round !== roundFilter) return false;
+    if (group.isChallenge) return true;
+    if (group.filterType) return q.type === group.filterType;
+    return q.cat === group.id;
+  });
+
+  if (statusFilter === 'unmastered') {
+    list = list.filter(q => {
+      const p = getUserProgress(q.id);
+      return !p.q4 || !p.hw;
+    });
+  } else if (statusFilter === 'reviewed') {
+    list = list.filter(q => {
+      const p = getUserProgress(q.id);
+      return p.q4 === 'reviewed' || p.hw === 'reviewed';
+    });
+  }
+  return list;
+}
+
+function renderHome() {
+  const user = getCurrentUser();
+  const allQ = getQuestions();
+  document.getElementById('homeUserAvatar').textContent = user.icon;
+  document.getElementById('homeUserName').textContent = user.name;
+  document.getElementById('homeTotalPt').textContent = user.score || 0;
+  document.getElementById('homeTotalAll1').textContent = allQ.length;
+  document.getElementById('homeTotalAll2').textContent = allQ.length;
+
+  let totalQ4 = 0, totalHw = 0;
+  allQ.forEach(q => {
+    const p = getUserProgress(q.id);
+    if (p.q4 === 'good' || p.q4 === 'reviewed') totalQ4++;
+    if (p.hw === 'good' || p.hw === 'reviewed') totalHw++;
+  });
+  document.getElementById('homeTotalQ4').textContent = totalQ4;
+  document.getElementById('homeTotalHw').textContent = totalHw;
+
+  const grid = document.getElementById('groupGrid');
+  grid.innerHTML = '';
+
+  CATEGORY_GROUPS.forEach(g => {
+    if (roundFilter !== 'all' && g.round !== 'all' && g.round !== roundFilter) return;
+    const items = getFilteredQuestionsForGroup(g);
+    const total = items.length;
+    let q4Good = 0, q4Rev = 0, hwGood = 0, hwRev = 0;
+    items.forEach(q => {
+      const p = getUserProgress(q.id);
+      if (p.q4 === 'good') q4Good++;
+      else if (p.q4 === 'reviewed') q4Rev++;
+      if (p.hw === 'good') hwGood++;
+      else if (p.hw === 'reviewed') hwRev++;
+    });
+    const q4Un = Math.max(0, total - q4Good - q4Rev);
+    const hwUn = Math.max(0, total - hwGood - hwRev);
+    const denom = total || 1;
+
+    const card = document.createElement('div');
+    card.className = 'group-card' + (g.isChallenge ? ' challenge-card' : '');
+    card.innerHTML = `
+      <div class="group-header">
+        <div class="group-title">${g.title}</div>
+        <span class="group-count-badge">全${total}問${total > 22 ? '（最大22問）' : ''}</span>
+      </div>
+      <div class="mode-row">
+        <div class="mode-label">⚡ 4たく</div>
+        <div class="bar-area">
+          <div class="stacked-bar">
+            <div class="bar-seg-good" style="width:${(q4Good/denom)*100}%"></div>
+            <div class="bar-seg-reviewed" style="width:${(q4Rev/denom)*100}%"></div>
+            <div class="bar-seg-unplayed" style="width:${(q4Un/denom)*100}%"></div>
+          </div>
+          <div class="bar-numbers">
+            <span>💮${q4Good}</span>
+            <span>⭕${q4Rev}</span>
+            <span>未${q4Un}</span>
+          </div>
+        </div>
+        <button class="start-mini-btn" data-action="startStudy" data-group="${g.id}" data-mode="q4" ${total===0?'disabled':''}>▶ 4たく</button>
+      </div>
+      <div class="mode-row">
+        <div class="mode-label">✍️ 手書き</div>
+        <div class="bar-area">
+          <div class="stacked-bar">
+            <div class="bar-seg-good" style="width:${(hwGood/denom)*100}%"></div>
+            <div class="bar-seg-reviewed" style="width:${(hwRev/denom)*100}%"></div>
+            <div class="bar-seg-unplayed" style="width:${(hwUn/denom)*100}%"></div>
+          </div>
+          <div class="bar-numbers">
+            <span>💮${hwGood}</span>
+            <span>⭕${hwRev}</span>
+            <span>未${hwUn}</span>
+          </div>
+        </div>
+        <button class="start-mini-btn hw-btn" data-action="startStudy" data-group="${g.id}" data-mode="hw" ${total===0?'disabled':''}>▶ 手書き</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* =========================================================================
+   6. STUDY SESSION (4-CHOICE & 2-LAYER HANDWRITING)
+   ========================================================================= */
+let session = {
+  groupTitle: '',
+  mode: 'q4', // 'q4' | 'hw'
+  queue: [],
+  idx: 0,
+  isRetry: false,
+  q4Results: {}, // qId -> true/false
+  hwDrafts: {},  // qId -> { dataUrl, grade: null|'good'|'reviewed'|'later' }
+  answeredCurrent: false
+};
+
+function startStudy(groupId, mode, customQueue = null, customTitle = null, isRetry = false) {
+  ensureAudio();
+  const group = CATEGORY_GROUPS.find(g => g.id === groupId) || CATEGORY_GROUPS[0];
+  if (typeof group.track === 'number') {
+    currentMelodyTrack = group.track;
+    document.getElementById('bgmTrackSelect').value = String(currentMelodyTrack);
+    if (bgmEnabled) startBgmLoop();
+  }
+
+  let list = customQueue || getFilteredQuestionsForGroup(group);
+  if (!customQueue && list.length > 22) {
+    // Prioritize unmastered first, then cap at 22
+    const un = list.filter(q => {
+      const p = getUserProgress(q.id);
+      return mode === 'q4' ? !p.q4 : !p.hw;
+    });
+    const done = list.filter(q => !un.includes(q));
+    list = [...un, ...done].slice(0, 22);
+  }
+  if (list.length === 0) return;
+
+  session = {
+    groupTitle: customTitle || group.title,
+    mode,
+    queue: list,
+    idx: 0,
+    isRetry,
+    q4Results: {},
+    hwDrafts: {},
+    answeredCurrent: false
+  };
+
+  showView('studyView');
+  document.getElementById('studyGroupTitle').textContent = session.groupTitle;
+  document.getElementById('studyModeBadge').textContent = mode === 'q4' ? '⚡ 4たくクイズ' : '✍️ 手書きノート';
+  renderCurrentQuestion();
+}
+
+function renderCurrentQuestion() {
+  const q = session.queue[session.idx];
+  session.answeredCurrent = false;
+  document.getElementById('studyCounter').textContent = `${session.idx + 1} / ${session.queue.length}`;
+
+  const charIdx = (q.no || session.idx) % CHAR_ARCHETYPES.length;
+  const charData = CHAR_ARCHETYPES[charIdx];
+  const speech = ENCOURAGE_LINES[(q.no + session.idx) % ENCOURAGE_LINES.length];
+
+  const customImg = appState.customFigures[q.id];
+  const svgHtml = getDiagramSvg(q.figKey);
+  let figSection = '';
+  if (customImg || svgHtml) {
+    figSection = `
+      <div class="figure-box">
+        ${customImg ? `<img src="${customImg}" alt="問題図">` : svgHtml}
+        <div class="figure-caption">
+          <span>${q.figNote || '参考図'}</span>
+          <label class="upload-mini-label">📷 画像を差し替え<input type="file" accept="image/*" style="display:none;" onchange="handleFigureUpload(event, '${q.id}')"></label>
+        </div>
+      </div>
+    `;
+  } else {
+    figSection = `
+      <div style="text-align:right;margin-bottom:8px;">
+        <label class="upload-mini-label">📷 テキスト写真をアップ<input type="file" accept="image/*" style="display:none;" onchange="handleFigureUpload(event, '${q.id}')"></label>
+      </div>
+    `;
+  }
+
+  const area = document.getElementById('questionArea');
+  if (session.mode === 'q4') {
+    const shuffled = [...q.choices].sort(() => Math.random() - 0.5);
+    area.innerHTML = `
+      <div class="source-tag">${q.sourceLabel}</div>
+      <div class="cat-tag">${q.round}・${q.unit}（${q.type}）</div>
+      <div class="char-box">
+        <div class="char-avatar">${getCharSvg(q.no || session.idx)}</div>
+        <div class="char-speech">
+          <div class="char-name">${charData.name}</div>
+          <div class="char-msg">「${speech}」</div>
+        </div>
+      </div>
+      <div class="question-text">${escapeHtml(q.q4)}</div>
+      ${figSection}
+      <div class="choices-grid" id="choicesGrid">
+        ${shuffled.map((ch, i) => `
+          <button class="choice-btn" data-action="answerQ4" data-choice="${escapeHtml(ch)}">
+            <span style="background:#ffedd5;color:#c2410c;padding:2px 8px;border-radius:8px;font-size:0.85rem;">${i+1}</span>
+            <span>${escapeHtml(ch)}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div id="q4Feedback" class="feedback-box hidden"></div>
+    `;
+  } else {
+    area.innerHTML = `
+      <div class="source-tag">${q.sourceLabel}</div>
+      <div class="cat-tag">${q.round}・${q.unit}（${q.type}）</div>
+      <div class="char-box">
+        <div class="char-avatar">${getCharSvg(q.no || session.idx)}</div>
+        <div class="char-speech">
+          <div class="char-name">${charData.name}</div>
+          <div class="char-msg">「Apple Pencilや指で書いて『✨ かけた！』を押してね！」</div>
+        </div>
+      </div>
+      <div class="question-text">${escapeHtml(q.qHw)}</div>
+      ${figSection}
+      <div class="hw-toolbar">
+        <div class="hw-tools-left">
+          <button id="penToolBtn" class="tool-btn active" data-action="setHwTool" data-tool="pen">✏️ えんぴつ</button>
+          <button id="eraserToolBtn" class="tool-btn" data-action="setHwTool" data-tool="eraser">🧽 けしごむ</button>
+          <button id="palmToggleBtn" class="tool-btn" data-action="togglePalm">✋ パームレスト: OFF</button>
+          <button id="undoHwBtn" class="tool-btn" data-action="undoHw">↩️ 1かくもどす</button>
+          <button id="clearHwBtn" class="tool-btn" data-action="clearHw">🗑️ ぜんぶ消す</button>
+        </div>
+        <div class="hw-tools-right">
+          <button id="kaketaBtn" class="kaketa-btn" data-action="pressKaketa">✨ かけた！</button>
+        </div>
+      </div>
+      <div id="canvasStage" class="canvas-stage">
+        <canvas id="guideCanvas"></canvas>
+        <canvas id="drawCanvas"></canvas>
+      </div>
+      <div id="hwAnswerReveal" class="feedback-box hidden">
+        <div class="feedback-title">📖 正解はこれだよ！あってたかな？（教科書体で見くらべよう）</div>
+        <div class="kyokasho-text">${escapeHtml(q.ans)}</div>
+        <div class="feedback-exp">${escapeHtml(q.exp)}</div>
+        <button class="next-action-btn" data-action="nextHwQuestion">つぎの問題へ ▶</button>
+      </div>
+    `;
+    initTwoLayerCanvas();
+  }
+}
+
+function handleAnswerQ4(choice) {
+  if (session.answeredCurrent) return;
+  session.answeredCurrent = true;
+  const q = session.queue[session.idx];
+  const isOk = choice === q.ans;
+  session.q4Results[q.id] = isOk;
+
+  const btns = document.querySelectorAll('#choicesGrid .choice-btn');
+  btns.forEach(b => {
+    b.disabled = true;
+    const val = b.getAttribute('data-choice');
+    if (val === q.ans) b.classList.add('correct');
+    else if (val === choice && !isOk) b.classList.add('wrong');
+  });
+
+  const prog = getUserProgress(q.id);
+  const user = getCurrentUser();
+  if (isOk) {
+    playSfx('correct');
+    launchConfetti();
+    if (session.isRetry || prog.q4 === 'reviewed') {
+      prog.q4 = 'reviewed';
+    } else if (!prog.q4) {
+      prog.q4 = 'good';
+    }
+    user.score = (user.score || 0) + 100;
+  } else {
+    playSfx('wrong');
+  }
+  saveState();
+
+  const fb = document.getElementById('q4Feedback');
+  fb.classList.remove('hidden');
+  fb.innerHTML = `
+    <div class="feedback-title" style="color:${isOk ? '#059669' : '#e11d48'};">
+      ${isOk ? '🎉 せいかい！すごいね！（+100pt）' : `💡 おしい！正解は「${escapeHtml(q.ans)}」だよ`}
+    </div>
+    <div class="feedback-exp">${escapeHtml(q.exp)}</div>
+    <button class="next-action-btn" data-action="nextQ4Question">
+      ${session.idx + 1 < session.queue.length ? 'つぎの問題へ ▶' : '🎊 けっかをみる！'}
+    </button>
+  `;
+}
+
+function nextQ4Question() {
+  if (session.idx + 1 < session.queue.length) {
+    session.idx++;
+    renderCurrentQuestion();
+  } else {
+    showQ4ClearScreen();
+  }
+}
+
+function showQ4ClearScreen() {
+  playSfx('clear');
+  launchConfetti();
+  const total = session.queue.length;
+  const okCount = session.queue.filter(q => session.q4Results[q.id]).length;
+  const wrongQs = session.queue.filter(q => !session.q4Results[q.id]);
+
+  showView('clearView');
+  document.getElementById('clearTitle').textContent = `🎉 おめでとう！${total}問中 ${okCount}問できたよ！`;
+  document.getElementById('clearSub').textContent = wrongQs.length === 0
+    ? 'パーフェクト達成！バッチリ覚えているね！'
+    : `あと ${wrongQs.length}問 見直すとパーフェクトになるよ！`;
+
+  const act = document.getElementById('clearActions');
+  act.innerHTML = `
+    ${wrongQs.length > 0 ? `<button class="start-mini-btn" style="padding:12px 18px;font-size:0.95rem;" data-action="retryWrongQ4">🔥 まちがえた${wrongQs.length}問をもう一度やる！</button>` : ''}
+    <button class="pill-btn" style="padding:12px 18px;font-size:0.95rem;" data-action="goHome">🏠 トップへ戻る</button>
+  `;
+  window._lastWrongQ4 = wrongQs;
+}
+
+/* =========================================================================
+   7. TWO-LAYER HANDWRITING CANVAS (ResizeObserver + requestAnimationFrame)
+   ========================================================================= */
+let hwTool = 'pen';
+let palmRestOn = false;
+let hwLocked = false;
+let strokes = [];
+let currentStroke = null;
+let canvasResizeObserver = null;
+
+function initTwoLayerCanvas() {
+  hwTool = 'pen';
+  hwLocked = false;
+  strokes = [];
+  currentStroke = null;
+
+  const stage = document.getElementById('canvasStage');
+  const guide = document.getElementById('guideCanvas');
+  const draw = document.getElementById('drawCanvas');
+  if (!stage || !guide || !draw) return;
+
+  function resizeCanvases() {
+    requestAnimationFrame(() => {
+      const rect = stage.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const dpr = window.devicePixelRatio || 1;
+      guide.width = rect.width * dpr;
+      guide.height = rect.height * dpr;
+      draw.width = rect.width * dpr;
+      draw.height = rect.height * dpr;
+
+      const gCtx = guide.getContext('2d');
+      gCtx.scale(dpr, dpr);
+      gCtx.clearRect(0, 0, rect.width, rect.height);
+      // Thin soft gray dashed crosslines on background guide layer
+      gCtx.strokeStyle = '#d6d3d1';
+      gCtx.lineWidth = 1;
+      gCtx.setLineDash([6, 6]);
+      gCtx.beginPath();
+      gCtx.moveTo(0, rect.height / 2);
+      gCtx.lineTo(rect.width, rect.height / 2);
+      gCtx.moveTo(rect.width / 2, 0);
+      gCtx.lineTo(rect.width / 2, rect.height);
+      gCtx.stroke();
+
+      redrawStrokes();
+    });
+  }
+
+  if (canvasResizeObserver) canvasResizeObserver.disconnect();
+  canvasResizeObserver = new ResizeObserver(resizeCanvases);
+  canvasResizeObserver.observe(stage);
+  resizeCanvases();
+
+  function getPos(e) {
+    const rect = draw.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  draw.onpointerdown = (e) => {
+    if (hwLocked) return;
+    if (palmRestOn && e.pointerType !== 'pen') return;
+    e.preventDefault();
+    draw.setPointerCapture(e.pointerId);
+    const pt = getPos(e);
+    currentStroke = { tool: hwTool, points: [pt] };
+    strokes.push(currentStroke);
+    redrawStrokes();
+  };
+
+  draw.onpointermove = (e) => {
+    if (!currentStroke || hwLocked) return;
+    if (palmRestOn && e.pointerType !== 'pen') return;
+    e.preventDefault();
+    currentStroke.points.push(getPos(e));
+    redrawStrokes();
+  };
+
+  draw.onpointerup = (e) => {
+    if (!currentStroke) return;
+    currentStroke = null;
+  };
+}
+
+function redrawStrokes() {
+  const stage = document.getElementById('canvasStage');
+  const draw = document.getElementById('drawCanvas');
+  if (!stage || !draw) return;
+  const rect = stage.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const ctx = draw.getContext('2d');
+  ctx.save();
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, rect.width, rect.height);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  strokes.forEach(st => {
+    if (!st.points.length) return;
+    ctx.beginPath();
+    if (st.tool === 'eraser') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.lineWidth = 22;
+    } else {
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.strokeStyle = '#1e293b';
+      ctx.lineWidth = 4;
+    }
+    ctx.moveTo(st.points[0].x, st.points[0].y);
+    for (let i = 1; i < st.points.length; i++) {
+      ctx.lineTo(st.points[i].x, st.points[i].y);
+    }
+    if (st.points.length === 1) {
+      ctx.lineTo(st.points[0].x + 0.1, st.points[0].y + 0.1);
+    }
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function captureHandwritingDataUrl() {
+  const draw = document.getElementById('drawCanvas');
+  if (!draw) return '';
+  const tmp = document.createElement('canvas');
+  tmp.width = 360;
+  tmp.height = 140;
+  const tctx = tmp.getContext('2d');
+  tctx.fillStyle = '#ffffff';
+  tctx.fillRect(0, 0, tmp.width, tmp.height);
+  tctx.drawImage(draw, 0, 0, tmp.width, tmp.height);
+  return tmp.toDataURL('image/jpeg', 0.65);
+}
+
+function pressKaketa() {
+  if (hwLocked) return;
+  hwLocked = true;
+  playSfx('kaketa');
+
+  const stage = document.getElementById('canvasStage');
+  if (stage) stage.classList.add('locked');
+  ['penToolBtn','eraserToolBtn','undoHwBtn','clearHwBtn','kaketaBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = true;
+  });
+
+  const q = session.queue[session.idx];
+  const imgData = captureHandwritingDataUrl();
+  session.hwDrafts[q.id] = { dataUrl: imgData, grade: null };
+
+  const rev = document.getElementById('hwAnswerReveal');
+  if (rev) rev.classList.remove('hidden');
+}
+
+function nextHwQuestion() {
+  if (session.idx + 1 < session.queue.length) {
+    session.idx++;
+    renderCurrentQuestion();
+  } else {
+    openBatchGradingSheet();
+  }
+}
+
+/* =========================================================================
+   8. BATCH GRADING SHEET (Default Unselected -> できた / 見直す / またあとで)
+   ========================================================================= */
+function openBatchGradingSheet() {
+  showView('batchGradeView');
+  const grid = document.getElementById('batchGrid');
+  grid.innerHTML = '';
+
+  session.queue.forEach((q, i) => {
+    const draft = session.hwDrafts[q.id] || { dataUrl: '', grade: null };
+    const card = document.createElement('div');
+    card.id = `batchCard_${q.id}`;
+    card.className = 'batch-card';
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;font-weight:800;color:#78716c;">
+        <span>問${i+1}（${q.sourceLabel}）</span>
+      </div>
+      <div style="font-size:0.86rem;font-weight:800;margin:4px 0;">${escapeHtml(q.qHw)}</div>
+      <div class="batch-img-wrap">
+        ${draft.dataUrl ? `<img src="${draft.dataUrl}" alt="手書き">` : '<span style="color:#a8a29e;font-size:0.8rem;">（未記入）</span>'}
+      </div>
+      <div class="kyokasho-text" style="font-size:1.3rem;padding:6px;">${escapeHtml(q.ans)}</div>
+      <div class="stamp-row">
+        <button class="stamp-btn" data-action="setBatchGrade" data-qid="${q.id}" data-grade="good">💮 できた</button>
+        <button class="stamp-btn" data-action="setBatchGrade" data-qid="${q.id}" data-grade="reviewed">⭕ 見直す</button>
+        <button class="stamp-btn" data-action="setBatchGrade" data-qid="${q.id}" data-grade="later">🔥 またあとで</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+function setBatchGrade(qId, grade) {
+  if (!session.hwDrafts[qId]) session.hwDrafts[qId] = { dataUrl: '', grade: null };
+  session.hwDrafts[qId].grade = grade;
+
+  const card = document.getElementById(`batchCard_${qId}`);
+  if (!card) return;
+  card.classList.remove('graded-good', 'graded-reviewed', 'graded-later');
+  card.classList.add(`graded-${grade}`);
+
+  card.querySelectorAll('.stamp-btn').forEach(btn => {
+    btn.classList.remove('selected-good', 'selected-reviewed', 'selected-later');
+    if (btn.getAttribute('data-grade') === grade) {
+      btn.classList.add(`selected-${grade}`);
+    }
+  });
+}
+
+function finishBatchGrading() {
+  const ungraded = session.queue.filter(q => !session.hwDrafts[q.id] || !session.hwDrafts[q.id].grade);
+  if (ungraded.length > 0) {
+    alert(`まだまるつけしていない問題が ${ungraded.length}問 あるよ！すべて選んでね。`);
+    return;
+  }
+
+  const user = getCurrentUser();
+  let okCount = 0;
+  const reviewQs = [];
+  const laterQs = [];
+
+  session.queue.forEach(q => {
+    const draft = session.hwDrafts[q.id];
+    const prog = getUserProgress(q.id);
+    if (draft.dataUrl) prog.hwImg = draft.dataUrl;
+
+    if (draft.grade === 'good') {
+      prog.hw = session.isRetry ? 'reviewed' : 'good';
+      okCount++;
+      user.score = (user.score || 0) + 150;
+    } else if (draft.grade === 'reviewed') {
+      prog.hw = 'reviewed';
+      reviewQs.push(q);
+      user.score = (user.score || 0) + 100;
+    } else {
+      laterQs.push(q);
+    }
+  });
+
+  saveState();
+  playSfx('clear');
+  launchConfetti();
+
+  window._lastHwReviewQs = reviewQs;
+  window._lastHwLaterQs = laterQs;
+
+  showView('clearView');
+  document.getElementById('clearTitle').textContent = `🎉 手書きまるつけ完了！${session.queue.length}問中 ${okCount}問できたよ！`;
+  document.getElementById('clearSub').textContent = '書いた字とおてほんを見くらべてしっかり定着できたね！';
+
+  const act = document.getElementById('clearActions');
+  act.innerHTML = `
+    ${reviewQs.length > 0 ? `<button class="start-mini-btn hw-btn" style="padding:12px 16px;font-size:0.92rem;" data-action="retryHwReview">⭕ 「見直す」にした${reviewQs.length}問をもう一度とく！</button>` : ''}
+    ${laterQs.length > 0 ? `<button class="start-mini-btn" style="padding:12px 16px;font-size:0.92rem;" data-action="retryHwLater">🔥 「またあとで」にした${laterQs.length}問をもう一度とく！</button>` : ''}
+    <button class="pill-btn" style="padding:12px 18px;font-size:0.95rem;" data-action="goHome">🏠 トップへ戻る</button>
+  `;
+}
+
+/* =========================================================================
+   9. PARENT MODE (FULLSCREEN SCROLL, DUAL SORT, MATRIX, EDITOR, USERS)
+   ========================================================================= */
+let parentTab = 'progress';
+let parentSort = 'cat';
+
+function renderParentMode() {
+  showView('parentView');
+  renderParentProgress();
+  renderParentEditor();
+  renderParentUsers();
+}
+
+function renderParentProgress() {
+  const allQ = getQuestions();
+  let q4Done = 0, hwDone = 0, bothDone = 0;
+  allQ.forEach(q => {
+    const p = getUserProgress(q.id);
+    const ok4 = p.q4 === 'good' || p.q4 === 'reviewed';
+    const okH = p.hw === 'good' || p.hw === 'reviewed';
+    if (ok4) q4Done++;
+    if (okH) hwDone++;
+    if (ok4 && okH) bothDone++;
+  });
+
+  document.getElementById('parentSummaryCards').innerHTML = `
+    <div class="sum-box"><div style="font-size:0.78rem;font-weight:800;">⚡ 4たくできた</div><div style="font-size:1.35rem;font-weight:900;color:#ea580c;">${q4Done} / ${allQ.length}</div></div>
+    <div class="sum-box"><div style="font-size:0.78rem;font-weight:800;">✍️ 手書きできた</div><div style="font-size:1.35rem;font-weight:900;color:#0284c7;">${hwDone} / ${allQ.length}</div></div>
+    <div class="sum-box"><div style="font-size:0.78rem;font-weight:800;">👑 両方クリア</div><div style="font-size:1.35rem;font-weight:900;color:#db2777;">${bothDone} / ${allQ.length}</div></div>
+    <div class="sum-box"><div style="font-size:0.78rem;font-weight:800;">⏳ 未完了あり</div><div style="font-size:1.35rem;font-weight:900;color:#57534e;">${allQ.length - bothDone}問</div></div>
+  `;
+
+  let list = [...allQ];
+  if (parentSort === 'cat') {
+    const catOrder = CATEGORY_GROUPS.map(g => g.id);
+    list.sort((a, b) => catOrder.indexOf(a.cat) - catOrder.indexOf(b.cat) || a.no - b.no);
+  } else {
+    const rSel = document.getElementById('pRoundSelect').value;
+    const tSel = document.getElementById('pTypeSelect').value;
+    if (rSel !== 'all') list = list.filter(q => q.round === rSel);
+    if (tSel !== 'all') list = list.filter(q => q.type === tSel);
+    list.sort((a, b) => {
+      if (a.round !== b.round) return a.round.localeCompare(b.round);
+      if (a.type !== b.type) return a.type === '基礎' ? -1 : 1;
+      return a.no - b.no;
+    });
+  }
+
+  const badgeHtml = (st) => {
+    if (st === 'good') return '<span class="status-badge-sm sb-good">💮 できた</span>';
+    if (st === 'reviewed') return '<span class="status-badge-sm sb-rev">⭕ 見直せた</span>';
+    return '<span class="status-badge-sm sb-none">ー まだ</span>';
+  };
+
+  const container = document.getElementById('parentMatrixList');
+  container.innerHTML = list.map(q => {
+    const p = getUserProgress(q.id);
+    const catObj = CATEGORY_GROUPS.find(g => g.id === q.cat);
+    return `
+      <div class="matrix-row">
+        <div style="flex:1;min-width:240px;">
+          <div style="font-size:0.75rem;font-weight:800;color:#9a3412;">${q.sourceLabel} ｜ ${catObj ? catObj.title : q.unit}</div>
+          <div style="font-size:0.88rem;font-weight:800;margin-top:2px;">${escapeHtml(q.q4.slice(0, 58))}${q.q4.length > 58 ? '...' : ''}</div>
+          <div style="font-size:0.78rem;font-weight:900;color:#be123c;">答え：${escapeHtml(q.ans)}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div>⚡4たく: ${badgeHtml(p.q4)}</div>
+          <div>✍️手書き: ${badgeHtml(p.hw)}</div>
+          ${p.hwImg ? `<img src="${p.hwImg}" style="height:36px;border:1px solid #ccc;border-radius:6px;" title="最新の手書き答案">` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderParentEditor() {
+  const kw = (document.getElementById('editorSearchInput')?.value || '').trim().toLowerCase();
+  const list = getQuestions().filter(q => !kw || q.q4.toLowerCase().includes(kw) || q.ans.toLowerCase().includes(kw) || q.sourceLabel.toLowerCase().includes(kw));
+  const container = document.getElementById('parentEditorList');
+  container.innerHTML = list.map(q => `
+    <div class="matrix-row" style="flex-direction:column;align-items:stretch;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-weight:900;font-size:0.85rem;color:#c2410c;">${q.sourceLabel}（${q.round} ${q.type}）</span>
+        <div style="display:flex;gap:6px;">
+          <label class="upload-mini-label">📷 図を差し替え<input type="file" accept="image/*" style="display:none;" onchange="handleFigureUpload(event, '${q.id}')"></label>
+          <button class="pill-btn" style="padding:3px 9px;font-size:0.74rem;color:#dc2626;" data-action="deleteQuestion" data-qid="${q.id}">削除</button>
+        </div>
+      </div>
+      <div style="font-size:0.86rem;font-weight:800;">${escapeHtml(q.q4)}</div>
+      <div style="font-size:0.82rem;font-weight:900;color:#059669;">正解：${escapeHtml(q.ans)}</div>
+    </div>
+  `).join('');
+}
+
+function renderParentUsers() {
+  const container = document.getElementById('parentUsersList');
+  container.innerHTML = appState.users.map(u => `
+    <div class="matrix-row">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1.6rem;">${u.icon}</span>
+        <div>
+          <div style="font-weight:900;">${escapeHtml(u.name)}</div>
+          <div style="font-size:0.78rem;color:#78716c;">累計スコア: ${u.score || 0} pt</div>
+        </div>
+      </div>
+      ${appState.users.length > 1 ? `<button class="pill-btn" style="color:#dc2626;" data-action="deleteUser" data-uid="${u.id}">削除</button>` : '<span style="font-size:0.76rem;color:#78716c;">メインユーザー</span>'}
+    </div>
+  `).join('');
+}
+
+/* =========================================================================
+   10. RANKING MODAL & IMAGE UPLOAD HELPER
+   ========================================================================= */
+let selectedNewIcon = AVATAR_ICONS[0];
+
+function openRankingModal() {
+  const listEl = document.getElementById('rankingList');
+  const sorted = [...appState.users].sort((a, b) => (b.score || 0) - (a.score || 0));
+  const medals = ['🥇','🥈','🥉'];
+  listEl.innerHTML = sorted.map((u, idx) => `
+    <div class="rank-row" data-action="selectPlayer" data-uid="${u.id}">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:1.2rem;font-weight:900;width:28px;">${medals[idx] || (idx+1)+'位'}</span>
+        <span style="font-size:1.5rem;">${u.icon}</span>
+        <span style="font-weight:900;font-size:1rem;">${escapeHtml(u.name)}</span>
+      </div>
+      <div style="font-weight:900;color:#ea580c;">${u.score || 0} pt ▶</div>
+    </div>
+  `).join('');
+
+  const iconGrid = document.getElementById('iconPickerGrid');
+  iconGrid.innerHTML = AVATAR_ICONS.map(ic => `
+    <button class="icon-opt ${ic === selectedNewIcon ? 'active' : ''}" data-action="pickIcon" data-icon="${ic}">${ic}</button>
+  `).join('');
+
+  document.getElementById('rankingModal').classList.remove('hidden');
+}
+
+function handleFigureUpload(event, qId) {
+  const file = event.target.files && event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxW = 560;
+      const scale = Math.min(1, maxW / img.width);
+      canvas.width = img.width * scale;
+      canvas.height = img.height * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      appState.customFigures[qId] = canvas.toDataURL('image/jpeg', 0.72);
+      saveState();
+      if (!document.getElementById('studyView').classList.contains('hidden')) {
+        renderCurrentQuestion();
+      }
+      renderParentEditor();
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* =========================================================================
+   11. EVENT DELEGATION & NAVIGATION
+   ========================================================================= */
+function showView(viewId) {
+  ['homeView','studyView','batchGradeView','clearView','parentView'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById(viewId).classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+document.addEventListener('click', (e) => {
+  const target = e.target.closest('[data-action]');
+  if (!target) return;
+  const action = target.getAttribute('data-action');
+
+  if (action === 'goHome') {
+    showView('homeView');
+    renderHome();
+  } else if (action === 'openRanking') {
+    openRankingModal();
+  } else if (action === 'closeRanking') {
+    document.getElementById('rankingModal').classList.add('hidden');
+  } else if (action === 'selectPlayer') {
+    appState.currentUserId = target.getAttribute('data-uid');
+    saveState();
+    document.getElementById('rankingModal').classList.add('hidden');
+    showView('homeView');
+    renderHome();
+  } else if (action === 'pickIcon') {
+    selectedNewIcon = target.getAttribute('data-icon');
+    openRankingModal();
+  } else if (action === 'addPlayer') {
+    const nameInput = document.getElementById('newPlayerName');
+    const name = (nameInput.value || '').trim();
+    if (!name) return;
+    const uid = 'u_' + Date.now();
+    appState.users.push({ id: uid, name, icon: selectedNewIcon, score: 0 });
+    appState.currentUserId = uid;
+    nameInput.value = '';
+    saveState();
+    openRankingModal();
+    renderHome();
+  } else if (action === 'toggleBgm') {
+    bgmEnabled = !bgmEnabled;
+    const btn = document.getElementById('bgmToggleBtn');
+    btn.textContent = bgmEnabled ? '🎵 BGM: ON' : '🔇 BGM: OFF';
+    btn.classList.toggle('active-bgm', bgmEnabled);
+    if (bgmEnabled) { ensureAudio(); startBgmLoop(); }
+    else stopBgmLoop();
+  } else if (action === 'setRoundFilter') {
+    roundFilter = target.getAttribute('data-val');
+    document.querySelectorAll('[data-action="setRoundFilter"]').forEach(b => b.classList.toggle('active', b === target));
+    renderHome();
+  } else if (action === 'setStatusFilter') {
+    statusFilter = target.getAttribute('data-val');
+    document.querySelectorAll('[data-action="setStatusFilter"]').forEach(b => b.classList.toggle('active', b === target));
+    renderHome();
+  } else if (action === 'startStudy') {
+    startStudy(target.getAttribute('data-group'), target.getAttribute('data-mode'));
+  } else if (action === 'answerQ4') {
+    handleAnswerQ4(target.getAttribute('data-choice'));
+  } else if (action === 'nextQ4Question') {
+    nextQ4Question();
+  } else if (action === 'retryWrongQ4') {
+    if (window._lastWrongQ4 && window._lastWrongQ4.length) {
+      startStudy('all_challenge', 'q4', window._lastWrongQ4, '🔥 まちがえた問題の復習', true);
+    }
+  } else if (action === 'setHwTool') {
+    hwTool = target.getAttribute('data-tool');
+    document.getElementById('penToolBtn').classList.toggle('active', hwTool === 'pen');
+    document.getElementById('eraserToolBtn').classList.toggle('active', hwTool === 'eraser');
+  } else if (action === 'togglePalm') {
+    palmRestOn = !palmRestOn;
+    const btn = document.getElementById('palmToggleBtn');
+    btn.textContent = palmRestOn ? '✋ パームレスト: ON' : '✋ パームレスト: OFF';
+    btn.classList.toggle('active', palmRestOn);
+  } else if (action === 'undoHw') {
+    if (!hwLocked && strokes.length > 0) {
+      strokes.pop();
+      redrawStrokes();
+    }
+  } else if (action === 'clearHw') {
+    if (!hwLocked) {
+      strokes = [];
+      redrawStrokes();
+    }
+  } else if (action === 'pressKaketa') {
+    pressKaketa();
+  } else if (action === 'nextHwQuestion') {
+    nextHwQuestion();
+  } else if (action === 'setBatchGrade') {
+    setBatchGrade(target.getAttribute('data-qid'), target.getAttribute('data-grade'));
+  } else if (action === 'finishBatchGrading') {
+    finishBatchGrading();
+  } else if (action === 'retryHwReview') {
+    if (window._lastHwReviewQs && window._lastHwReviewQs.length) {
+      startStudy('all_challenge', 'hw', window._lastHwReviewQs, '⭕ 「見直す」手書き再挑戦', true);
+    }
+  } else if (action === 'retryHwLater') {
+    if (window._lastHwLaterQs && window._lastHwLaterQs.length) {
+      startStudy('all_challenge', 'hw', window._lastHwLaterQs, '🔥 「またあとで」手書き再挑戦', true);
+    }
+  } else if (action === 'openParentPin') {
+    document.getElementById('pinInput').value = '';
+    document.getElementById('pinModal').classList.remove('hidden');
+  } else if (action === 'closePinModal') {
+    document.getElementById('pinModal').classList.add('hidden');
+  } else if (action === 'submitPin') {
+    const val = document.getElementById('pinInput').value;
+    if (val === appState.parentPin) {
+      document.getElementById('pinModal').classList.add('hidden');
+      renderParentMode();
+    } else {
+      alert('パスワードがちがいます（初期値: 0000）');
+    }
+  } else if (action === 'setParentTab') {
+    parentTab = target.getAttribute('data-val');
+    ['pTabProgress','pTabEditor','pTabUsers'].forEach(id => document.getElementById(id).classList.remove('active'));
+    target.classList.add('active');
+    document.getElementById('parentProgressPane').classList.toggle('hidden', parentTab !== 'progress');
+    document.getElementById('parentEditorPane').classList.toggle('hidden', parentTab !== 'editor');
+    document.getElementById('parentUsersPane').classList.toggle('hidden', parentTab !== 'users');
+  } else if (action === 'setParentSort') {
+    parentSort = target.getAttribute('data-val');
+    document.getElementById('pSortCatBtn').classList.toggle('active', parentSort === 'cat');
+    document.getElementById('pSortTextBtn').classList.toggle('active', parentSort === 'text');
+    document.getElementById('pTextFilterBox').classList.toggle('hidden', parentSort !== 'text');
+    renderParentProgress();
+  } else if (action === 'addNewQuestion') {
+    const qText = document.getElementById('newQText').value.trim();
+    const ans = document.getElementById('newQAns').value.trim();
+    if (!qText || !ans) {
+      alert('問題文と正解を入力してください。');
+      return;
+    }
+    const round = document.getElementById('newQRound').value;
+    const type = document.getElementById('newQType').value;
+    const cat = document.getElementById('newQCat').value;
+    const sourceLabel = document.getElementById('newQSource').value.trim() || `${round} ${type} 追加`;
+    const d1 = document.getElementById('newQD1').value.trim() || 'ちがう答え1';
+    const d2 = document.getElementById('newQD2').value.trim() || 'ちがう答え2';
+    const d3 = document.getElementById('newQD3').value.trim() || 'ちがう答え3';
+    const exp = document.getElementById('newQExp').value.trim() || 'テキストで復習しよう！';
+    const unitMap = { '第16回': '冬の生物', '第17回': '水溶液の分類', '第18回': '棒のつり合い' };
+
+    const list = [...getQuestions()];
+    list.push({
+      id: 'q_custom_' + Date.now(),
+      no: list.length + 1,
+      round,
+      unit: unitMap[round] || '理科',
+      type,
+      sourceLabel,
+      cat,
+      q4: qText,
+      qHw: qText,
+      ans,
+      choices: [ans, d1, d2, d3],
+      exp,
+      figKey: '',
+      figNote: ''
+    });
+    appState.customQuestions = list;
+    saveState();
+    document.getElementById('newQText').value = '';
+    document.getElementById('newQAns').value = '';
+    renderParentEditor();
+    renderParentProgress();
+    alert('新しい問題を追加しました！');
+  } else if (action === 'deleteQuestion') {
+    const qid = target.getAttribute('data-qid');
+    if (!confirm('この問題を削除しますか？')) return;
+    appState.customQuestions = getQuestions().filter(q => q.id !== qid);
+    saveState();
+    renderParentEditor();
+    renderParentProgress();
+  } else if (action === 'deleteUser') {
+    const uid = target.getAttribute('data-uid');
+    if (!confirm('このプレイヤーと学習履歴を削除しますか？')) return;
+    appState.users = appState.users.filter(u => u.id !== uid);
+    delete appState.progress[uid];
+    if (appState.currentUserId === uid) appState.currentUserId = appState.users[0].id;
+    saveState();
+    renderParentUsers();
+    renderHome();
+  }
+});
+
+document.getElementById('bgmTrackSelect').addEventListener('change', (e) => {
+  currentMelodyTrack = Number(e.target.value) || 0;
+  if (bgmEnabled) { ensureAudio(); startBgmLoop(); }
+});
+document.getElementById('pRoundSelect').addEventListener('change', renderParentProgress);
+document.getElementById('pTypeSelect').addEventListener('change', renderParentProgress);
+
+// Double-tap zoom guard for iPadOS Safari
+let lastTouchEnd = 0;
+document.addEventListener('touchend', (e) => {
+  const now = Date.now();
+  if (now - lastTouchEnd <= 300) {
+    e.preventDefault();
+  }
+  lastTouchEnd = now;
+}, { passive: false });
+
+// Boot
+loadLocalState();
+initFirebase();
+renderHome();
+openRankingModal();
+</script>
+</body>
+</html>
