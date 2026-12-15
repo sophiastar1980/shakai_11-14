@@ -2383,18 +2383,50 @@ function renderParentEditor() {
 
 function renderParentUsers() {
   const container = document.getElementById('parentUsersList');
-  container.innerHTML = appState.users.map(u => `
-    <div class="matrix-row">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="font-size:1.6rem;">${u.icon}</span>
-        <div>
-          <div style="font-weight:900;">${escapeHtml(u.name)}</div>
-          <div style="font-size:0.78rem;color:#78716c;">累計スコア: ${u.score || 0} pt</div>
+  container.innerHTML = appState.users.map((u, idx) => {
+    const isFirst = idx === 0;
+    const isLast = idx === appState.users.length - 1;
+
+    return `
+      <div class="matrix-row">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="font-size:1.6rem;">${u.icon}</span>
+          <div>
+            <div style="font-weight:900;">
+              ${escapeHtml(u.name)}
+              ${isFirst ? '<span style="font-size:0.72rem;background:#ffedd5;color:#c2410c;padding:2px 7px;border-radius:999px;margin-left:4px;">1番目</span>' : ''}
+            </div>
+            <div style="font-size:0.78rem;color:#78716c;">累計スコア: ${u.score || 0} pt</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button type="button" class="pill-btn" style="padding:4px 9px;" ${isFirst ? 'disabled style="padding:4px 9px;opacity:0.35;cursor:not-allowed;"' : ''} onclick="moveParentUser(${idx}, -1)" title="上へ">▲</button>
+          <button type="button" class="pill-btn" style="padding:4px 9px;" ${isLast ? 'disabled style="padding:4px 9px;opacity:0.35;cursor:not-allowed;"' : ''} onclick="moveParentUser(${idx}, 1)" title="下へ">▼</button>
+          ${appState.users.length > 1
+            ? `<button type="button" class="pill-btn" style="color:#dc2626;" data-action="deleteUser" data-uid="${u.id}">削除</button>`
+            : '<span style="font-size:0.76rem;color:#78716c;">メインユーザー</span>'}
         </div>
       </div>
-      ${appState.users.length > 1 ? `<button class="pill-btn" style="color:#dc2626;" data-action="deleteUser" data-uid="${u.id}">削除</button>` : '<span style="font-size:0.76rem;color:#78716c;">メインユーザー</span>'}
-    </div>
-  `).join('');
+    `;
+  }).join('');
+}
+
+function moveParentUser(index, direction) {
+  const targetIndex = index + direction;
+  if (index < 0 || index >= appState.users.length) return;
+  if (targetIndex < 0 || targetIndex >= appState.users.length) return;
+
+  const updated = [...appState.users];
+  const [moved] = updated.splice(index, 1);
+  updated.splice(targetIndex, 0, moved);
+  appState.users = updated;
+
+  // お手元の保存関数があれば呼び出し（例: saveState / saveAppState / syncToCloud など）
+  if (typeof saveState === 'function') saveState();
+  if (typeof saveAll === 'function') saveAll();
+  if (typeof syncToCloud === 'function') syncToCloud();
+
+  renderParentUsers();
 }
 
 /* =========================================================================
