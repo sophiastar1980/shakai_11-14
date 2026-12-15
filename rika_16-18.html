@@ -923,13 +923,25 @@
 <section id="studyView" class="view-container hidden">
   <div class="study-topbar">
     <div style="display:flex;align-items:center;gap:8px;">
-      <button class="pill-btn" data-action="goHome">◀ もどる</button>
+      <button id="prevQuestionBtn" type="button" class="pill-btn" data-action="prevQuestion">◀ まえの問題</button>
+      <button id="nextQuestionBtn" type="button" class="pill-btn" data-action="nextQuestion" disabled style="opacity:0.45;">▶ つぎの問題</button>
       <span id="studyGroupTitle" style="font-weight:900;font-size:0.98rem;">第16回 冬の草木・花・冬芽</span>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <button id="hintToggleBtn" type="button" class="pill-btn" onclick="toggleHint()">💡 ヒント</button>
       <span id="studyModeBadge" class="progress-pill">⚡ 4たくクイズ</span>
-      <span id="studyCounter" class="progress-pill">1 / 22</span>
+      <div id="studyProgressBox" style="display:flex;align-items:center;gap:8px;background:#fff7ed;border:2px solid #fdba74;border-radius:999px;padding:4px 12px;">
+        <span id="studyCounter" style="font-size:0.86rem;font-weight:900;color:#c2410c;white-space:nowrap;">1 / 22</span>
+        <div style="width:90px;height:10px;background:#ffedd5;border-radius:999px;overflow:hidden;">
+          <div id="studyProgressBar" style="width:0%;height:100%;background:linear-gradient(90deg,#f97316,#ec4899);border-radius:999px;transition:width 0.25s ease;"></div>
+        </div>
+        <span id="studyProgressPct" style="font-size:0.78rem;font-weight:900;color:#9a3412;min-width:34px;text-align:right;">0%</span>
+      </div>
     </div>
+
+  <div id="hintBox" class="hidden" style="background:#fffbeb;border:2px solid #f59e0b;border-radius:16px;padding:10px 14px;margin-bottom:12px;">
+    <div style="font-size:0.82rem;font-weight:900;color:#b45309;margin-bottom:4px;">💡 ヒント</div>
+    <div id="hintText" style="font-size:0.92rem;font-weight:700;color:#44403c;line-height:1.5;"></div>
   </div>
 
   <div id="questionArea" class="question-card"></div>
@@ -1073,7 +1085,7 @@
 <div id="pinModal" class="modal-backdrop hidden">
   <div class="modal-card" style="max-width:340px;text-align:center;">
     <h3 style="margin:0 0 8px;">🔒 親モード パスワード</h3>
-    <p style="font-size:0.82rem;color:#78716c;margin:0 0 12px;">4けたの数字を入力してください（初期値: 0000）</p>
+    <p style="font-size:0.82rem;color:#78716c;margin:0 0 12px;">4けたの数字を入力してください</p>
     <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="0000" style="width:140px;text-align:center;font-size:1.5rem;letter-spacing:0.3em;padding:8px;border-radius:14px;border:2px solid #f97316;margin-bottom:12px;">
     <div style="display:flex;justify-content:center;gap:8px;">
       <button class="pill-btn" data-action="closePinModal">キャンセル</button>
@@ -1746,29 +1758,70 @@ function startStudy(groupId, mode, customQueue = null, customTitle = null, isRet
 function renderCurrentQuestion() {
   const q = session.queue[session.idx];
   session.answeredCurrent = false;
-  document.getElementById('studyCounter').textContent = `${session.idx + 1} / ${session.queue.length}`;
+
+  const totalQ = Array.isArray(session.queue) ? session.queue.length : 0;
+  const currentNum = totalQ > 0 ? session.idx + 1 : 0;
+  const pct = totalQ > 0 ? Math.round((currentNum / totalQ) * 100) : 0;
+
+  const counterEl = document.getElementById('studyCounter');
+  if (counterEl) counterEl.textContent = `${currentNum} / ${totalQ}`;
+
+  const barEl = document.getElementById('studyProgressBar');
+  if (barEl) barEl.style.width = `${pct}%`;
+
+  const pctEl = document.getElementById('studyProgressPct');
+  if (pctEl) pctEl.textContent = `${pct}%`;
+
+  const prevBtn = document.getElementById('prevQuestionBtn');
+  if (prevBtn) {
+    prevBtn.disabled = session.idx <= 0;
+    prevBtn.style.opacity = session.idx <= 0 ? '0.45' : '1';
+  }
+
+  if (typeof updateNextQuestionBtn === 'function') {
+    updateNextQuestionBtn();
+  }
+
+  const hintBox = document.getElementById('hintBox');
+  const hintText = document.getElementById('hintText');
+  const hintBtn = document.getElementById('hintToggleBtn');
+  if (hintBox) {
+    hintBox.classList.add('hidden');
+    hintBox.style.display = 'none';
+  }
+  if (hintText) hintText.textContent = '';
+  if (hintBtn) hintBtn.textContent = '💡 ヒント';
 
   const charIdx = (q.no || session.idx) % CHAR_ARCHETYPES.length;
   const charData = CHAR_ARCHETYPES[charIdx];
   const speech = ENCOURAGE_LINES[(q.no + session.idx) % ENCOURAGE_LINES.length];
 
-  const customImg = appState.customFigures[q.id];
+  const customImgs = getCustomFiguresArray(q.id);
   const svgHtml = getDiagramSvg(q.figKey);
   let figSection = '';
-  if (customImg || svgHtml) {
+
+  if (customImgs.length > 0) {
+    const imgsHtml = customImgs.map((src, i) => `
+      <div style="display:inline-block;margin:4px;">
+        <img src="${src}" alt="問題図${i + 1}" style="max-width:100%;max-height:220px;height:auto;border-radius:12px;display:block;">
+      </div>
+    `).join('');
+
     figSection = `
       <div class="figure-box">
-        ${customImg ? `<img src="${customImg}" alt="問題図">` : svgHtml}
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;">${imgsHtml}</div>
         <div class="figure-caption">
-          <span>${q.figNote || '参考図'}</span>
-          <label class="upload-mini-label">📷 画像を差し替え<input type="file" accept="image/*" style="display:none;" onchange="handleFigureUpload(event, '${q.id}')"></label>
+          <span>${q.figNote || '参考図'}（${customImgs.length}枚）</span>
         </div>
       </div>
     `;
-  } else {
+  } else if (svgHtml) {
     figSection = `
-      <div style="text-align:right;margin-bottom:8px;">
-        <label class="upload-mini-label">📷 テキスト写真をアップ<input type="file" accept="image/*" style="display:none;" onchange="handleFigureUpload(event, '${q.id}')"></label>
+      <div class="figure-box">
+        <div>${svgHtml}</div>
+        <div class="figure-caption">
+          <span>${q.figNote || '参考図'}</span>
+        </div>
       </div>
     `;
   }
@@ -1838,6 +1891,30 @@ function renderCurrentQuestion() {
   }
 }
 
+function toggleHint() {
+  const q = (typeof session !== 'undefined' && session && Array.isArray(session.queue))
+    ? session.queue[session.idx]
+    : null;
+  const hintBox = document.getElementById('hintBox');
+  const hintText = document.getElementById('hintText');
+  const hintBtn = document.getElementById('hintToggleBtn');
+
+  if (!hintBox || !hintText) return;
+
+  const isHidden = hintBox.classList.contains('hidden') || hintBox.style.display === 'none';
+
+  if (isHidden) {
+    hintText.textContent = (q && q.exp) ? q.exp : 'ヒントはありません。';
+    hintBox.classList.remove('hidden');
+    hintBox.style.display = 'block';
+    if (hintBtn) hintBtn.textContent = '💡 ヒントをかくす';
+  } else {
+    hintBox.classList.add('hidden');
+    hintBox.style.display = 'none';
+    if (hintBtn) hintBtn.textContent = '💡 ヒント';
+  }
+}
+
 function handleAnswerQ4(choice) {
   if (session.answeredCurrent) return;
   session.answeredCurrent = true;
@@ -1880,6 +1957,10 @@ function handleAnswerQ4(choice) {
       ${session.idx + 1 < session.queue.length ? 'つぎの問題へ ▶' : '🎊 けっかをみる！'}
     </button>
   `;
+
+  if (typeof updateNextQuestionBtn === 'function') {
+    updateNextQuestionBtn();
+  }
 }
 
 function nextQ4Question() {
@@ -2048,6 +2129,7 @@ function captureHandwritingDataUrl() {
 function pressKaketa() {
   if (hwLocked) return;
   hwLocked = true;
+  session.answeredCurrent = true;
   playSfx('kaketa');
 
   const stage = document.getElementById('canvasStage');
@@ -2063,6 +2145,10 @@ function pressKaketa() {
 
   const rev = document.getElementById('hwAnswerReveal');
   if (rev) rev.classList.remove('hidden');
+
+  if (typeof updateNextQuestionBtn === 'function') {
+    updateNextQuestionBtn();
+  }
 }
 
 function nextHwQuestion() {
@@ -2251,19 +2337,32 @@ function renderParentEditor() {
   const kw = (document.getElementById('editorSearchInput')?.value || '').trim().toLowerCase();
   const list = getQuestions().filter(q => !kw || q.q4.toLowerCase().includes(kw) || q.ans.toLowerCase().includes(kw) || q.sourceLabel.toLowerCase().includes(kw));
   const container = document.getElementById('parentEditorList');
-  container.innerHTML = list.map(q => `
-    <div class="matrix-row" style="flex-direction:column;align-items:stretch;">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <span style="font-weight:900;font-size:0.85rem;color:#c2410c;">${q.sourceLabel}（${q.round} ${q.type}）</span>
-        <div style="display:flex;gap:6px;">
-          <label class="upload-mini-label">📷 図を差し替え<input type="file" accept="image/*" style="display:none;" onchange="handleFigureUpload(event, '${q.id}')"></label>
-          <button class="pill-btn" style="padding:3px 9px;font-size:0.74rem;color:#dc2626;" data-action="deleteQuestion" data-qid="${q.id}">削除</button>
+  container.innerHTML = list.map(q => {
+    const imgs = getCustomFiguresArray(q.id);
+    const thumbsHtml = imgs.length > 0
+      ? `<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${imgs.map((src, i) => `
+          <div style="position:relative;display:inline-block;">
+            <img src="${src}" style="height:56px;border-radius:8px;border:1px solid #fdba74;display:block;">
+            <button type="button" onclick="removeFigureImage('${q.id}', ${i})" style="position:absolute;top:-4px;right:-4px;background:#dc2626;color:#fff;border:none;border-radius:999px;width:18px;height:18px;font-size:0.68rem;font-weight:900;cursor:pointer;line-height:1;">✕</button>
+          </div>
+        `).join('')}</div>`
+      : '';
+
+    return `
+      <div class="matrix-row" style="flex-direction:column;align-items:stretch;">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-weight:900;font-size:0.85rem;color:#c2410c;">${q.sourceLabel}（${q.round} ${q.type}）${imgs.length > 0 ? `・画像${imgs.length}枚` : ''}</span>
+          <div style="display:flex;gap:6px;">
+            <label class="upload-mini-label">📷 図を追加<input type="file" accept="image/*" multiple style="display:none;" onchange="handleFigureUpload(event, '${q.id}')"></label>
+            <button class="pill-btn" style="padding:3px 9px;font-size:0.74rem;color:#dc2626;" data-action="deleteQuestion" data-qid="${q.id}">削除</button>
+          </div>
         </div>
+        <div style="font-size:0.86rem;font-weight:800;">${escapeHtml(q.q4)}</div>
+        <div style="font-size:0.82rem;font-weight:900;color:#059669;">正解：${escapeHtml(q.ans)}</div>
+        ${thumbsHtml}
       </div>
-      <div style="font-size:0.86rem;font-weight:800;">${escapeHtml(q.q4)}</div>
-      <div style="font-size:0.82rem;font-weight:900;color:#059669;">正解：${escapeHtml(q.ans)}</div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function renderParentUsers() {
@@ -2310,31 +2409,70 @@ function openRankingModal() {
   document.getElementById('rankingModal').classList.remove('hidden');
 }
 
-function handleFigureUpload(event, qId) {
-  const file = event.target.files && event.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const img = new Image();
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const maxW = 560;
-      const scale = Math.min(1, maxW / img.width);
-      canvas.width = img.width * scale;
-      canvas.height = img.height * scale;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-      appState.customFigures[qId] = canvas.toDataURL('image/jpeg', 0.72);
-      saveState();
-      if (!document.getElementById('studyView').classList.contains('hidden')) {
-        renderCurrentQuestion();
-      }
-      renderParentEditor();
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
+function getCustomFiguresArray(qId) {
+  const val = appState && appState.customFigures ? appState.customFigures[qId] : null;
+  if (!val) return [];
+  if (Array.isArray(val)) return val.filter(Boolean);
+  return [val];
 }
+
+function removeFigureImage(qId, index) {
+  const arr = getCustomFiguresArray(qId);
+  arr.splice(index, 1);
+  if (arr.length > 0) {
+    appState.customFigures[qId] = arr;
+  } else {
+    delete appState.customFigures[qId];
+  }
+  saveState();
+  if (!document.getElementById('studyView').classList.contains('hidden')) {
+    renderCurrentQuestion();
+  }
+  if (!document.getElementById('parentView').classList.contains('hidden')) {
+    renderParentEditor();
+  }
+}
+
+function handleFigureUpload(event, qId) {
+  const files = Array.from((event.target && event.target.files) || []);
+  if (files.length === 0) return;
+
+  const existing = getCustomFiguresArray(qId);
+  const newImages = [];
+  let processed = 0;
+
+  files.forEach((file) => {
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 560;
+        const scale = Math.min(1, maxW / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        newImages.push(canvas.toDataURL('image/jpeg', 0.72));
+        processed++;
+        if (processed === files.length) {
+          appState.customFigures[qId] = [...existing, ...newImages];
+          saveState();
+          if (!document.getElementById('studyView').classList.contains('hidden')) {
+            renderCurrentQuestion();
+          }
+          if (!document.getElementById('parentView').classList.contains('hidden')) {
+            renderParentEditor();
+          }
+          if (event.target) event.target.value = '';
+        }
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 
 /* =========================================================================
    11. EVENT DELEGATION & NAVIGATION
@@ -2353,6 +2491,51 @@ function escapeHtml(str) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function canGoNextQuestion() {
+  const q = session && Array.isArray(session.queue) ? session.queue[session.idx] : null;
+  if (!q) return false;
+  if (session.answeredCurrent) return true;
+  if (session.mode === 'q4') {
+    return Object.prototype.hasOwnProperty.call(session.q4Results || {}, q.id);
+  }
+  if (session.mode === 'hw') {
+    const locked = typeof hwLocked !== 'undefined' && hwLocked;
+    const draft = session.hwDrafts && session.hwDrafts[q.id];
+    return Boolean(locked || draft);
+  }
+  return false;
+}
+
+function updateNextQuestionBtn() {
+  const nextBtn = document.getElementById('nextQuestionBtn');
+  if (!nextBtn) return;
+  const enabled = canGoNextQuestion();
+  nextBtn.disabled = !enabled;
+  nextBtn.style.opacity = enabled ? '1' : '0.45';
+}
+
+function nextQuestion() {
+  if (!session || !Array.isArray(session.queue)) return;
+  if (!canGoNextQuestion()) return;
+
+  if (session.idx + 1 < session.queue.length) {
+    session.idx++;
+    renderCurrentQuestion();
+  } else if (session.mode === 'q4') {
+    showQ4ClearScreen();
+  } else if (session.mode === 'hw' && typeof openBatchGrading === 'function') {
+    openBatchGrading();
+  }
+}
+
+function prevQuestion() {
+  if (!session || !Array.isArray(session.queue)) return;
+  if (session.idx > 0) {
+    session.idx--;
+    renderCurrentQuestion();
+  }
 }
 
 document.addEventListener('click', (e) => {
@@ -2408,6 +2591,10 @@ document.addEventListener('click', (e) => {
     handleAnswerQ4(target.getAttribute('data-choice'));
   } else if (action === 'nextQ4Question') {
     nextQ4Question();
+  } else if (action === 'nextQuestion') {
+    nextQuestion();
+  } else if (action === 'prevQuestion') {
+    prevQuestion();
   } else if (action === 'retryWrongQ4') {
     if (window._lastWrongQ4 && window._lastWrongQ4.length) {
       startStudy('all_challenge', 'q4', window._lastWrongQ4, '🔥 まちがえた問題の復習', true);
